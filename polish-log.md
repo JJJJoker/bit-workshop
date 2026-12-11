@@ -372,3 +372,10 @@
 - 集成：编程工作台「⚡硬件运行」(hwRunFull电路跑到停机判序列)、「硬件单步」(hwStepOne每步8拍=1指令)、硬件状态面板(相位/PC/IR/acc/格/输入指针/输出,数值可透视reg8)。renderProgramEditor重置hwMachine,renderMachine刷新renderHwState。
 - 验证：hw 6/6(全17关硬件通关、955节点真实、单步推进、acc透视8DFF、按钮面板)、Node hwall 17/17、campaign 193/0、reveal16/req12 9/uilayout10/interactive7/drill8/prog2 8/cpu10/rom5、线上9/9。截图 tools/lab-hardware.png。
 - Phase2 完成(执行=电路tick真实化)。Phase3 核心达成(图灵完备机自主运行+可下钻)。剩：把"逐层亲手拼出计算机"做成关卡弧(玩家用芯片搭CPU)。
+
+## 轮次 63 · 整机顶层透视 + 拼装整机顶石关（2026-12-11，Phase3 收尾）
+- CHIPS.control=翻转DFF控制FSM(FETCH/EXEC打拍)。openControlDrill 时钟驱动可见振荡。
+- 整机透视 #computerOverlay：8模块框图(控制FSM/PC/指令ROM/IR/acc/存储格/ALU/输入指针)实时值，点模块下钻到对应芯片(reg8/alu/control)。完整面包屑链：计算机→CPU模块→reg8寄存器→DFF→门控SR→运放/门。renderComputer 在 renderHwState 实时刷新。「整机透视」按钮 peComputer。
+- 新增顶石关「拼装整机」(topic整机,device prog)：乘法3×4程序，story 明确串联"半加器/全加器/ALU/寄存器/PC/取指/零标志/增量器→整机"，指向硬件运行+整机透视。186→187关,14→15弧。live-verify n===187、site芯片187关15弧。
+- 现有加法器/CPU弧已让玩家亲手搭过全部CPU模块(一位加法/带进位加法/全加器进位/运算核心/加减本位/程序计数/取指/数据选择/带使能寄存器/零标志检测/增量器)，整机就是这些模块拼成——Phase3"逐层拼出"落地。
+- 验证：comp 8/8(整机浮层8模块、整机→reg8→DFF→SR→opamp完整链、控制FSM=翻转DFF)、cap顶石硬件通关[12]、campaign 194/0(186可玩)、reveal16/req12 9/uilayout10/interactive7/drill8/prog2 8/cpu10/rom5/hw6、线上9/9(187关)。截图 tools/lab-computer.png、tools/lab-capstone.png。

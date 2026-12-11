@@ -95,6 +95,16 @@ button,select,input{font-family:inherit}
 .hw-row b.hw-out{background:#e7f0e9;color:var(--green);border-color:var(--green)}
 .hw-row b.hrm-drill{cursor:pointer}
 .hw-row b.hrm-drill:hover{border-color:var(--green);background:#e7f0e9}
+.computer-card{max-width:880px}
+.computer-title{font-weight:700;color:var(--ink);font-size:15px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.computer-state{font-size:12px;font-weight:600;color:var(--green);background:#e7f0e9;border-radius:6px;padding:2px 9px}
+.computer-modules{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:6px 2px;max-height:52vh;overflow:auto}
+.cmod{border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:10px 12px;cursor:pointer;transition:border-color .12s,transform .12s,box-shadow .12s}
+.cmod:hover{border-color:var(--green);transform:translateY(-2px);box-shadow:0 4px 12px rgba(65,108,85,.15)}
+.cmod-t{font-size:12px;font-weight:700;color:var(--ink2)}
+.cmod-v{font-family:monospace;font-size:20px;font-weight:700;color:var(--green);margin:4px 0}
+.cmod-sub{font-size:10.5px;color:var(--ink2);opacity:.8}
+.cmod-drill{font-size:11px;color:var(--blue);margin-top:6px;font-weight:600}
 .drill-overlay{position:fixed;inset:0;background:#333c39aa;display:none;align-items:center;justify-content:center;z-index:60;backdrop-filter:blur(2px)}
 .drill-overlay.show{display:flex}
 .drill-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;width:min(860px,94vw);max-height:92vh;overflow:auto;padding:16px 18px;box-shadow:0 18px 50px #0004}
@@ -353,6 +363,14 @@ button,select,input{font-family:inherit}
     <div class="drill-desc" id="drillDesc"></div>
     <div class="drill-stage" id="drillStage"><svg class="drill-wires" id="drillWires"></svg><div class="drill-nodes" id="drillNodes"></div></div>
     <div class="drill-foot">双击带 ⊕ 的部件继续向下钻 · 点面包屑返回上层 · 数值为实时电平</div>
+  </div>
+</div>
+<div class="drill-overlay" id="computerOverlay">
+  <div class="drill-card computer-card">
+    <div class="drill-head"><div class="computer-title">整机透视 · 这台计算机由这些模块拼成 <span class="computer-state" id="computerState"></span></div><button class="navbtn" id="computerClose">×</button></div>
+    <div class="drill-desc">数据通路：时钟 → 控制FSM 打拍 → PC 指地址 → ROM 取指令 → IR 锁存 → 译码 → ALU/寄存器堆运算 → 输出。点任一模块往下钻：模块 → 寄存器 → D触发器 → 门控SR → 运放/门。</div>
+    <div class="computer-modules" id="computerModules"></div>
+    <div class="drill-foot">每个模块都是前期关卡里搭过的子电路 · 点模块继续下钻到锁存器/门</div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -1269,6 +1287,10 @@ const LEVELS=[
   desc:'两数分别存格0、格1，先读格1输出、再读格0输出。',
   program:{input:[3,7],expect:[7,3],mem:2,ops:['inbox','outbox','copyto','copyfrom'],maxSteps:200,sol:[{op:'inbox'},{op:'copyto',arg:0},{op:'inbox'},{op:'copyto',arg:1},{op:'copyfrom',arg:1},{op:'outbox'},{op:'copyfrom',arg:0},{op:'outbox'},{op:'inbox'}]},
   solution:{nodes:[],wires:[]},window:1},
+ {name:'拼装整机',topic:'整机',device:'prog',story:'回头看看：半加器、全加器、ALU、带使能寄存器、程序计数器、取指、零标志、增量器……你在前面一关关亲手搭过的这些模块，现在拼成了这台计算机。写一段乘法程序，点「⚡硬件运行」让真实电路自己跑出答案，再点「整机透视」一层层点进去——计算机→模块→寄存器→锁存器→门，全是你搭过的东西。',
+  desc:'通关仪式：用重复相加算 3×4。点「⚡硬件运行」看几百个门/锁存器自己 tick 出 12；点「整机透视」下钻到每一层。这台图灵完备机，是你从一个小元件一点点拼起来的。',
+  program:{input:[3,4],expect:[12],mem:3,ops:['inbox','outbox','copyto','copyfrom','add','bump-','jz','jump'],maxSteps:600,sol:[{op:'inbox'},{op:'copyto',arg:0},{op:'inbox'},{op:'copyto',arg:1},{op:'copyfrom',arg:2},{op:'add',arg:1},{op:'copyto',arg:2},{op:'bump-',arg:0},{op:'jz',arg:12},{op:'copyfrom',arg:2},{op:'jump',arg:6},{op:'copyfrom',arg:2},{op:'outbox'},{op:'inbox'}]},
+  solution:{nodes:[],wires:[]},window:1},
  // ═══ 自由地图（沙盒）═══
  {name:'自由地图',topic:'自由地图',device:'cube',free:true,interactive:true,story:'灯光工作室：所有灯具、数码管、LED 阵列、光立方随便玩，搭你自己的灯光装置。',
   desc:'自由模式自动全开所有元件与蓝图。拖入元件、连线、点开关/触发看效果；画布可滚轮缩放、空白处拖动平移。',
@@ -1682,7 +1704,7 @@ function renderProgramEditor(){
    +ops.map(o=>'<option value="'+o+'"'+(o===ins.op?' selected':'')+'>'+o+' · '+HRM_OPS[o].name+'</option>').join('')+'</select>'
    +(needArg?'<input class="pe-arg" type="number" data-i="'+i+'" value="'+(ins.arg??0)+'" min="0">':'<span class="pe-noarg">—</span>')
    +'<button class="pe-del" data-i="'+i+'">×</button></div>';});
- h+='</div><div class="pe-actions"><button class="btn small" id="peAdd">＋ 添加指令</button><button class="btn small primary" id="peRun">▶ 运行程序</button><button class="btn small" id="peStep">⏭ 单步</button><button class="btn small" id="peStepReset">↺ 重置</button><button class="btn small" id="peClear">清空</button><button class="btn small hw-btn" id="peHwRun">⚡ 硬件运行</button><button class="btn small hw-btn" id="peHwStep">硬件单步</button></div>';
+ h+='</div><div class="pe-actions"><button class="btn small" id="peAdd">＋ 添加指令</button><button class="btn small primary" id="peRun">▶ 运行程序</button><button class="btn small" id="peStep">⏭ 单步</button><button class="btn small" id="peStepReset">↺ 重置</button><button class="btn small" id="peClear">清空</button><button class="btn small hw-btn" id="peHwRun">⚡ 硬件运行</button><button class="btn small hw-btn" id="peHwStep">硬件单步</button><button class="btn small hw-btn" id="peComputer">整机透视</button></div>';
  wb.innerHTML=h;
  wb.querySelectorAll('.pe-op').forEach(s=>s.addEventListener('change',e=>{const i=+e.target.dataset.i;hrmProg[i].op=e.target.value;if(!HRM_OPS[hrmProg[i].op].arg)delete hrmProg[i].arg;renderProgramEditor();}));
  wb.querySelectorAll('.pe-arg').forEach(s=>s.addEventListener('change',e=>{const i=+e.target.dataset.i;hrmProg[i].arg=parseInt(e.target.value)||0;}));
@@ -1693,6 +1715,7 @@ function renderProgramEditor(){
  $('#peStepReset').addEventListener('click',()=>{hrmExec=null;hrmResult=null;renderMachine();const st=$('#matchStatus');if(st){st.className='match-status wait';st.textContent='点「单步」逐行执行，盯 acc/地板格变化';}const bar=$('#matchBar');if(bar)bar.style.width='0%';});
  $('#peHwRun').addEventListener('click',hwRunFull);
  $('#peHwStep').addEventListener('click',hwStepOne);
+ $('#peComputer').addEventListener('click',openComputerDrill);
  $('#peClear').addEventListener('click',()=>{hrmProg=[];hrmResult=null;hrmExec=null;renderProgramEditor();renderMachine();const st=$('#matchStatus');if(st){st.className='match-status wait';st.textContent='写好程序后点「运行程序」';}});renderRom();}
 let hrmExec=null;
 function hrmStepInit(){const P=LEVELS[curLevel].program;hrmExec={pc:0,acc:0,mem:new Array(P.mem).fill(0),inPtr:0,out:[],steps:0,halted:false,err:null,done:false};}
@@ -1802,6 +1825,10 @@ CHIPS.pc={ins:['clk'],outs:['q0','q1'],desc:'程序计数器 PC = 2 位计数器
  nodes:[N('iclk','ref',20,160,{value:0}),N('f1','dff',210,120),N('f2','dff',420,120),N('n1','opamp',210,300),N('n2','opamp',420,300),N('r1','ref',120,390,{value:0.5}),N('r2','ref',330,390,{value:0.5})],
  wires:[W('iclk','y','f1','clk'),W('f1','y','n1','b'),W('r1','y','n1','a'),W('n1','y','f1','d'),W('n1','y','f2','clk'),W('f2','y','n2','b'),W('r2','y','n2','a'),W('n2','y','f2','d')],
  inRef:{clk:'iclk'},out:{q0:['f1','y'],q1:['f2','y']}};
+CHIPS.control={ins:['clk'],outs:['phase'],desc:'控制 FSM = 一个翻转 D 触发器：每来一个时钟沿，相位就在 取指(FETCH)↔执行(EXEC) 之间翻一次。整台机器的心跳——取指、执行轮流上班，全靠它打拍子。点进 DFF 看锁存器。',
+ nodes:[N('iclk','ref',20,160,{value:0}),N('f1','dff',230,140),N('n1','opamp',230,320),N('r1','ref',130,410,{value:0.5})],
+ wires:[W('iclk','y','f1','clk'),W('f1','y','n1','b'),W('r1','y','n1','a'),W('n1','y','f1','d')],
+ inRef:{clk:'iclk'},out:{phase:['f1','y']}};
 let drillStack=[];
 function readNodeInputs(nodes,wires,nodeId,ports){const r={};for(const p of ports){const w=wires.find(x=>x.to.node===nodeId&&x.to.port===p);let v=0;if(w){const s=nodes.find(n=>n.id===w.from.node);v=(s&&s.out)?(s.out[w.from.port]??0):0;}r[p]=v;}return r;}
 function makeChipSim(type){const c=CHIPS[type];const nodes=c.nodes.map(n=>({...n,params:{...(n.params||{})}}));const wires=c.wires.map(w=>({...w}));const sim=createSim({nodes,wires});return{type,sim,nodes,wires};}
@@ -1824,6 +1851,26 @@ function openPcDrill(value){const v=(value||0)&3;const e=makeChipSim('pc');e.tit
  drillStack=[e];$('#drillOverlay').classList.add('show');renderDrill();}
 function openAluDrill(a,b,op){const e=makeChipSim('alu');e.title='ALU · '+(op?'a−b':'a+b');e.inputFn=()=>({a:a||0,b:b||0,op:op||0});
  drillStack=[e];$('#drillOverlay').classList.add('show');renderDrill();}
+function openControlDrill(){const e=makeChipSim('control');e.title='控制 FSM';e.inputFn=()=>({clk:(Math.floor(e.sim.t/20)%2)});
+ drillStack=[e];$('#drillOverlay').classList.add('show');renderDrill();}
+function openComputerDrill(){const lv=LEVELS[curLevel];if(!lv.program){toast('进一个编程关才能透视整机');return;}
+ if(!hwMachine)hwBuild();$('#computerOverlay').classList.add('show');renderComputer();}
+function closeComputer(){$('#computerOverlay').classList.remove('show');}
+function renderComputer(){const el=$('#computerModules');if(!el)return;const m=hwMachine;if(!m){el.innerHTML='';return;}
+ const lv=LEVELS[curLevel];const keys=Object.keys(HRM_OPS);const ir=m.irVal();const op=ir&15,arg=ir>>4;const pc=m.pcVal();
+ const romw=(m.words&&m.words[pc]!==undefined)?m.words[pc]:0;
+ const mods=[
+  {t:'控制 FSM',v:m.phase(),sub:'时钟打拍 · 取指/执行轮流',drill:()=>openControlDrill()},
+  {t:'程序计数器 PC',v:pc,sub:'指向下一条指令',drill:()=>openRegDrill(pc,'PC')},
+  {t:'指令 ROM',v:romw,sub:'地址 '+pc+' 的指令字',drill:()=>openRegDrill(romw,'ROM['+pc+']')},
+  {t:'指令寄存器 IR',v:(keys[op]||'?')+(HRM_OPS[keys[op]]&&HRM_OPS[keys[op]].arg?' '+arg:''),sub:'操作码 + 参数',drill:()=>openRegDrill(ir,'IR')},
+  {t:'累加器 acc',v:m.accVal(),sub:'运算主角',drill:()=>openRegDrill(m.accVal(),'acc')}];
+ for(let k=0;k<lv.program.mem;k++)mods.push({t:'存储格 '+k,v:m.memVal(k),sub:'数据内存',drill:()=>openRegDrill(m.memVal(k),'格'+k)});
+ mods.push({t:'ALU',v:'a ± b',sub:'门电路算术',drill:()=>openAluDrill(m.accVal(),m.memVal(0),0)});
+ mods.push({t:'输入指针',v:m.inPtrVal(),sub:'读到第几个输入',drill:()=>openRegDrill(m.inPtrVal(),'inPtr')});
+ el.innerHTML=mods.map((mo,i)=>'<div class="cmod" data-cmod="'+i+'"><div class="cmod-t">'+mo.t+'</div><div class="cmod-v">'+mo.v+'</div><div class="cmod-sub">'+mo.sub+'</div><div class="cmod-drill">⊕ 透视内部</div></div>').join('');
+ el.querySelectorAll('.cmod').forEach(c=>c.addEventListener('click',()=>{const mo=mods[+c.dataset.cmod];closeComputer();mo.drill();}));
+ const st=$('#computerState');if(st)st.textContent=(m.halted()?'已停机':'运行中')+' · 相位 '+m.phase()+' · PC '+pc;}
 function tickDrill(){for(let k=0;k<drillStack.length;k++){const e=drillStack[k];const c=CHIPS[e.type];const ins=e.inputFn();
  for(const p in c.inRef){const rn=e.nodes.find(n=>n.id===c.inRef[p]);if(rn)rn.params.value=ins[p]??0;}
  e.sim.tick();}}
@@ -1853,6 +1900,7 @@ function updateDrillValues(){const top=drillStack[drillStack.length-1];if(!top)r
   if(isPort){const p=Object.keys(c.inRef).find(k=>c.inRef[k]===n.id);el.textContent='输入 '+p+' = '+(+v).toFixed(2);}
   else{el.textContent='y = '+(+v).toFixed(2);}});}
 $('#drillClose').addEventListener('click',closeDrill);
+$('#computerClose').addEventListener('click',closeComputer);
 $('#drillBtn').addEventListener('click',()=>{const n=graph.nodes.find(x=>x.id===selectedNode);if(n&&CHIPS[n.type]){openDrill(n.id);}else{toast('先点选一个部件（门/锁存器/触发器），再点「下钻透视」；也可以直接双击部件');}});
 document.addEventListener('dblclick',e=>{const el=e.target.closest('.node[data-node]');if(el&&!e.target.closest('.drill-overlay')){openDrill(el.dataset.node);}});
 /* ===== 硬件计算机：取指-译码-执行 全由真实门/锁存器电路 tick 驱动 ===== */
@@ -1953,9 +2001,10 @@ function renderHwState(){const el=$('#hwPanel');if(!el)return;const lv=LEVELS[cu
  h+='</div>';el.innerHTML=h;
  const pcEl=el.querySelector('#hwPc');if(pcEl)pcEl.addEventListener('click',()=>openRegDrill(m.pcVal(),'PC'));
  const accEl=el.querySelector('#hwAcc');if(accEl)accEl.addEventListener('click',()=>openRegDrill(m.accVal(),'acc'));
- for(let k=0;k<lv.program.mem;k++){const e=el.querySelector('#hwMem'+k);if(e)e.addEventListener('click',()=>openRegDrill(m.memVal(k),'格'+k));}}
+ for(let k=0;k<lv.program.mem;k++){const e=el.querySelector('#hwMem'+k);if(e)e.addEventListener('click',()=>openRegDrill(m.memVal(k),'格'+k));}
+ if($('#computerOverlay').classList.contains('show'))renderComputer();}
 
-window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;},CHIPS,openDrill,drillInto,drillTo,closeDrill,get drillStack(){return drillStack;},hrmStep,openRegDrill,openPcDrill,openAluDrill,get hrmExec(){return hrmExec;},renderMachine,buildMachine,hwRunFull,hwStepOne,get hwMachine(){return hwMachine;},get hwOut(){return hwOut;},renderHwState};
+window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;},CHIPS,openDrill,drillInto,drillTo,closeDrill,get drillStack(){return drillStack;},hrmStep,openRegDrill,openPcDrill,openAluDrill,get hrmExec(){return hrmExec;},renderMachine,buildMachine,hwRunFull,hwStepOne,get hwMachine(){return hwMachine;},get hwOut(){return hwOut;},renderHwState,openComputerDrill,renderComputer,openControlDrill,closeComputer};
 })();
 </script>
 </body>
