@@ -71,6 +71,27 @@ button,select,input{font-family:inherit}
 .hrm-vals.out b{background:#416c5522;border-color:var(--green);color:var(--green)}
 .hrm-vals.exp b{background:#f4cf7333;border-color:#d9a93f;color:#8a6a1f}
 .hrm-acc{background:#86b9c433;border:1px solid var(--blue);border-radius:5px;padding:2px 10px;font-weight:800;color:var(--ink)}
+.drill-overlay{position:fixed;inset:0;background:#333c39aa;display:none;align-items:center;justify-content:center;z-index:60;backdrop-filter:blur(2px)}
+.drill-overlay.show{display:flex}
+.drill-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;width:min(860px,94vw);max-height:92vh;overflow:auto;padding:16px 18px;box-shadow:0 18px 50px #0004}
+.drill-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.drill-crumb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
+.drill-crumb button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 9px;font-size:12px;color:var(--ink);cursor:pointer}
+.drill-crumb button.cur{background:var(--green);color:#fff;border-color:var(--green)}
+.drill-crumb .sep{color:var(--ink2)}
+.drill-desc{font-size:12px;color:var(--ink2);margin:8px 0;line-height:1.6}
+.drill-stage{position:relative;width:100%;height:420px;background:radial-gradient(circle at 1px 1px,#cdc4b155 1px,transparent 0) 0 0/22px 22px,var(--paper2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.drill-wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.drill-nodes{position:absolute;inset:0}
+.dnode{position:absolute;width:96px;background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:5px 7px;font-size:11px;box-shadow:0 2px 6px #0001}
+.dnode .dn-top{display:flex;align-items:center;gap:5px;font-weight:700;color:var(--ink)}
+.dnode .dn-icon{width:18px;height:18px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#22302b}
+.dnode .dn-val{margin-top:3px;font-family:monospace;font-size:12px;font-weight:800;color:var(--green)}
+.dnode.drillable{cursor:pointer;border-color:var(--blue)}
+.dnode.drillable:hover{border-color:var(--green);box-shadow:0 3px 10px #416c5544}
+.dnode .dn-plus{position:absolute;top:-7px;right:-7px;width:16px;height:16px;border-radius:50%;background:var(--blue);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center}
+.dnode.port{background:#f4cf7322;border-style:dashed}
+.drill-foot{font-size:11px;color:var(--ink2);margin-top:9px}
 .bottom-bar{flex:none;display:flex;align-items:center;gap:12px;padding:9px 16px;background:var(--paper2);border-top:2px solid var(--line);flex-wrap:wrap}
 .bb-label{font-size:12px;font-weight:800;letter-spacing:1px;color:var(--ink2);white-space:nowrap}
 .bb-actions{margin-left:auto;display:flex;gap:8px}
@@ -260,6 +281,7 @@ button,select,input{font-family:inherit}
     <button class="btn small sound-btn" id="soundBtn">声音 关</button>
     <button class="btn small" id="autoBtn" title="自动打时钟/拨开关，演示输入如何驱动输出">自动输入</button>
     <button class="btn small" id="resetBtn" title="状态清零，计数从 0 重新开始">复位</button>
+    <button class="btn small" id="drillBtn" title="选中部件后点它，或直接双击部件，一层层点进去看内部实时状态">下钻透视</button>
   </div>
 </header>
 <main class="workspace">
@@ -301,6 +323,14 @@ button,select,input{font-family:inherit}
     <div class="bb-actions"><button class="btn small" id="saveBp">存为蓝图</button><button class="btn small" id="resetLevel">重置本关</button><button class="btn small next" id="nextLevel" disabled>下一关 ›</button></div>
   </div>
 </main>
+<div class="drill-overlay" id="drillOverlay">
+  <div class="drill-card">
+    <div class="drill-head"><div class="drill-crumb" id="drillCrumb"></div><button class="navbtn" id="drillClose">×</button></div>
+    <div class="drill-desc" id="drillDesc"></div>
+    <div class="drill-stage" id="drillStage"><svg class="drill-wires" id="drillWires"></svg><div class="drill-nodes" id="drillNodes"></div></div>
+    <div class="drill-foot">双击带 ⊕ 的部件继续向下钻 · 点面包屑返回上层 · 数值为实时电平</div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <div class="tooltip" id="tooltip"></div>
 <div class="map-overlay" id="mapOverlay">
@@ -1557,7 +1587,7 @@ function loop(ts){rafId=requestAnimationFrame(loop);
     swIds.forEach((id,i)=>{interactiveState[id].on=((ph>>i)&1)===1;});
    }}
   for(let i=0;i<n;i++){for(const id in interactiveState){const s=interactiveState[id];if(s.pulse>0)s.pulse--;}const snap=sim.tick();recordTraces(snap);acceptanceTick(snap);}updateLive();}
- lastTs=ts;drawWireWaves();drawGoalScope();drawInputScope();updateDevice();}
+ lastTs=ts;drawWireWaves();drawGoalScope();drawInputScope();updateDevice();tickDrill();updateDrillValues();}
 $('#goalBtn').addEventListener('click',()=>showGoalModal(LEVELS[curLevel]));
 $('#gcBtn').addEventListener('click',()=>$('#goalOverlay').classList.remove('show'));
 $('#goalOverlay').addEventListener('click',e=>{if(e.target===$('#goalOverlay'))$('#goalOverlay').classList.remove('show');});
@@ -1666,7 +1696,78 @@ function exitProgramMode(){
 function buildSolution(){const lv=LEVELS[curLevel];
  if(lv.program){hrmProg=lv.program.sol.map(x=>({...x}));renderProgramEditor();hrmExecute();return;}
  for(const n of lv.solution.nodes)graph.nodes.push({...n,params:{...n.params}});for(const w of lv.solution.wires)graph.wires.push({...w});rebuildSim();renderAll();}
-window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;}};
+/* ===== 芯片层级下钻（Nand2Tetris 式：每个部件=前期搭过的子电路，可一层层点进去看实时状态）===== */
+const CHIPS={
+ not:{ins:['x'],outs:['y'],desc:'非门 = 一个运放：0.5 参考接 a、信号接 b。信号低于 0.5 就输出 1。这是你在「爬升锯齿」里搭的。',
+  nodes:[N('ix','ref',20,150,{value:0}),N('r1','ref',20,280,{value:0.5}),N('c1','opamp',230,200)],
+  wires:[W('ix','y','c1','b'),W('r1','y','c1','a')],inRef:{x:'ix'},out:{y:['c1','y']}},
+ and:{ins:['a','b'],outs:['y'],desc:'与门 = 求和器取平均 + 运放(阈值0.75)。两个输入都是 1，均值才超过 0.75。',
+  nodes:[N('ia','ref',20,90,{value:0}),N('ib','ref',20,210,{value:0}),N('m1','mix',180,150,{wa:0.5,wb:0.5}),N('r1','ref',180,300,{value:0.75}),N('c1','opamp',370,200)],
+  wires:[W('ia','y','m1','a'),W('ib','y','m1','b'),W('m1','y','c1','a'),W('r1','y','c1','b')],inRef:{a:'ia',b:'ib'},out:{y:['c1','y']}},
+ or:{ins:['a','b'],outs:['y'],desc:'或门 = 求和器取平均 + 运放(阈值0.25)。任一输入为 1，均值就超过 0.25。',
+  nodes:[N('ia','ref',20,90,{value:0}),N('ib','ref',20,210,{value:0}),N('m1','mix',180,150,{wa:0.5,wb:0.5}),N('r1','ref',180,300,{value:0.25}),N('c1','opamp',370,200)],
+  wires:[W('ia','y','m1','a'),W('ib','y','m1','b'),W('m1','y','c1','a'),W('r1','y','c1','b')],inRef:{a:'ia',b:'ib'},out:{y:['c1','y']}},
+ nand:{ins:['a','b'],outs:['y'],desc:'与非门 = 与门 + 非门。点进与门/非门还能继续下钻到运放。',
+  nodes:[N('ia','ref',20,90,{value:0}),N('ib','ref',20,210,{value:0}),N('g1','and',200,150),N('n1','not',390,150)],
+  wires:[W('ia','y','g1','a'),W('ib','y','g1','b'),W('g1','y','n1','x')],inRef:{a:'ia',b:'ib'},out:{y:['n1','y']}},
+ nor:{ins:['a','b'],outs:['y'],desc:'或非门 = 或门 + 非门。',
+  nodes:[N('ia','ref',20,90,{value:0}),N('ib','ref',20,210,{value:0}),N('o1','or',200,150),N('n1','not',390,150)],
+  wires:[W('ia','y','o1','a'),W('ib','y','o1','b'),W('o1','y','n1','x')],inRef:{a:'ia',b:'ib'},out:{y:['n1','y']}},
+ xor:{ins:['a','b'],outs:['y'],desc:'异或 = (a 与 非b) 或 (非a 与 b)。四个门协作——点进任一门继续下钻。',
+  nodes:[N('ia','ref',20,60,{value:0}),N('ib','ref',20,320,{value:0}),N('n1','not',170,60),N('n2','not',170,320),N('g1','and',330,130),N('g2','and',330,250),N('o1','or',500,190)],
+  wires:[W('ia','y','n1','x'),W('ib','y','n2','x'),W('ia','y','g1','a'),W('n2','y','g1','b'),W('n1','y','g2','a'),W('ib','y','g2','b'),W('g1','y','o1','a'),W('g2','y','o1','b')],inRef:{a:'ia',b:'ib'},out:{y:['o1','y']}},
+ sr:{ins:['s','r'],outs:['y'],desc:'SR 锁存器 = 两个运放交叉盯着对方的输出(交叉反馈)，再加一拍延迟稳住。这就是「记忆」的物理本质——你在「记忆开关」里搭的。',
+  nodes:[N('is','ref',20,60,{value:0}),N('ir','ref',20,360,{value:0}),N('r2','ref',150,30,{value:0.5}),N('r1','ref',150,400,{value:0.5}),N('m2','mix',290,110,{wa:0.5,wb:0.5}),N('m1','mix',290,320,{wa:0.5,wb:0.5}),N('a2','opamp',440,110),N('a1','opamp',440,320),N('dq','delay',600,170,{delay:1}),N('dqb','delay',600,270,{delay:1})],
+  wires:[W('is','y','m2','a'),W('dq','y','m2','b'),W('r2','y','a2','a'),W('m2','y','a2','b'),W('ir','y','m1','a'),W('dqb','y','m1','b'),W('r1','y','a1','a'),W('m1','y','a1','b'),W('a1','y','dq','x'),W('a2','y','dqb','x')],inRef:{s:'is',r:'ir'},out:{y:['a1','y']}},
+ dff:{ins:['d','clk'],outs:['y'],desc:'D 触发器 = 时钟门控的 SR 锁存器：clk=1 时把 d 存进去，clk=0 时保持。点进 sr 看锁存器本体。',
+  nodes:[N('id','ref',20,60,{value:0}),N('iclk','ref',20,380,{value:0}),N('r05','ref',150,30,{value:0.5}),N('nd','opamp',290,80),N('r07','ref',150,180,{value:0.75}),N('r07b','ref',150,340,{value:0.75}),N('ms','mix',290,180,{wa:0.5,wb:0.5}),N('mr','mix',290,310,{wa:0.5,wb:0.5}),N('as','opamp',440,180),N('ar','opamp',440,310),N('l1','sr',600,240)],
+  wires:[W('r05','y','nd','a'),W('id','y','nd','b'),W('id','y','ms','a'),W('iclk','y','ms','b'),W('r07','y','as','a'),W('ms','y','as','b'),W('nd','y','mr','a'),W('iclk','y','mr','b'),W('r07b','y','ar','a'),W('mr','y','ar','b'),W('as','y','l1','s'),W('ar','y','l1','r')],inRef:{d:'id',clk:'iclk'},out:{y:['l1','y']}},
+};
+let drillStack=[];
+function readNodeInputs(nodes,wires,nodeId,ports){const r={};for(const p of ports){const w=wires.find(x=>x.to.node===nodeId&&x.to.port===p);let v=0;if(w){const s=nodes.find(n=>n.id===w.from.node);v=(s&&s.out)?(s.out[w.from.port]??0):0;}r[p]=v;}return r;}
+function makeChipSim(type){const c=CHIPS[type];const nodes=c.nodes.map(n=>({...n,params:{...(n.params||{})}}));const wires=c.wires.map(w=>({...w}));const sim=createSim({nodes,wires});return{type,sim,nodes,wires};}
+function syncChipState(entry,parentNode){const q=(parentNode&&parentNode.state)?parentNode.state.q:undefined;if(q===undefined)return;
+ if(entry.type==='sr'){const dq=entry.nodes.find(n=>n.id==='dq'),dqb=entry.nodes.find(n=>n.id==='dqb');if(dq&&dq.state&&dq.state.buf)dq.state.buf.fill(q);if(dqb&&dqb.state&&dqb.state.buf)dqb.state.buf.fill(1-q);}
+ if(entry.type==='dff'){const l1=entry.nodes.find(n=>n.id==='l1');if(l1&&l1.state)l1.state.q=q;}}
+function openDrill(nodeId){const n=graph.nodes.find(x=>x.id===nodeId);if(!n||!CHIPS[n.type])return;
+ drillStack=[];const e=makeChipSim(n.type);e.title=n.label||DEFS[n.type].name;e.inputFn=()=>readNodeInputs(graph.nodes,graph.wires,nodeId,CHIPS[n.type].ins);syncChipState(e,n);drillStack.push(e);
+ $('#drillOverlay').classList.add('show');renderDrill();}
+function drillInto(childId){const top=drillStack[drillStack.length-1];if(!top)return;const cn=top.nodes.find(x=>x.id===childId);if(!cn||!CHIPS[cn.type])return;
+ const e=makeChipSim(cn.type);e.title=DEFS[cn.type].name;e.inputFn=()=>readNodeInputs(top.nodes,top.wires,childId,CHIPS[cn.type].ins);syncChipState(e,cn);drillStack.push(e);renderDrill();}
+function drillTo(depth){if(depth<0||depth>=drillStack.length)return;drillStack=drillStack.slice(0,depth+1);renderDrill();}
+function closeDrill(){drillStack=[];$('#drillOverlay').classList.remove('show');}
+function tickDrill(){for(let k=0;k<drillStack.length;k++){const e=drillStack[k];const c=CHIPS[e.type];const ins=e.inputFn();
+ for(const p in c.inRef){const rn=e.nodes.find(n=>n.id===c.inRef[p]);if(rn)rn.params.value=ins[p]??0;}
+ e.sim.tick();}}
+function renderDrill(){const top=drillStack[drillStack.length-1];if(!top)return;const c=CHIPS[top.type];
+ const crumb=$('#drillCrumb');crumb.innerHTML=drillStack.map((e,i)=>'<button data-ddepth="'+i+'" class="'+(i===drillStack.length-1?'cur':'')+'">'+e.title+'</button>').join('<span class="sep">›</span>');
+ crumb.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>drillTo(+b.dataset.ddepth)));
+ $('#drillDesc').textContent=c.desc;
+ const stage=$('#drillStage');const W=stage.clientWidth||820,H=stage.clientHeight||420;
+ let maxX=0,maxY=0;top.nodes.forEach(n=>{maxX=Math.max(maxX,n.x);maxY=Math.max(maxY,n.y);});
+ const sx=(W-140)/Math.max(1,maxX),sy=(H-90)/Math.max(1,maxY),s=Math.min(sx,sy,1.15);
+ const px=n=>18+n.x*s,py=n=>16+n.y*s;
+ const nw=96,nh=46;
+ const wiresEl=$('#drillWires');wiresEl.setAttribute('viewBox','0 0 '+W+' '+H);
+ wiresEl.innerHTML=top.wires.map(w=>{const f=top.nodes.find(n=>n.id===w.from.node),t=top.nodes.find(n=>n.id===w.to.node);if(!f||!t)return'';
+  const x1=px(f)+nw,y1=py(f)+nh/2,x2=px(t),y2=py(t)+nh/2;const mx=(x1+x2)/2;
+  return'<path d="M'+x1+' '+y1+' C'+mx+' '+y1+' '+mx+' '+y2+' '+x2+' '+y2+'" fill="none" stroke="#86b9c4" stroke-width="2" opacity="0.8"/>';}).join('');
+ const nodesEl=$('#drillNodes');nodesEl.innerHTML=top.nodes.map(n=>{const d=DEFS[n.type];const isPort=!!Object.values(c.inRef).includes(n.id);const drillable=!!CHIPS[n.type];
+  return'<div class="dnode'+(drillable?' drillable':'')+(isPort?' port':'')+'" data-dnode="'+n.id+'" style="left:'+px(n)+'px;top:'+py(n)+'px">'
+  +(drillable?'<span class="dn-plus">⊕</span>':'')
+  +'<div class="dn-top"><span class="dn-icon" style="background:'+(d.color||'#ccc')+'">'+d.icon+'</span>'+d.name+'</div>'
+  +'<div class="dn-val" data-dval="'+n.id+'">–</div></div>';}).join('');
+ nodesEl.querySelectorAll('.dnode.drillable').forEach(el=>el.addEventListener('dblclick',()=>drillInto(el.dataset.dnode)));
+ updateDrillValues();}
+function updateDrillValues(){const top=drillStack[drillStack.length-1];if(!top)return;const c=CHIPS[top.type];
+ top.nodes.forEach(n=>{const el=document.querySelector('[data-dval="'+n.id+'"]');if(!el)return;
+  const isPort=Object.values(c.inRef).includes(n.id);let v=n.out?(n.out.y??0):0;
+  if(isPort){const p=Object.keys(c.inRef).find(k=>c.inRef[k]===n.id);el.textContent='输入 '+p+' = '+(+v).toFixed(2);}
+  else{el.textContent='y = '+(+v).toFixed(2);}});}
+$('#drillClose').addEventListener('click',closeDrill);
+$('#drillBtn').addEventListener('click',()=>{const n=graph.nodes.find(x=>x.id===selectedNode);if(n&&CHIPS[n.type]){openDrill(n.id);}else{toast('先点选一个部件（门/锁存器/触发器），再点「下钻透视」；也可以直接双击部件');}});
+document.addEventListener('dblclick',e=>{const el=e.target.closest('.node[data-node]');if(el&&!e.target.closest('.drill-overlay')){openDrill(el.dataset.node);}});
+window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;},CHIPS,openDrill,drillInto,drillTo,closeDrill,get drillStack(){return drillStack;}};
 })();
 </script>
 </body>
