@@ -443,3 +443,12 @@
 - 前端 signal-lab.html：工具栏「作品广场」「上传作品」按钮；广场 overlay(搜索/排序/卡片网格/上传/刷新)；uploadWork 抓当前 graph(剥离运行时state/out)→prompt 名称/作者/描述→POST；copyWork→GET graph→loadWorkGraph 进自由沙盒替换 graph(过滤未知type/悬空线,重置interactiveState,rebuildSim,关目标弹窗,levelTag显作品名)→自由运行。WORKS_API 相对api/(file://回退线上URL)。
 - 端到端验证：公网 curl POST→LIST→GET 全通；线上 Playwright UI 4/0(广场渲染/一键复制4元件运行/UI上传3对话框/无JS错误)；复制种子计算器 3+2=5 seg7正确；核心回归 reveal16/interactive7/comp8/drill8 全0失败、campaign132/0。播种完整「加减法计算器参考示例」(10元件17线)，清理测试数据。
 - 首页加「作品广场·上传/一键复制」chip。截图lab-works-gallery.png/lab-works-copied.png。公网 https://yuntan.tth-test.top/bit-workshop/api/health 。
+
+## 轮次 72 · 蓝图复合芯片：封装/调用/编辑/另存为/暴露I/O（2026-12-11）
+需求：玩家把奇思妙想组合存成蓝图，随时调用、打开编辑、另存为，使用时对外暴露所有输入输出。从「展开放置」升级为真正的复合芯片（单芯片+子仿真+动态端口）。
+- 引擎：DEFS.bp 标记类型；createSim 集成 bp 节点子仿真——组合蓝图(无内部时序)在外层 comb settle 内即时求值，时序蓝图每 tick 更新一次。bpChipDef 把内部信号源(开关/触发/源/ref)转成虚拟 ref 输入节点、悬空输入端口补虚拟驱动，构建 createSim 子图；每 tick 喂外部输入→子仿真→读内部输出端口。detectBpIO 自动检测接口：信号源节点→外部输入，悬空输入端口→外部输入，悬空输出端口→外部输出（bp 节点用其实际接口而非静态空 DEFS，支持嵌套）。
+- 渲染：nodeMarkup bp 分支按蓝图接口动态生成输入/输出端口（紫色芯片▣）。placeBpChip 放单个 bp 芯片（非展开）。下钻：bpDrillKey 动态注册 CHIPS['bp_'+id]=bpChipDef，openDrill/drillInto 放行 bp，可下钻蓝图内部、嵌套 bp 继续下钻。
+- UI：保存对话框 #bpSaveOverlay（名称/零件盒/自动检测的输入输出端口预览，编辑态显「保存修改」+「另存为新蓝图」）；蓝图管理器 #bpMgrOverlay（按盒分组，每蓝图 放入画布/打开编辑/另存为/重命名/删除 五操作）；openBpEdit 载入蓝图内部电路进自由沙盒+editingBpId 上下文；工具栏「蓝图管理」按钮+我的蓝图条「⚙管理」入口。loadCustom 迁移旧蓝图(补 id+自动 io)。
+- 关键 bug：Object.assign 会把 getter 求值快照成静态值（editingBpId 读 null）→改 Object.defineProperty 定义真 getter/setter。自由关 buildSolution 只有固定脚手架，currentCircuit(过滤!fixed)为空属正常（玩家须先搭电路）。
+- 验证：引擎 bp-full 5/0(时序DFF边沿触发+保持[0,1,1,0,0]/嵌套全加器两半加器芯片真值表/下钻含嵌套bp)、UI bp-ui-test 6/0(保存对话框自动I/O入库/管理器5操作/打开编辑/另存为/重命名/删除/放芯片4端口)、线上 bp-live 4/0。核心回归 reveal16/req12 9/uilayout10/interactive7/drill8/prog2 8/cpu10/rom5/comp8/disp2 4/ctrl9/works-ui4 全0失败、campaign132/0(124可玩)、线上9/9。
+- 首页加「蓝图封装·调用/编辑/另存为」chip。截图lab-bp-save.png/lab-bp-manager.png/lab-bp-chip.png/lab-bp-drill.png。构造主义闭环：玩家搭基础元件→封装成暴露I/O的蓝图芯片→随时调用/编辑/另存为→嵌套复用→下钻透视内部。

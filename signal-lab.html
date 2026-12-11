@@ -124,6 +124,34 @@ button,select,input{font-family:inherit}
 .work-meta{display:flex;gap:10px;font-size:11px;opacity:.6;flex-wrap:wrap}
 .work-actions{margin-top:4px}
 .works-empty{grid-column:1/-1;text-align:center;padding:40px 20px;opacity:.7;line-height:1.8}
+.bp-save-overlay,.bp-mgr-overlay{position:fixed;inset:0;background:#333c39aa;display:none;align-items:center;justify-content:center;z-index:85;backdrop-filter:blur(2px)}
+.bp-save-overlay.show,.bp-mgr-overlay.show{display:flex}
+.bps-card{background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:20px;width:440px;max-width:94vw;box-shadow:0 12px 40px #0003}
+.bps-title{font-weight:700;font-size:18px;margin-bottom:14px}
+.bps-field{display:block;font-size:13px;font-weight:600;margin-bottom:10px}
+.bps-field input{display:block;width:100%;margin-top:4px;padding:8px 10px;border:2px solid var(--ink);border-radius:8px;font-family:inherit;font-size:14px;box-sizing:border-box}
+.bps-io{border:2px dashed var(--ink);border-radius:10px;padding:10px;margin:6px 0 14px;background:#fff}
+.bps-io-h{font-size:12px;font-weight:700;opacity:.7;margin-bottom:8px}
+.bps-io-cols{display:flex;gap:14px}
+.bps-io-col{flex:1;font-size:12px}
+.bps-io-col b{display:block;margin-bottom:5px}
+.bps-io-col i{opacity:.5;font-style:normal}
+.bps-port{display:inline-block;padding:2px 7px;border-radius:6px;margin:2px;font-size:11px;font-family:ui-monospace,Menlo,monospace}
+.bps-port.in{background:var(--blue);color:#fff}
+.bps-port.out{background:var(--green);color:#fff}
+.bps-acts{display:flex;gap:8px;flex-wrap:wrap}
+.bpm-card{background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:18px 20px;width:680px;max-width:94vw;max-height:86vh;display:flex;flex-direction:column;box-shadow:0 12px 40px #0003}
+.bpm-head{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;margin-bottom:12px}
+.bpm-head .sub{font-weight:400;font-size:12px;opacity:.6;flex:1}
+.bpm-list{overflow-y:auto}
+.bpm-box{font-weight:700;font-size:13px;color:var(--green);margin:10px 0 6px;border-bottom:2px solid var(--line);padding-bottom:3px}
+.bpm-item{border:2px solid var(--ink);border-radius:10px;padding:10px 12px;background:#fff;margin-bottom:8px}
+.bpm-name{font-weight:700;font-size:15px}
+.bpm-io{font-size:11px;opacity:.6;margin:3px 0 7px}
+.bpm-acts{display:flex;gap:6px;flex-wrap:wrap}
+.node.bpchip{border-color:#c9a7eb}
+.node.bpchip .node-head{background:#c9a7eb33}
+
 
 
 .drill-overlay.show{display:flex}
@@ -375,7 +403,7 @@ button,select,input{font-family:inherit}
     <span class="bb-label">组件：</span>
     <div class="palette" id="palette"></div>
     <div class="my-bps" id="myBps"></div>
-    <div class="bb-actions"><button class="btn small" id="saveBp">存为蓝图</button><button class="btn small" id="resetLevel">重置本关</button><button class="btn small next" id="nextLevel" disabled>下一关 ›</button></div>
+    <div class="bb-actions"><button class="btn small" id="saveBp">存为蓝图</button><button class="btn small" id="bpMgrBtn" title="蓝图管理：放入/打开编辑/另存为/重命名/删除">蓝图管理</button><button class="btn small" id="resetLevel">重置本关</button><button class="btn small next" id="nextLevel" disabled>下一关 ›</button></div>
   </div>
 </main>
 <div class="drill-overlay" id="drillOverlay">
@@ -399,6 +427,21 @@ button,select,input{font-family:inherit}
   <div class="works-head">作品广场<span class="sub">上传你的电路 · 一键复制别人的作品</span><button class="btn small primary" id="worksUpload">上传我的作品</button><button class="btn small" id="worksRefresh">刷新</button><button class="btn small" id="worksClose">✕ 关闭</button></div>
   <div class="works-tools"><input id="worksSearch" placeholder="搜索名称 / 作者 / 描述"><select id="worksSort"><option value="new">最新</option><option value="hot">最热门</option></select><span id="worksCount"></span></div>
   <div class="works-list" id="worksList"></div>
+ </div>
+</div>
+<div class="bp-save-overlay" id="bpSaveOverlay">
+ <div class="bps-card">
+  <div class="bps-title" id="bpsTitle">存为蓝图</div>
+  <label class="bps-field">名称<input id="bpsName" maxlength="40"></label>
+  <label class="bps-field">零件盒<input id="bpsBox" maxlength="20" placeholder="如 逻辑 / 传感器 / 电机"></label>
+  <div class="bps-io" id="bpsIO"></div>
+  <div class="bps-acts"><button class="btn primary" id="bpsSaveBtn">保存蓝图</button><button class="btn" id="bpsSaveAsBtn">另存为新蓝图</button><button class="btn" id="bpsCancelBtn">取消</button></div>
+ </div>
+</div>
+<div class="bp-mgr-overlay" id="bpMgrOverlay">
+ <div class="bpm-card">
+  <div class="bpm-head">蓝图管理<span class="sub">放入画布 · 打开编辑 · 另存为 · 重命名 · 删除</span><button class="btn small" id="bpMgrClose">✕ 关闭</button></div>
+  <div class="bpm-list" id="bpMgrList"></div>
  </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -503,7 +546,8 @@ const DEFS={
   update(s,ins,p){s.pos=clamp(s.pos+((ins.x??0.5)-0.5)*(p.rate??0.02)+(p.drift??0));}},
  switch:{name:'开关',icon:'⏻',color:'#86b9c4',inputs:[],outputs:[{name:'y'}],params:{sid:''},phase:'source',value(p){return interactiveState[p.sid]?.on?1:0;}},
  trigger:{name:'触发',icon:'⚡',color:'#e99079',inputs:[],outputs:[{name:'y'}],params:{sid:''},phase:'source',value(p){const s=interactiveState[p.sid];return (s&&s.pulse>0)?1:0;}},
- target:{name:'目标',icon:'⊙',color:'#f4cf73',inputs:[{name:'x'},{name:'b1'},{name:'b2'},{name:'b3'},{name:'b4'},{name:'b5'},{name:'b6'},{name:'b7'}],outputs:[{name:'y'}],params:{bits:1},phase:'comb',calc(i,p){const bits=(p&&p.bits)||1;if(bits<=1)return{y:clamp(i.x??0)};const nm=['x','b1','b2','b3','b4','b5','b6','b7'];let v=0;for(let k=0;k<bits&&k<8;k++){if((i[nm[k]]??0)>=0.5)v+=1<<k;}return{y:v};}}
+ target:{name:'目标',icon:'⊙',color:'#f4cf73',inputs:[{name:'x'},{name:'b1'},{name:'b2'},{name:'b3'},{name:'b4'},{name:'b5'},{name:'b6'},{name:'b7'}],outputs:[{name:'y'}],params:{bits:1},phase:'comb',calc(i,p){const bits=(p&&p.bits)||1;if(bits<=1)return{y:clamp(i.x??0)};const nm=['x','b1','b2','b3','b4','b5','b6','b7'];let v=0;for(let k=0;k<bits&&k<8;k++){if((i[nm[k]]??0)>=0.5)v+=1<<k;}return{y:v};}},
+ bp:{name:'蓝图',icon:'▣',color:'#c9a7eb',inputs:[],outputs:[],params:{bpId:null},phase:'stateful',init(){return{sub:null,bp:null};},out(){return 0;},update(){}}
 };
 const CATS=['信号源','时序','逻辑','模拟','测量'];
 const META={
@@ -530,6 +574,7 @@ const META={
  halfadder:{cat:'逻辑',desc:'半加器：两个 1 位相加，sum=异或、carry=与。搭好后解锁为蓝图，可复用。'},
  fulladder:{cat:'逻辑',desc:'全加器：三个 1 位相加（含低位进位），sum 本位、cout 进位。多位加法器的基本单元，搭好解锁复用。'},
  adder4:{cat:'逻辑',desc:'四位加法器：4 个全加器串成纹波加法器，算 0~15 加 0~15。计算器加减乘除的核心，搭好解锁复用。'},
+ bp:{cat:'逻辑',desc:'玩家自定义蓝图复合芯片：把亲手搭的电路封装成带输入输出端口的零件，随时调用、打开编辑、另存为。'},
  sensor:{cat:'模拟',desc:'传感器：把物理量转成电信号。输出 = 增益×输入 + 偏置，可调增益放大/衰减、偏置做电平平移，用来做信号调理、ADC 前端。'},
  switch:{cat:'信号源',desc:'开关：点一下切换高/低电平并保持。由你手动控制的输入信号。'},
  trigger:{cat:'信号源',desc:'触发：点一下产生一个短脉冲（高一下马上回低）。用来给电路打节拍。'},
@@ -537,20 +582,59 @@ const META={
 };
 function createSim(graph){
  const nodes=graph.nodes,byId=new Map(nodes.map(n=>[n.id,n]));
- for(const n of nodes){const d=DEFS[n.type];n.state=d.init?d.init(n.params||{}):{};n.out={};}
+ for(const n of nodes){const d=DEFS[n.type];n.state=d.init?d.init(n.params||{}):{};n.out={};
+  if(n.type==='bp'){const bp=getBp(n.params.bpId);n.state={sub:null,bp};if(bp)for(const o of bp.outputs)n.out[o.name]=0;}}
  const inputSrc=new Map();for(const w of graph.wires)inputSrc.set(w.to.node+'.'+w.to.port,w.from);
  const getInput=(n,port)=>{const f=inputSrc.get(n.id+'.'+port);if(!f)return 0;const s=byId.get(f.node);return s&&s.out?(s.out[f.port]??0):0;};
- const combNodes=nodes.filter(n=>DEFS[n.type].phase==='comb');let t=0;
+ const bpHasState=bp=>bp&&bp.nodes.some(x=>x.type==='bp'||(DEFS[x.type]&&DEFS[x.type].phase==='stateful'));
+ const combNodes=nodes.filter(n=>n.type!=='bp'&&DEFS[n.type].phase==='comb');
+ const bpComb=nodes.filter(n=>n.type==='bp'&&!bpHasState(n.state.bp));
+ const bpState=nodes.filter(n=>n.type==='bp'&&bpHasState(n.state.bp));
+ function bpTick(n){const bp=n.state.bp;if(!bp)return;if(!n.state.sub)n.state.sub=createSim(bpChipDef(bp));const sub=n.state.sub;
+  for(const inp of bp.inputs){const vn=sub.nodes.find(x=>x.id==='__in_'+inp.name);if(vn)vn.params.value=getInput(n,inp.name);}
+  sub.tick();
+  for(const o of bp.outputs){const sn=sub.nodes.find(x=>x.id===o.node);n.out[o.name]=sn?(sn.out[o.port]??0):0;}}
+ let t=0;
  function tick(){t++;
-  for(const n of nodes){const d=DEFS[n.type],p=n.params||{};if(d.phase==='source')n.out.y=d.value(p,t);else if(d.phase==='stateful')n.out.y=d.out(n.state,p);}
+  for(const n of nodes){if(n.type==='bp')continue;const d=DEFS[n.type],p=n.params||{};if(d.phase==='source')n.out.y=d.value(p,t);else if(d.phase==='stateful')n.out.y=d.out(n.state,p);}
   for(let pass=0;pass<40;pass++){let changed=false;
    for(const n of combNodes){const ins={};for(const ip of DEFS[n.type].inputs)ins[ip.name]=getInput(n,ip.name);const r=DEFS[n.type].calc(ins,n.params||{});for(const k in r)if(n.out[k]!==r[k]){n.out[k]=r[k];changed=true;}}
+   for(const n of bpComb){const before={...n.out};bpTick(n);for(const k in n.out)if(n.out[k]!==before[k])changed=true;}
    if(!changed)break;}
-  for(const n of nodes){const d=DEFS[n.type];if(d.phase==='stateful'){const ins={};for(const ip of d.inputs)ins[ip.name]=getInput(n,ip.name);d.update(n.state,ins,n.params||{});}}
+  for(const n of nodes){if(n.type==='bp')continue;const d=DEFS[n.type];if(d.phase==='stateful'){const ins={};for(const ip of d.inputs)ins[ip.name]=getInput(n,ip.name);d.update(n.state,ins,n.params||{});}}
+  for(const n of bpState)bpTick(n);
   const values={};for(const n of nodes)values[n.id]={...n.out};return{t,values};}
- function reset(){t=0;for(const n of nodes){const d=DEFS[n.type];n.state=d.init?d.init(n.params||{}):{};n.out={};}}
+ function reset(){t=0;for(const n of nodes){const d=DEFS[n.type];n.state=d.init?d.init(n.params||{}):{};n.out={};
+  if(n.type==='bp'){const bp=getBp(n.params.bpId);n.state={sub:null,bp};if(bp)for(const o of bp.outputs)n.out[o.name]=0;}}}
  return{tick,reset,get t(){return t;},nodes};
 }
+
+/* ===== 蓝图复合芯片：自动I/O检测 + 子仿真芯片定义 + 放置 ===== */
+function getBp(id){return customBlueprints.find(b=>b.id===id);}
+function detectBpIO(nodes,wires){
+ const drivenIn=new Set(wires.map(w=>w.to.node+'.'+w.to.port));
+ const usedOut=new Set(wires.map(w=>w.from.node+'.'+w.from.port));
+ const srcTypes={switch:1,trigger:1,source:1,ref:1};
+ const inputs=[],outputs=[];const used={};
+ const uname=base=>{let nm=String(base),k=2;while(used[nm]){nm=base+'_'+k;k++;}used[nm]=1;return nm;};
+ for(const n of nodes){const d=DEFS[n.type];if(!d)continue;
+  const nb=n.type==='bp'?getBp(n.params.bpId):null;const nIns=nb?nb.inputs:d.inputs,nOuts=nb?nb.outputs:d.outputs;
+  if(srcTypes[n.type]){inputs.push({name:uname(n.label||n.id),node:n.id,port:'y',kind:'src'});}
+  else{for(const ip of nIns){if(!drivenIn.has(n.id+'.'+ip.name))inputs.push({name:uname(n.id+'_'+ip.name),node:n.id,port:ip.name,kind:'port'});}}
+  if(!srcTypes[n.type])for(const op of nOuts){if(!usedOut.has(n.id+'.'+op.name))outputs.push({name:uname((n.label||n.id)+'_'+op.name),node:n.id,port:op.name});}}
+ return{inputs,outputs};
+}
+function bpChipDef(bp){
+ const nodes=bp.nodes.map(n=>({id:n.id,type:n.type,x:(n.x||0)+120,y:n.y||0,params:JSON.parse(JSON.stringify(n.params||{})),label:n.label}));
+ const wires=bp.wires.map(w=>({from:{node:w.from.node,port:w.from.port},to:{node:w.to.node,port:w.to.port}}));
+ const ins=[],inRef={};
+ bp.inputs.forEach((inp,i)=>{const vid='__in_'+inp.name;ins.push(inp.name);inRef[inp.name]=vid;
+  nodes.push({id:vid,type:'ref',x:20,y:30+i*36,params:{value:0},label:inp.name});
+  if(inp.kind==='src'){for(const w of wires){if(w.from.node===inp.node&&w.from.port==='y')w.from.node=vid;}const k=nodes.findIndex(n=>n.id===inp.node);if(k>=0)nodes.splice(k,1);}
+  else{wires.push({from:{node:vid,port:'y'},to:{node:inp.node,port:inp.port}});}});
+ return{nodes,wires,ins,inRef,desc:'玩家自定义蓝图「'+bp.name+'」的内部电路 · '+bp.inputs.length+' 输入 / '+bp.outputs.length+' 输出。双击内部元件可继续下钻。'};
+}
+function placeBpChip(idx){const bp=customBlueprints[idx];if(!bp)return;const x=280+((graph.nodes.length*53)%220),y=100+((graph.nodes.length*67)%200);const n={id:nid(),type:'bp',x,y,params:{bpId:bp.id},label:bp.name};graph.nodes.push(n);selectedNode=n.id;rebuildSim();renderAll();toast('已放入蓝图「'+bp.name+'」· '+bp.inputs.length+' 输入 / '+bp.outputs.length+' 输出');}
 
 /* ===== 关卡 ===== */
 /* ===== 战役：6 主题 × 3 阶段 = 18 关，由易到难 ===== */
@@ -1108,7 +1192,8 @@ const LS={solved:'bw_solved',unlocked:'bw_unlocked',custom:'bw_custom'};
 let customBlueprints=[];
 function loadProgress(){try{const s=JSON.parse(localStorage.getItem(LS.solved)||'[]');if(Array.isArray(s))s.forEach((v,i)=>{if(v&&i<LEVELS.length)solved[i]=true;});}catch(e){}try{const u=JSON.parse(localStorage.getItem(LS.unlocked)||'[]');if(Array.isArray(u))u.forEach(k=>unlocked.add(k));}catch(e){}}
 function saveProgress(){try{localStorage.setItem(LS.solved,JSON.stringify(solved));localStorage.setItem(LS.unlocked,JSON.stringify([...unlocked]));}catch(e){}}
-function loadCustom(){try{const c=JSON.parse(localStorage.getItem(LS.custom)||'[]');customBlueprints=Array.isArray(c)?c:[];}catch(e){customBlueprints=[];}}
+function loadCustom(){try{const c=JSON.parse(localStorage.getItem(LS.custom)||'[]');customBlueprints=Array.isArray(c)?c:[];}catch(e){customBlueprints=[];}
+ let migrated=false;customBlueprints.forEach((b,i)=>{if(!b.id){b.id='bp_legacy_'+i+'_'+Date.now().toString(36);migrated=true;}if(!b.inputs||!b.outputs){const io=detectBpIO(b.nodes||[],b.wires||[]);b.inputs=io.inputs;b.outputs=io.outputs;migrated=true;}});if(migrated)saveCustom();}
 function saveCustom(){try{localStorage.setItem(LS.custom,JSON.stringify(customBlueprints));}catch(e){}}
 /* 构造式 progression：元件栏一开始只有原子元件，高级功能要靠关卡亲手搭出来再解锁为蓝图 */
 const PRIMITIVES=['opamp','mix','cap','ref','delay','sensor'];
@@ -1244,6 +1329,12 @@ function nodeMarkup(n){const d=DEFS[n.type];
   const title=n.type==='switch'?'开关：点一下切换高/低电平':n.type==='trigger'?'触发：点一下产生一个脉冲':isTgt?'目标终点（固定）':'信号源（固定起点）';
   return `<div class="node dot ${cls}${selectedNode===n.id?' selected':''}" data-node="${n.id}" style="left:${n.x}px;top:${n.y}px" title="${title}">
    <div class="port ${pdir}" data-node="${n.id}" data-port="${pname}" data-dir="${pdir}"></div><span class="dot-label">${n.label||d.name}</span></div>`;}
+ if(n.type==='bp'){const bp=getBp(n.params.bpId);const ins=(bp?bp.inputs:[]),outs=(bp?bp.outputs:[]);const mc=Math.max(ins.length,outs.length);const bh=Math.max(64,portTop(mc,mc-1)+20);
+  const pin=ins.map((p,i)=>`<div class="port in" data-node="${n.id}" data-port="${p.name}" data-dir="in" style="top:${portTop(ins.length,i)}px"></div><span class="port-label in" style="top:${portTop(ins.length,i)}px">${p.name}</span>`).join('');
+  const pout=outs.map((p,i)=>`<div class="port out" data-node="${n.id}" data-port="${p.name}" data-dir="out" style="top:${portTop(outs.length,i)}px"></div><span class="port-label out" style="top:${portTop(outs.length,i)}px">${p.name}</span>`).join('');
+  return `<div class="node bpchip${selectedNode===n.id?' selected':''}" data-node="${n.id}" style="left:${n.x}px;top:${n.y}px;--nc:#c9a7eb">
+   <div class="node-head"><span class="node-icon">▣</span><span class="node-name">${bp?bp.name:'蓝图'}</span><span class="node-badge" title="玩家蓝图复合芯片 · 双击下钻内部">蓝图</span></div>
+   <div class="node-body" style="height:${bh}px">${pin}${pout}</div></div>`;}
  const ins=d.inputs.map((p,i)=>`<div class="port in" data-node="${n.id}" data-port="${p.name}" data-dir="in" style="top:${portTop(d.inputs.length,i)}px"></div><span class="port-label in" style="top:${portTop(d.inputs.length,i)}px">${p.name}</span>`).join('');
  const outs=d.outputs.map((p,i)=>`<div class="port out" data-node="${n.id}" data-port="${p.name}" data-dir="out" style="top:${portTop(d.outputs.length,i)}px"></div><span class="port-label out" style="top:${portTop(d.outputs.length,i)}px">${p.name}</span>`).join('');
  const badge=n.fixed?`<span class="node-badge" title="固定${n.type==='target'?'终点':'起点'}，不可修改">▣ ${n.type==='target'?'目标':'源'}</span>`:'';
@@ -1494,7 +1585,7 @@ function loop(ts){rafId=requestAnimationFrame(loop);
 $('#goalBtn').addEventListener('click',()=>showGoalModal(LEVELS[curLevel]));
 $('#gcBtn').addEventListener('click',()=>$('#goalOverlay').classList.remove('show'));
 $('#goalOverlay').addEventListener('click',e=>{if(e.target===$('#goalOverlay'))$('#goalOverlay').classList.remove('show');});
-$('#saveBp').addEventListener('click',saveCurrentAsBlueprint);
+$('#saveBp').addEventListener('click',openBpSave);
 function saveCurrentAsBlueprint(){
  const nodes=graph.nodes.filter(n=>!n.fixed);
  if(!nodes.length){toast('画布上没有可保存的元件');return;}
@@ -1516,8 +1607,9 @@ function placeCustomBlueprint(idx){
 function renderMyBlueprints(){const el=$('#myBps');if(!el)return;
  if(!customBlueprints.length){el.innerHTML='<span class="mb-empty">还没有 · 搭好电路后点「存为蓝图」</span>';return;}
  const groups={};customBlueprints.forEach((b,i)=>{const box=b.box||'默认盒';(groups[box]||(groups[box]=[])).push({b,i});});
- el.innerHTML=Object.keys(groups).map(box=>`<span class="mb-box">${box}</span>`+groups[box].map(({b,i})=>`<button class="my-bp" data-mybp="${i}" title="点击放入画布">${b.name}</button>`).join('')).join('');
- el.querySelectorAll('[data-mybp]').forEach(b=>b.addEventListener('click',()=>placeCustomBlueprint(+b.dataset.mybp)));
+ el.innerHTML=Object.keys(groups).map(box=>`<span class="mb-box">${box}</span>`+groups[box].map(({b,i})=>`<button class="my-bp" data-mybp="${i}" title="作为芯片放入画布 · 暴露 ${b.inputs?b.inputs.length:0} 输入 / ${b.outputs?b.outputs.length:0} 输出">${b.name}</button>`).join('')).join('')+'<button class="my-bp mb-mgr" id="myBpMgr" title="打开蓝图管理">⚙ 管理</button>';
+ el.querySelectorAll('[data-mybp]').forEach(b=>b.addEventListener('click',()=>placeBpChip(+b.dataset.mybp)));
+ const mg=$('#myBpMgr');if(mg)mg.addEventListener('click',openBpMgr);
 }
 loadProgress();loadCustom();renderMyBlueprints();
 loadLevel(0);
@@ -1707,11 +1799,12 @@ function makeChipSim(type){const c=CHIPS[type];const nodes=c.nodes.map(n=>({...n
 function syncChipState(entry,parentNode){const q=(parentNode&&parentNode.state)?parentNode.state.q:undefined;if(q===undefined)return;
  if(entry.type==='sr'){const dq=entry.nodes.find(n=>n.id==='dq'),dqb=entry.nodes.find(n=>n.id==='dqb');if(dq&&dq.state&&dq.state.buf)dq.state.buf.fill(q);if(dqb&&dqb.state&&dqb.state.buf)dqb.state.buf.fill(1-q);}
  if(entry.type==='dff'){const l1=entry.nodes.find(n=>n.id==='l1');if(l1&&l1.state)l1.state.q=q;}}
-function openDrill(nodeId){const n=graph.nodes.find(x=>x.id===nodeId);if(!n||!CHIPS[n.type])return;
- drillStack=[];const e=makeChipSim(n.type);e.title=n.label||DEFS[n.type].name;e.inputFn=()=>readNodeInputs(graph.nodes,graph.wires,nodeId,CHIPS[n.type].ins);syncChipState(e,n);drillStack.push(e);
+function bpDrillKey(n){if(n.type!=='bp')return null;const bp=getBp(n.params.bpId);if(!bp)return null;const key='bp_'+bp.id;CHIPS[key]=bpChipDef(bp);return key;}
+function openDrill(nodeId){const n=graph.nodes.find(x=>x.id===nodeId);if(!n)return;const key=n.type==='bp'?bpDrillKey(n):n.type;if(!key||!CHIPS[key])return;
+ drillStack=[];const e=makeChipSim(key);e.title=n.label||DEFS[n.type].name;e.inputFn=()=>readNodeInputs(graph.nodes,graph.wires,nodeId,CHIPS[key].ins);syncChipState(e,n);drillStack.push(e);
  $('#drillOverlay').classList.add('show');renderDrill();}
-function drillInto(childId){const top=drillStack[drillStack.length-1];if(!top)return;const cn=top.nodes.find(x=>x.id===childId);if(!cn||!CHIPS[cn.type])return;
- const e=makeChipSim(cn.type);e.title=DEFS[cn.type].name;e.inputFn=()=>readNodeInputs(top.nodes,top.wires,childId,CHIPS[cn.type].ins);syncChipState(e,cn);drillStack.push(e);renderDrill();}
+function drillInto(childId){const top=drillStack[drillStack.length-1];if(!top)return;const cn=top.nodes.find(x=>x.id===childId);if(!cn)return;const key=cn.type==='bp'?bpDrillKey(cn):cn.type;if(!key||!CHIPS[key])return;
+ const e=makeChipSim(key);e.title=cn.label||DEFS[cn.type].name;e.inputFn=()=>readNodeInputs(top.nodes,top.wires,childId,CHIPS[key].ins);syncChipState(e,cn);drillStack.push(e);renderDrill();}
 function drillTo(depth){if(depth<0||depth>=drillStack.length)return;drillStack=drillStack.slice(0,depth+1);renderDrill();}
 function closeDrill(){drillStack=[];$('#drillOverlay').classList.remove('show');}
 function openRegDrill(value,label){const v=Math.max(0,Math.round(value));const e=makeChipSim('reg8');e.title=label+' = '+v;
@@ -1767,7 +1860,7 @@ function renderDrill(){const top=drillStack[drillStack.length-1];if(!top)return;
   const x1=px(f)+nw,y1=py(f)+nh/2,x2=px(t),y2=py(t)+nh/2;const mx=(x1+x2)/2;
   return'<path d="M'+x1+' '+y1+' C'+mx+' '+y1+' '+mx+' '+y2+' '+x2+' '+y2+'" fill="none" stroke="#86b9c4" stroke-width="2" opacity="0.8"/>';}).join('');
  const nodesEl=$('#drillNodes');nodesEl.style.width=cw+'px';nodesEl.style.height=ch+'px';
- nodesEl.innerHTML=top.nodes.map(n=>{const d=DEFS[n.type];const isPort=!!Object.values(c.inRef).includes(n.id);const drillable=!!CHIPS[n.type];
+ nodesEl.innerHTML=top.nodes.map(n=>{const d=DEFS[n.type];const isPort=!!Object.values(c.inRef).includes(n.id);const drillable=!!CHIPS[n.type]||n.type==='bp';
   return'<div class="dnode'+(drillable?' drillable':'')+(isPort?' port':'')+'" data-dnode="'+n.id+'" style="left:'+px(n)+'px;top:'+py(n)+'px;width:'+nw+'px">'
   +(drillable?'<span class="dn-plus">⊕</span>':'')
   +'<div class="dn-top"><span class="dn-icon" style="background:'+(d.color||'#ccc')+'">'+d.icon+'</span>'+d.name+'</div>'
@@ -1781,7 +1874,7 @@ function updateDrillValues(){const top=drillStack[drillStack.length-1];if(!top)r
   else{el.textContent='y = '+(+v).toFixed(2);}});}
 $('#drillClose').addEventListener('click',closeDrill);
 $('#computerClose').addEventListener('click',closeComputer);
-$('#drillBtn').addEventListener('click',()=>{const n=graph.nodes.find(x=>x.id===selectedNode);if(n&&CHIPS[n.type]){openDrill(n.id);}else{toast('先点选一个部件（门/锁存器/触发器），再点「下钻透视」；也可以直接双击部件');}});
+$('#drillBtn').addEventListener('click',()=>{const n=graph.nodes.find(x=>x.id===selectedNode);if(n&&(CHIPS[n.type]||n.type==='bp')){openDrill(n.id);}else{toast('先点选一个部件（门/锁存器/触发器），再点「下钻透视」；也可以直接双击部件');}});
 document.addEventListener('dblclick',e=>{const el=e.target.closest('.node[data-node]');if(el&&!e.target.closest('.drill-overlay')){openDrill(el.dataset.node);}});
 /* ===== 硬件计算机：取指-译码-执行 全由真实门/锁存器电路 tick 驱动 ===== */
 function buildMachine(prog,input,memSize){
@@ -1943,8 +2036,67 @@ $('#worksUpload').addEventListener('click',uploadWork);
 $('#worksSort').addEventListener('change',loadWorks);
 $('#worksSearch').addEventListener('input',()=>{clearTimeout(window._wst);window._wst=setTimeout(loadWorks,350);});
 
+/* ===== 蓝图管理 UI：保存对话框 / 管理器 / 打开编辑 / 另存为 ===== */
+let editingBpId=null;
+function currentCircuit(){const nodes=graph.nodes.filter(n=>!n.fixed);const ids=new Set(nodes.map(n=>n.id));
+ const mnx=Math.min(...nodes.map(n=>n.x),0),mny=Math.min(...nodes.map(n=>n.y),0);
+ return{nodes:nodes.map(n=>({id:n.id,type:n.type,x:Math.round(n.x-mnx),y:Math.round(n.y-mny),params:JSON.parse(JSON.stringify(n.params||{})),label:n.label})),
+  wires:graph.wires.filter(w=>ids.has(w.from.node)&&ids.has(w.to.node)).map(w=>({from:{node:w.from.node,port:w.from.port},to:{node:w.to.node,port:w.to.port}}))};}
+function openBpSave(){const c=currentCircuit();if(!c.nodes.length){toast('画布上没有可保存的元件');return;}
+ const io=detectBpIO(c.nodes,c.wires);const bp=editingBpId?getBp(editingBpId):null;
+ $('#bpsTitle').textContent=bp?'编辑蓝图 · '+bp.name:'存为蓝图';
+ $('#bpsName').value=bp?bp.name:'我的部件';$('#bpsBox').value=bp?(bp.box||'默认盒'):'默认盒';
+ $('#bpsIO').innerHTML='<div class="bps-io-h">对外暴露的端口（自动检测）</div><div class="bps-io-cols"><div class="bps-io-col"><b>输入 '+io.inputs.length+'</b>'+(io.inputs.map(p=>'<span class="bps-port in">'+esc(p.name)+'</span>').join('')||'<i>无</i>')+'</div><div class="bps-io-col"><b>输出 '+io.outputs.length+'</b>'+(io.outputs.map(p=>'<span class="bps-port out">'+esc(p.name)+'</span>').join('')||'<i>无</i>')+'</div></div>';
+ $('#bpsSaveBtn').textContent=bp?'保存修改':'保存蓝图';$('#bpsSaveAsBtn').style.display=bp?'':'none';
+ $('#bpSaveOverlay').classList.add('show');}
+function closeBpSave(){$('#bpSaveOverlay').classList.remove('show');}
+function gatherBp(name,box){const c=currentCircuit();const io=detectBpIO(c.nodes,c.wires);
+ return{name,box,nodes:c.nodes,wires:c.wires,inputs:io.inputs,outputs:io.outputs};}
+function doSaveBp(asNew){const name=($('#bpsName').value||'').trim();if(!name){toast('请起个名字');return;}
+ const box=($('#bpsBox').value||'').trim()||'默认盒';const data=gatherBp(name,box);
+ if(!data.nodes.length){toast('画布是空的');return;}
+ if(!asNew&&editingBpId){const bp=getBp(editingBpId);if(bp){Object.assign(bp,data);bp.id=bp.id;saveCustom();afterBpChange();toast('已保存修改到蓝图「'+name+'」');closeBpSave();return;}}
+ const id='bp'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
+ customBlueprints.push({id,...data});saveCustom();afterBpChange();toast('已保存蓝图「'+name+'」· '+data.inputs.length+' 输入 / '+data.outputs.length+' 输出');closeBpSave();}
+function afterBpChange(){renderMyBlueprints();rebuildSim();renderAll();if($('#bpMgrOverlay').classList.contains('show'))renderBpMgr();}
+function openBpEdit(idx){const bp=customBlueprints[idx];if(!bp)return;
+ const fi=LEVELS.findIndex(l=>l.name==='自由地图');loadLevel(fi>=0?fi:LEVELS.length-1);
+ graph={nodes:bp.nodes.map(n=>({id:n.id,type:n.type,x:n.x+120,y:n.y+60,params:JSON.parse(JSON.stringify(n.params||{})),label:n.label,fixed:false})),wires:bp.wires.map(w=>({from:{...w.from},to:{...w.to}}))};
+ interactiveState={};for(const n of graph.nodes){if(isInteractiveNode(n.type)){n.params.sid=n.id;interactiveState[n.id]=n.type==='switch'?{on:false}:{pulse:0};}}
+ editingBpId=bp.id;selectedNode=selectedWire=pendingWire=null;rebuildSim();renderAll();updateLevelInfo();
+ $('#levelTag').innerHTML='<b>编辑蓝图</b> · '+esc(bp.name);$('#goalOverlay').classList.remove('show');$('#winBanner').classList.remove('show');
+ closeBpMgr();if(!running)toggleRun();toast('正在编辑蓝图「'+bp.name+'」· 改完点「存为蓝图」保存修改或另存为');}
+function openBpMgr(){renderBpMgr();$('#bpMgrOverlay').classList.add('show');}
+function closeBpMgr(){$('#bpMgrOverlay').classList.remove('show');}
+function renderBpMgr(){const el=$('#bpMgrList');if(!customBlueprints.length){el.innerHTML='<div class="works-empty">还没有蓝图 · 搭好电路后点「存为蓝图」</div>';return;}
+ const groups={};customBlueprints.forEach((b,i)=>{const box=b.box||'默认盒';(groups[box]||(groups[box]=[])).push({b,i});});
+ el.innerHTML=Object.keys(groups).map(box=>'<div class="bpm-box">'+esc(box)+'</div>'+groups[box].map(({b,i})=>'<div class="bpm-item"><div class="bpm-name">'+esc(b.name)+'</div><div class="bpm-io">'+b.inputs.length+' 输入 · '+b.outputs.length+' 输出 · '+b.nodes.length+' 元件</div><div class="bpm-acts"><button class="btn small primary" data-place="'+i+'">放入画布</button><button class="btn small" data-edit="'+i+'">打开编辑</button><button class="btn small" data-saveas="'+i+'">另存为</button><button class="btn small" data-rename="'+i+'">重命名</button><button class="btn small danger" data-del="'+i+'">删除</button></div></div>').join('')).join('');
+ el.querySelectorAll('[data-place]').forEach(x=>x.addEventListener('click',()=>{placeBpChip(+x.dataset.place);closeBpMgr();}));
+ el.querySelectorAll('[data-edit]').forEach(x=>x.addEventListener('click',()=>openBpEdit(+x.dataset.edit)));
+ el.querySelectorAll('[data-saveas]').forEach(x=>x.addEventListener('click',()=>saveAsBp(+x.dataset.saveas)));
+ el.querySelectorAll('[data-rename]').forEach(x=>x.addEventListener('click',()=>renameBp(+x.dataset.rename)));
+ el.querySelectorAll('[data-del]').forEach(x=>x.addEventListener('click',()=>deleteBp(+x.dataset.del)));}
+function saveAsBp(idx){const bp=customBlueprints[idx];if(!bp)return;const name=(prompt('另存为新蓝图名称',bp.name+' 副本')||'').trim();if(!name)return;
+ const id='bp'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
+ customBlueprints.push({id,name,box:bp.box,nodes:JSON.parse(JSON.stringify(bp.nodes)),wires:JSON.parse(JSON.stringify(bp.wires)),inputs:JSON.parse(JSON.stringify(bp.inputs)),outputs:JSON.parse(JSON.stringify(bp.outputs))});
+ saveCustom();afterBpChange();toast('已另存为「'+name+'」');}
+function renameBp(idx){const bp=customBlueprints[idx];if(!bp)return;const name=(prompt('重命名蓝图',bp.name)||'').trim();if(!name)return;bp.name=name;saveCustom();afterBpChange();toast('已重命名为「'+name+'」');}
+function deleteBp(idx){const bp=customBlueprints[idx];if(!bp)return;if(!confirm('删除蓝图「'+bp.name+'」？已放入画布的该蓝图芯片会失效。'))return;
+ customBlueprints.splice(idx,1);if(editingBpId===bp.id)editingBpId=null;saveCustom();afterBpChange();toast('已删除「'+bp.name+'」');}
+$('#bpMgrBtn').addEventListener('click',openBpMgr);
+$('#bpsSaveBtn').addEventListener('click',()=>doSaveBp(false));
+$('#bpsSaveAsBtn').addEventListener('click',()=>doSaveBp(true));
+$('#bpsCancelBtn').addEventListener('click',closeBpSave);
+$('#bpMgrClose').addEventListener('click',closeBpMgr);
+$('#bpSaveOverlay').addEventListener('click',e=>{if(e.target===$('#bpSaveOverlay'))closeBpSave();});
+$('#bpMgrOverlay').addEventListener('click',e=>{if(e.target===$('#bpMgrOverlay'))closeBpMgr();});
+
 window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;},CHIPS,openDrill,drillInto,drillTo,closeDrill,get drillStack(){return drillStack;},hrmStep,openRegDrill,openPcDrill,openAluDrill,get hrmExec(){return hrmExec;},renderMachine,buildMachine,hwRunFull,hwStepOne,get hwMachine(){return hwMachine;},get hwOut(){return hwOut;},renderHwState,openComputerDrill,renderComputer,openControlDrill,closeComputer,digitSVG,gameSVG,gameCap};
 Object.assign(window.__lab,{openGallery,closeGallery,loadWorks,uploadWork,copyWork,loadWorkGraph,worksFetch,WORKS_API});
+Object.assign(window.__lab,{getBp,detectBpIO,bpChipDef,placeBpChip,saveCustom,renderMyBlueprints,rebuildSim,renderAll,nodeById});
+Object.defineProperty(window.__lab,'customBlueprints',{get(){return customBlueprints;},configurable:true});
+Object.assign(window.__lab,{openBpSave,closeBpSave,doSaveBp,openBpMgr,closeBpMgr,openBpEdit,saveAsBp,renameBp,deleteBp,currentCircuit});
+Object.defineProperty(window.__lab,'editingBpId',{get(){return editingBpId;},set(v){editingBpId=v;},configurable:true});
 
 })();
 </script>
