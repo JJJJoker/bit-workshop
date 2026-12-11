@@ -1702,9 +1702,13 @@ function renderMachine(){
  h+='<div class="hrm-row"><span class="hrm-lab">地板格</span><span class="hrm-vals">'+mem.map((v,i)=>'<b class="hrm-drill" data-reg="格'+i+'" data-val="'+v+'" title="格'+i+' · 点击透视锁存器">'+v+'</b>').join('')+'</span></div>';
  h+='<div class="hrm-row"><span class="hrm-lab">发件箱</span><span class="hrm-vals out">'+out.map(v=>'<b>'+v+'</b>').join('')+'</span></div>';
  h+='<div class="hrm-row"><span class="hrm-lab">期望</span><span class="hrm-vals exp">'+P.expect.map(v=>'<b>'+v+'</b>').join('')+'</span></div>';
+ h+='<div class="hrm-row"><span class="hrm-lab">数据通路</span><span class="hrm-vals"><b class="hrm-drill" id="dpPc" title="程序计数器=2位计数器·点击透视">PC='+(hrmExec?hrmExec.pc+1:1)+'</b><b class="hrm-drill" id="dpAlu" title="ALU=门电路加减·点击透视">ALU</b><b class="hrm-drill" id="dpAcc" title="累加器=8位寄存器·点击透视">acc</b></span></div>';
  if(hrmExec)h+='<div class="hrm-row"><span class="hrm-lab">状态</span><span class="hrm-pc">PC=第'+(hrmExec.pc+1)+'行 · 已执行 '+hrmExec.steps+' 步'+(hrmExec.halted?(hrmExec.err?' · '+hrmExec.err:' · 停机'):'')+'</span></div>';
  h+='</div>';st.innerHTML=h;
- st.querySelectorAll('.hrm-drill').forEach(el=>el.addEventListener('click',()=>openRegDrill(+el.dataset.val,el.dataset.reg)));
+ st.querySelectorAll('.hrm-drill').forEach(el=>{if(el.id&&el.id.indexOf('dp')===0)return;el.addEventListener('click',()=>openRegDrill(+el.dataset.val,el.dataset.reg));});
+ const pcEl=st.querySelector('#dpPc');if(pcEl)pcEl.addEventListener('click',()=>openPcDrill(hrmExec?hrmExec.pc:0));
+ const aluEl=st.querySelector('#dpAlu');if(aluEl)aluEl.addEventListener('click',()=>openAluDrill(acc,mem[0]||0,0));
+ const accEl=st.querySelector('#dpAcc');if(accEl)accEl.addEventListener('click',()=>openRegDrill(acc,'acc'));
  highlightPc();}
 function hrmExecute(){
  const lv=LEVELS[curLevel];if(!lv.program)return;const P=lv.program;hrmExec=null;
@@ -1756,6 +1760,22 @@ const CHIPS={
 CHIPS.reg8=(()=>{const nodes=[],wires=[],inRef={},out={};for(let i=0;i<8;i++){nodes.push(N('id'+i,'ref',30+i*88,60,{value:0}));nodes.push(N('f'+i,'dff',30+i*88,210));wires.push(W('id'+i,'y','f'+i,'d'));wires.push(W('iclk','y','f'+i,'clk'));inRef['d'+i]='id'+i;out['q'+i]=['f'+i,'y'];}
  nodes.push(N('iclk','ref',30,360,{value:0}));inRef.clk='iclk';
  return{ins:Object.keys(inRef),outs:Object.keys(out),desc:'8 位寄存器 = 8 个 D 触发器并排，每个锁存器存一个比特。这就是 acc/存储格的物理本体——点进任一 D 触发器，看它怎么用门电路搭成。',nodes,wires,inRef,out};})();
+CHIPS.halfadder={ins:['a','b'],outs:['sum','carry'],desc:'半加器 = 异或门(本位和) + 与门(进位)。两个 1 位数相加的最基本单元——点进去就是两个门。',
+ nodes:[N('ia','ref',20,80,{value:0}),N('ib','ref',20,220,{value:0}),N('x1','xor',230,100),N('g1','and',230,240)],
+ wires:[W('ia','y','x1','a'),W('ib','y','x1','b'),W('ia','y','g1','a'),W('ib','y','g1','b')],
+ inRef:{a:'ia',b:'ib'},out:{sum:['x1','y'],carry:['g1','y']}};
+CHIPS.fulladder={ins:['a','b','cin'],outs:['sum','cout'],desc:'全加器 = 两个半加器 + 或门：先加 a、b，再把进位 cin 加进来。多位加法器就是把它一位位串起来。',
+ nodes:[N('ia','ref',20,60,{value:0}),N('ib','ref',20,180,{value:0}),N('ic','ref',20,320,{value:0}),N('x1','xor',180,100),N('x2','xor',360,140),N('g1','and',180,260),N('g2','and',360,300),N('o1','or',530,220)],
+ wires:[W('ia','y','x1','a'),W('ib','y','x1','b'),W('x1','y','x2','a'),W('ic','y','x2','b'),W('ia','y','g1','a'),W('ib','y','g1','b'),W('ic','y','g2','a'),W('x1','y','g2','b'),W('g1','y','o1','a'),W('g2','y','o1','b')],
+ inRef:{a:'ia',b:'ib',cin:'ic'},out:{sum:['x2','y'],cout:['o1','y']}};
+CHIPS.alu={ins:['a','b','op'],outs:['sum','cout'],desc:'1 位 ALU：op=0 算 a+b，op=1 算 a-b。减法=「取反加一」(a+非b+1)，所以全是异或/与/或门，没有新元件。',
+ nodes:[N('ia','ref',20,60,{value:0}),N('ib','ref',20,180,{value:0}),N('iop','ref',20,340,{value:0}),N('xb','xor',180,180),N('x1','xor',340,100),N('x2','xor',500,140),N('g1','and',340,260),N('g2','and',500,300),N('o1','or',650,220)],
+ wires:[W('ib','y','xb','a'),W('iop','y','xb','b'),W('ia','y','x1','a'),W('xb','y','x1','b'),W('x1','y','x2','a'),W('iop','y','x2','b'),W('ia','y','g1','a'),W('xb','y','g1','b'),W('iop','y','g2','a'),W('x1','y','g2','b'),W('g1','y','o1','a'),W('g2','y','o1','b')],
+ inRef:{a:'ia',b:'ib',op:'iop'},out:{sum:['x2','y'],cout:['o1','y']}};
+CHIPS.pc={ins:['clk'],outs:['q0','q1'],desc:'程序计数器 PC = 2 位计数器(两个 D 触发器串接)，每来一拍加一。CPU 取指就靠它指向下一条指令——点进 DFF 看锁存器。',
+ nodes:[N('iclk','ref',20,160,{value:0}),N('f1','dff',210,120),N('f2','dff',420,120),N('n1','opamp',210,300),N('n2','opamp',420,300),N('r1','ref',120,390,{value:0.5}),N('r2','ref',330,390,{value:0.5})],
+ wires:[W('iclk','y','f1','clk'),W('f1','y','n1','b'),W('r1','y','n1','a'),W('n1','y','f1','d'),W('n1','y','f2','clk'),W('f2','y','n2','b'),W('r2','y','n2','a'),W('n2','y','f2','d')],
+ inRef:{clk:'iclk'},out:{q0:['f1','y'],q1:['f2','y']}};
 let drillStack=[];
 function readNodeInputs(nodes,wires,nodeId,ports){const r={};for(const p of ports){const w=wires.find(x=>x.to.node===nodeId&&x.to.port===p);let v=0;if(w){const s=nodes.find(n=>n.id===w.from.node);v=(s&&s.out)?(s.out[w.from.port]??0):0;}r[p]=v;}return r;}
 function makeChipSim(type){const c=CHIPS[type];const nodes=c.nodes.map(n=>({...n,params:{...(n.params||{})}}));const wires=c.wires.map(w=>({...w}));const sim=createSim({nodes,wires});return{type,sim,nodes,wires};}
@@ -1772,6 +1792,11 @@ function closeDrill(){drillStack=[];$('#drillOverlay').classList.remove('show');
 function openRegDrill(value,label){const v=Math.max(0,Math.round(value));const e=makeChipSim('reg8');e.title=label+' = '+v;
  e.inputFn=()=>{const o={clk:0};for(let i=0;i<8;i++)o['d'+i]=((v>>i)&1);return o;};
  e.nodes.forEach(n=>{if(n.type==='dff'){const i=+n.id.slice(1);if(n.state)n.state.q=((v>>i)&1);}});
+ drillStack=[e];$('#drillOverlay').classList.add('show');renderDrill();}
+function openPcDrill(value){const v=(value||0)&3;const e=makeChipSim('pc');e.title='PC = '+v;e.inputFn=()=>({clk:0});
+ const f1=e.nodes.find(n=>n.id==='f1'),f2=e.nodes.find(n=>n.id==='f2');if(f1&&f1.state)f1.state.q=v&1;if(f2&&f2.state)f2.state.q=(v>>1)&1;
+ drillStack=[e];$('#drillOverlay').classList.add('show');renderDrill();}
+function openAluDrill(a,b,op){const e=makeChipSim('alu');e.title='ALU · '+(op?'a−b':'a+b');e.inputFn=()=>({a:a||0,b:b||0,op:op||0});
  drillStack=[e];$('#drillOverlay').classList.add('show');renderDrill();}
 function tickDrill(){for(let k=0;k<drillStack.length;k++){const e=drillStack[k];const c=CHIPS[e.type];const ins=e.inputFn();
  for(const p in c.inRef){const rn=e.nodes.find(n=>n.id===c.inRef[p]);if(rn)rn.params.value=ins[p]??0;}
@@ -1804,7 +1829,7 @@ function updateDrillValues(){const top=drillStack[drillStack.length-1];if(!top)r
 $('#drillClose').addEventListener('click',closeDrill);
 $('#drillBtn').addEventListener('click',()=>{const n=graph.nodes.find(x=>x.id===selectedNode);if(n&&CHIPS[n.type]){openDrill(n.id);}else{toast('先点选一个部件（门/锁存器/触发器），再点「下钻透视」；也可以直接双击部件');}});
 document.addEventListener('dblclick',e=>{const el=e.target.closest('.node[data-node]');if(el&&!e.target.closest('.drill-overlay')){openDrill(el.dataset.node);}});
-window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;},CHIPS,openDrill,drillInto,drillTo,closeDrill,get drillStack(){return drillStack;},hrmStep,openRegDrill,get hrmExec(){return hrmExec;},renderMachine};
+window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;},CHIPS,openDrill,drillInto,drillTo,closeDrill,get drillStack(){return drillStack;},hrmStep,openRegDrill,openPcDrill,openAluDrill,get hrmExec(){return hrmExec;},renderMachine};
 })();
 </script>
 </body>

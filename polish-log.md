@@ -353,3 +353,9 @@
 - 机器视图 acc/地板格 可点击→寄存器透视（.hrm-drill）。单步执行 hrmStep+hrmExec 状态机（pc/acc/mem/inPtr/out/steps），「⏭单步」「↺重置」按钮，当前行高亮 .pe-cur，收件箱已取项划线，状态行显示 PC/步数。
 - 验证：prog2 8/8（单步累加、格0=8DFF比特位=值、寄存器→DFF→SR）、campaign 193/0、reveal16/req12 9/uilayout10/interactive7/drill8、线上 9/9。截图 tools/lab-regdrill.png。
 - 待续 Phase 2b/3：把整台计算机(PC取指/译码/ALU/寄存器堆)做成真实芯片层级，程序存ROM，执行=电路tick，逐层拼出图灵完备机。
+
+## 轮次 60 · 算术/CPU 芯片层下钻（2026-12-11）
+- CHIPS 新增 halfadder(异或+与)、fulladder(2半加+或,门电路)、alu(1位加减,减法=取反加一全门电路)、pc(2位DFF计数器)。内部全 DEFS 类型可继续下钻到门/锁存器。
+- openPcDrill(value)/openAluDrill(a,b,op)：PC 按比特 preset 到 2 DFF；ALU 恒定输入驱动实时算加减。编程层机器视图加「数据通路」行 PC/ALU/acc 三个透视入口。
+- 验证：cpu 10/10（ALU 1+1=10、1-0=1、PC→DFF→SR、数据通路入口）、campaign 193/0、reveal16/req12 9/uilayout10/interactive7/drill8/prog2 8、线上 9/9。截图 tools/lab-cpu.png。
+- 层级链已通：计算机数据通路→PC/ALU/寄存器→DFF→门控SR→运放/门。待续 Phase 3：整台计算机自主电路 tick（ROM 存程序+取指译码执行循环）。
