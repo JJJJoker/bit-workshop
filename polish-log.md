@@ -304,3 +304,7 @@
 - renderInputNote() 在 loadLevel 末尾调用，换关即更新。
 - drawInputScope 现在也画 switch/trigger 信号（之前只画 source），复杂时序关左侧能看到开关/时钟波形。
 - 验证：全套 campaign 162 / reveal 16 / req12 9 / uilayout 10 通过；线上 9/9（155 关）。已部署。
+
+## 轮次 52 · 左侧输入说明加「操作提示」（155 关，2026-12-11）
+- renderInputNote 增加操作提示：带 trigger 的关自动显示「先点几下时钟打拍，再切换数据开关，观察输出变化」；关卡可用 lv.hint 覆盖。
+- 验证：campaign 162 / reveal 16 / req12 9 / uilayout 10 通过；线上 9/9（155 关）。已部署。

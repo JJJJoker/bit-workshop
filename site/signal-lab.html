@@ -1129,7 +1129,8 @@ function renderInputNote(){
    parts.push(`<b>${n.label||'开关'}</b>：点击切换 0 / 1`);
   }
  });
- box.innerHTML=parts.length?parts.join('<br>'):'本级没有外部输入，信号由电路自己产生。';
+ const hasTrig=(lv.fixed||[]).some(n=>n.type==='trigger');
+ box.innerHTML=(parts.length?parts.join('<br>'):'本级没有外部输入，信号由电路自己产生。')+(lv.hint?('<br><br><b>操作</b>：'+lv.hint):(hasTrig?'<br><br><b>操作</b>：先点几下「时钟」打拍，再切换数据开关，观察输出变化。':''));
 }
 function showGoalModal(lv){$('#gcTopic').textContent=(lv.topic||'')+' · 本关目标';$('#gcName').textContent=lv.name;
  $('#gcStory').textContent=lv.story||'';$('#gcDesc').textContent=lv.desc||'';$('#goalOverlay').classList.add('show');}
