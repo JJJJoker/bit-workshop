@@ -496,6 +496,23 @@ const LEVELS=[
   fixed:[SW('a',80,'信号 a'),SW('b',200,'信号 b'),G(160)],available:['or','not','probe'],builds:'nor',
   solution:{nodes:[N('go','or',320,160),N('gn','not',480,160)],wires:[W('a','y','go','a'),W('b','y','go','b'),W('go','y','gn','x'),W('gn','y','goal','x')]},window:30},
  // ═══ 模拟进阶 · 运放的应用与复杂使用（1:3:3 补充）═══
+ {name:'平滑滤波',topic:'模拟进阶',device:'screen',story:'方波太跳，用电容把它抹平一点，屏幕显示平滑后的波形。',
+  desc:'电容不能突变：方波经电容按 rate 平滑，输出变得圆滑。把电容输出接到目标（速率约 0.08）。',
+  fixed:[S('src','square',120,160,'方波'),G(160)],
+  solution:{nodes:[N('c1','cap',340,160,{rate:0.08})],wires:[W('src','y','c1','x'),W('c1','y','goal','x')]},tol:0.15,window:144},
+ {name:'两级平滑',topic:'模拟进阶',device:'lamp',story:'再抹平一点：两级电容串联，灯光更柔和。',
+  desc:'两级电容：第一级输出接第二级输入再送目标，波形更平滑、灯更柔（速率约 0.12）。',
+  fixed:[S('src','square',120,160,'方波'),G(160)],
+  solution:{nodes:[N('c1','cap',300,160,{rate:0.12}),N('c2','cap',440,160,{rate:0.12})],wires:[W('src','y','c1','x'),W('c1','y','c2','x'),W('c2','y','goal','x')]},tol:0.15,window:144},
+ {name:'延时开关',topic:'模拟进阶',device:'lamp',story:'按下后要过一会儿灯才亮：用电容慢慢充电，过阈值再亮。',
+  desc:'方波经电容慢充，电压到 0.5 时比较器翻转点亮灯——形成延时（速率约 0.03）。',
+  fixed:[S('src','square',160,160,'输入'),G(160)],
+  solution:{nodes:[N('c1','cap',280,160,{rate:0.03}),N('r1','ref',300,300,{value:0.5}),N('c2','opamp',440,180)],wires:[W('src','y','c1','x'),W('c1','y','c2','a'),W('r1','y','c2','b'),W('c2','y','goal','x')]},tol:0.15,window:144},
+ {name:'RC 斜坡',topic:'模拟进阶',device:'screen',story:'把方波变成缓缓爬升的斜坡，屏幕显示积分效果。',
+  desc:'电容对输入做积分：高电平期间电压缓缓上升、低电平缓缓下降，屏幕上就是斜坡（速率约 0.02）。',
+  fixed:[S('src','square',120,160,'方波'),G(160)],
+  solution:{nodes:[N('c1','cap',340,160,{rate:0.02})],wires:[W('src','y','c1','x'),W('c1','y','goal','x')]},tol:0.15,window:144},
+
  {name:'加权求和',topic:'模拟进阶',device:'screen',interactive:true,story:'两个开关按不同权重加起来：A 占一半、B 占四分之一，屏幕显示加权和。',
   desc:'用求和器：wa=0.5、wb=0.25，两开关分别接 a、b，输出送到目标，屏幕按电平显示。',
   fixed:[SW('a',90,'开关 A'),SW('b',200,'开关 B'),G(160)],
@@ -696,7 +713,7 @@ function acceptanceTick(snap){const lv=LEVELS[curLevel];
  const connected=graph.wires.some(w=>w.to.node==='goal');
  const act=connected?(snap.values.goal?.y??0):0;
  if(lv.free){if(refSim)refSim.tick();requiredHist.push(0);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();}updateGoalPanelFree();return;}
- const tol=(goalBits()>1)?0.5:0.02;
+ const tol=lv.tol||((goalBits()>1)?0.5:0.02);
  let req;
  if(lv.interactive){if(refSim){const rs=refSim.tick();req=rs.values.goal?.y??0;}else req=act;
   if(connected&&Math.abs(act-req)<tol)matchStreak++;else matchStreak=0;}
