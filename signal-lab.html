@@ -847,6 +847,14 @@ const LEVELS=[
   desc:'左边是数据开关和时钟触发（点一下打一拍）。用节拍快门记住上一拍数据，当前数据 与 上一拍 相与，连续两个 1 时点亮。',
   fixed:[SW('data',90,'数据'),TR('clk',220,'时钟'),G(160)],available:['dff','and','probe'],
   solution:{nodes:[N('f1','dff',300,200),N('ga','and',480,160)],wires:[W('data','y','f1','d'),W('clk','y','f1','clk'),W('data','y','ga','a'),W('f1','y','ga','b'),W('ga','y','goal','x')]},window:30},
+ {name:'地址译码',topic:'逻辑序列',device:'led',interactive:true,story:'2 位地址等于 11 时选中第 3 号设备。',
+  desc:'两位地址相与：都为 1 时输出亮。',
+  fixed:[SW('a0',90,'a0'),SW('a1',200,'a1'),G(160)],
+  solution:{nodes:[N('g1','and',360,160)],wires:[W('a0','y','g1','a'),W('a1','y','g1','b'),W('g1','y','goal','x')]},window:30},
+ {name:'地址相等',topic:'逻辑序列',device:'led',interactive:true,story:'两个 2 位地址相等时灯亮。',
+  desc:'异或每一位再取反，两位都相等才亮。',
+  fixed:[SW('a0',90,'a0'),SW('a1',200,'a1'),SW('b0',310,'b0'),SW('b1',420,'b1'),G(160)],
+  solution:{nodes:[N('x0','xor',300,120),N('x1','xor',300,260),N('n0','not',450,120),N('n1','not',450,260),N('g1','and',590,190)],wires:[W('a0','y','x0','a'),W('b0','y','x0','b'),W('a1','y','x1','a'),W('b1','y','x1','b'),W('x0','y','n0','x'),W('x1','y','n1','x'),W('n0','y','g1','a'),W('n1','y','g1','b'),W('g1','y','goal','x')]},window:30},
 
  // ═══ 第六弧 · 加法器（开关输入 + 指示灯/数码管）═══
  {name:'一位加法',topic:'加法器',device:'digit',interactive:true,story:'数码管显示两个 1 位的和：0+0=0、0+1=1、1+1 显示 0，进位点亮旁灯。',
