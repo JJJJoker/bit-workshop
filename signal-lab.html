@@ -461,7 +461,9 @@ const DEFS={
  opamp:{name:'运放',icon:'▷',color:'#b5dbc1',inputs:[{name:'a'},{name:'b'}],outputs:[{name:'y'}],params:{},phase:'comb',calc(i){return{y:(i.a??0)>(i.b??0)?1:0};}},
  dec38:{name:'3-8译码器',icon:'▤',color:'#b5dbc1',inputs:[{name:'a'},{name:'b'},{name:'c'}],outputs:[{name:'y0'},{name:'y1'},{name:'y2'},{name:'y3'},{name:'y4'},{name:'y5'},{name:'y6'},{name:'y7'}],params:{},phase:'comb',
   calc(i){const idx=((i.a??0)>=0.5?1:0)+((i.b??0)>=0.5?2:0)+((i.c??0)>=0.5?4:0);const o={y:idx};for(let k=0;k<8;k++)o['y'+k]=k===idx?1:0;return o;}},
- sensor:{name:'传感器',icon:'◈',color:'#a8d08d',inputs:[{name:'x'}],outputs:[{name:'y'}],params:{gain:1,bias:0},phase:'comb',calc(i,p){return{y:clamp((p.gain??1)*(i.x??0)+(p.bias??0))};}},
+ seg7:{name:'七段译码器',icon:'▦',color:'#f4cf73',inputs:[{name:'b0'},{name:'b1'},{name:'b2'},{name:'b3'}],outputs:[{name:'a'},{name:'b'},{name:'c'},{name:'d'},{name:'e'},{name:'f'},{name:'g'}],params:{},phase:'comb',
+   calc(i){const v=((i.b0??0)>=0.5?1:0)+((i.b1??0)>=0.5?2:0)+((i.b2??0)>=0.5?4:0)+((i.b3??0)>=0.5?8:0);const map={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgecd',7:'abc',8:'abcdefg',9:'abcdfg'};const on=map[v]||'';const o={};for(const k of 'abcdefg')o[k]=on.includes(k)?1:0;return o;}},
+  sensor:{name:'传感器',icon:'◈',color:'#a8d08d',inputs:[{name:'x'}],outputs:[{name:'y'}],params:{gain:1,bias:0},phase:'comb',calc(i,p){return{y:clamp((p.gain??1)*(i.x??0)+(p.bias??0))};}},
  plant:{name:'被控对象',icon:'◎',color:'#86b9c4',inputs:[{name:'x'}],outputs:[{name:'y'}],params:{rate:0.02,init:0.2,drift:0},phase:'stateful',
   init(p){return{pos:clamp(p.init??0.2)};},out(s){return s.pos;},
   update(s,ins,p){s.pos=clamp(s.pos+((ins.x??0.5)-0.5)*(p.rate??0.02)+(p.drift??0));}},
@@ -490,6 +492,7 @@ const META={
  nor:{cat:'逻辑',desc:'或门再反过来。两个交叉耦合就是记忆开关。'},
  opamp:{cat:'模拟',desc:'比较两路信号谁高谁低，输出高或低。模拟世界的核心零件。'},
  dec38:{cat:'逻辑',desc:'3-8 译码器：3 位输入选出 8 路输出之一（等于该数值的那一路为高）。用来做位选、地址译码、流水灯。'},
+ seg7:{cat:'逻辑',desc:'七段译码器：4 位 BCD 数字译成 a~g 七段，驱动数码管显示 0~9。内部是 10 个数字检测与门 + 7 个或门树，可下钻。'},
  sensor:{cat:'模拟',desc:'传感器：把物理量转成电信号。输出 = 增益×输入 + 偏置，可调增益放大/衰减、偏置做电平平移，用来做信号调理、ADC 前端。'},
  switch:{cat:'信号源',desc:'开关：点一下切换高/低电平并保持。由你手动控制的输入信号。'},
  trigger:{cat:'信号源',desc:'触发：点一下产生一个短脉冲（高一下马上回低）。用来给电路打节拍。'},
@@ -986,6 +989,20 @@ const LEVELS=[
   fixed:[SW('a0',90,'a0'),SW('a1',200,'a1'),SW('b0',310,'b0'),SW('b1',420,'b1'),G(160)],
   solution:{nodes:[N('x0','xor',300,120),N('x1','xor',300,260),N('n0','not',450,120),N('n1','not',450,260),N('g1','and',590,190)],wires:[W('a0','y','x0','a'),W('b0','y','x0','b'),W('a1','y','x1','a'),W('b1','y','x1','b'),W('x0','y','n0','x'),W('x1','y','n1','x'),W('n0','y','g1','a'),W('n1','y','g1','b'),W('g1','y','goal','x')]},window:30},
 
+  // ═══ 显示器弧 · 输出部件（数码管/点阵 = 译码器 + 显示，玩家亲手搭）═══
+ {name:'七段译码器',topic:'显示器',device:'display',interactive:true,story:'数码管要显示数字，得先把 4 位 BCD 译成 a~g 七段。先用基础门搭出译码的一路——「数字 0」检测：四位全 0 时输出 1。搭好后解锁完整的七段译码器蓝图，之后就能直接用它驱动数码管。',
+  desc:'四个 BCD 开关 b0~b3。用非门+与门搭「全 0 检测」：每位取反，再四个相与。这一路就是译码器的一个 minterm。',
+  fixed:[SW('b0',60,'位0'),SW('b1',160,'位1'),SW('b2',260,'位2'),SW('b3',360,'位3'),G(620)],
+  solution:{nodes:[N('n0','not',200,60),N('n1','not',200,140),N('n2','not',200,220),N('n3','not',200,300),N('g1','and',360,100),N('g2','and',360,260),N('g3','and',500,180)],
+   wires:[W('b0','y','n0','x'),W('b1','y','n1','x'),W('b2','y','n2','x'),W('b3','y','n3','x'),W('n0','y','g1','a'),W('n1','y','g1','b'),W('n2','y','g2','a'),W('n3','y','g2','b'),W('g1','y','g3','a'),W('g2','y','g3','b'),W('g3','y','goal','x')]},builds:'seg7',window:30},
+ {name:'数码管显示器',topic:'显示器',device:'display',interactive:true,story:'用刚解锁的七段译码器驱动数码管：拨 BCD 开关，译码器把数字译成七段亮灭，数码管就显示出 0~9。这就是「输出」部件——你前期搭的译码逻辑，现在成了可以反复摆弄的显示零件。',
+  desc:'把 b0~b3 接到七段译码器(▦)的 b0~b3，译码器 a 段接目标。数码管画面由译码器七段输出实时驱动。',
+  fixed:[SW('b0',60,'位0'),SW('b1',160,'位1'),SW('b2',260,'位2'),SW('b3',360,'位3'),G(620)],
+  solution:{nodes:[N('dec','seg7',480,160)],wires:[W('b0','y','dec','b0'),W('b1','y','dec','b1'),W('b2','y','dec','b2'),W('b3','y','dec','b3'),W('dec','a','goal','x')]},window:30},
+ {name:'点阵扫描',topic:'显示器',device:'matrix',interactive:true,story:'LED 点阵靠译码器做行扫描：选择信号选中哪一行，那一行就被点亮。用你搭过的 3-8 译码器驱动点阵——输出部件同样是基本门组合出来的。',
+  desc:'两个行选开关 s0、s1 接 3-8 译码器的 a、b，第 0 路 y0 接目标。选择信号变化时点阵对应行点亮。',
+  fixed:[SW('s0',80,'行选0'),SW('s1',200,'行选1'),G(560)],
+  solution:{nodes:[N('dec','dec38',360,160)],wires:[W('s0','y','dec','a'),W('s1','y','dec','b'),W('dec','y0','goal','x')]},window:30},
  // ═══ 第六弧 · 加法器（开关输入 + 指示灯/数码管）═══
  {name:'一位加法',topic:'加法器',device:'digit',interactive:true,story:'数码管显示两个 1 位的和：0+0=0、0+1=1、1+1 显示 0，进位点亮旁灯。',
   desc:'左边两个开关当加数。本位正好是"找不同"(异或)：相同出 0、相异出 1。进位用与门。目标接本位。',
@@ -1330,6 +1347,8 @@ const REVEAL={
  nand:{std:'与非门',en:'NAND Gate',tag:'万能门',text:'与后取反。只用它就能搭出任何逻辑——芯片制造的最爱。'},
  nor:{std:'或非门',en:'NOR Gate',tag:'万能门',text:'或后取反。同样是万能门，两个交叉耦合就是 SR 锁存器。'},
  dec38:{std:'3-8 译码器',en:'3-to-8 Decoder',tag:'译码元件',text:'用与门把多位选择信号译成一路一路的输出，选中那路为高。做位选、地址译码、流水灯全靠它。'}
+,
+ seg7:{std:'七段译码器',en:'7-Segment Decoder',tag:'显示译码',text:'把 4 位 BCD 数字译成 a~g 七段的亮灭：每个数字对应一组段。内部是 10 个数字检测门(与门)加 7 个或门树——数码管背后就是这堆组合逻辑。点进去能看到全是与/或/非门。'}
 };
 function showBlueprintUnlock(key){const r=REVEAL[key],d=DEFS[key];if(!r||!d)return;
  $('#bpIcon').textContent=d.icon;$('#bpIcon').style.color=d.color;$('#bpIcon').style.borderColor=d.color;
@@ -1639,6 +1658,13 @@ function matchSVG(g,t){const pos=[[35,28],[80,28],[125,28],[35,62],[80,62],[125,
 function matrixSVG(v){const N=16,lit=Math.round(clamp(v)*N);let d='';for(let r=0;r<4;r++)for(let c=0;c<4;c++){const i=r*4+c,on=i<lit;const x=26+c*23,y=26+r*23;d+=`<circle cx="${x}" cy="${y}" r="8.5" fill="${on?'#7fe0b0':'#142019'}" stroke="#2a3a33" stroke-width="1.4"/>`;}return `<svg class="dev-svg" viewBox="0 0 120 120"><rect x="8" y="8" width="104" height="104" rx="8" fill="#0f1714" stroke="#333c39" stroke-width="2"/>${d}</svg>`;}
 function cubeSVG(v){const lit=Math.round(clamp(v)*8);const P=[[30,32],[90,32],[90,92],[30,92],[50,48],[70,48],[70,76],[50,76]];const E=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];let e='';for(const[a,b]of E){e+=`<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="#2a3a33" stroke-width="2"/>`;}let d='';P.forEach((p,i)=>{const on=i<lit;d+=`<circle cx="${p[0]}" cy="${p[1]}" r="${on?7:5}" fill="${on?'#7fe0b0':'#142019'}" stroke="#2a3a33" stroke-width="1.4"/>`;});return `<svg class="dev-svg" viewBox="0 0 120 120">${e}${d}</svg>`;}
 function ledSVG(on){return `<svg class="dev-svg" viewBox="0 0 120 110"><circle cx="60" cy="52" r="${on?40:30}" fill="${on?'#7fe0b0':'#0f1714'}" stroke="#333c39" stroke-width="3"/><circle cx="44" cy="38" r="6" fill="#ffffff" opacity="${on?0.5:0.12}"/><circle cx="60" cy="52" r="${on?46:30}" fill="none" stroke="#7fe0b0" stroke-width="2" opacity="${on?0.55:0}"/></svg>`;}
+function displaySVG(on){const segs={a:'24,14,96,14',b:'96,18,96,52',c:'96,58,96,92',d:'24,96,96,96',e:'24,58,24,92',f:'24,18,24,52',g:'24,55,96,55'};
+ const gx=18,gy=8,gw=84,gh=94;const sc=Math.min((116-8)/gw,88/gh);const dw=gw*sc,dh=gh*sc;
+ const tx=2+(116-dw)/2-gx*sc,ty=4+(102-dh)/2-gy*sc;let s='';
+ for(const k in segs){const lit=on.includes(k);const c=segs[k].split(',');s+=`<line x1="${c[0]}" y1="${c[1]}" x2="${c[2]}" y2="${c[3]}" stroke="${lit?'#7fe0b0':'#26332c'}" stroke-width="9" stroke-linecap="round" opacity="${lit?1:0.3}"/>`;}
+ return `<svg class="dev-svg" viewBox="0 0 120 110"><rect x="2" y="4" width="116" height="102" rx="8" fill="#0f1714" stroke="#333c39" stroke-width="2"/><g transform="translate(${tx.toFixed(2)},${ty.toFixed(2)}) scale(${sc.toFixed(3)})">${s}</g></svg>`;}
+const DSEGMAP={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgecd',7:'abc',8:'abcdefg',9:'abcdfg'};
+
 function digitSVG(n){const segs={a:'24,14,96,14',b:'96,18,96,52',c:'96,58,96,92',d:'24,96,96,96',e:'24,58,24,92',f:'24,18,24,52',g:'24,55,96,55'};
  const map={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgecd',7:'abc',8:'abcdefg',9:'abcdfg'};
  const str=String(Math.max(0,Math.round(n)));const nd=str.length;
@@ -1662,6 +1688,7 @@ function updateDevice(){const lv=LEVELS[curLevel];if(lv.program)return;const dev
  else if(dev==='screen'){const p=Math.round(clamp(v)*100);stage.innerHTML='<div>'+screenSVG(v)+'<div class="dev-cap">屏幕 · 画面 '+p+'%</div></div>';}
  else if(dev==='game'){stage.innerHTML='<div>'+gameSVG(v,lv.name)+'<div class="dev-cap">'+gameCap(lv.name)+'</div></div>';}
  else if(dev==='control'){const pos=nodeById('plant')?.out?.y??0;const cc=lv.control||{setpoint:0.5,tol:0.05};stage.innerHTML='<div>'+controlSVG(pos,cc.setpoint,cc.tol,cc.col)+'<div class="dev-cap">'+(cc.cap||'闭环控制 · 对象位置随输出')+'</div></div>';}
+ else if(dev==='display'){const sn=nodeById('seg7');let on='';if(sn&&sn.out){for(const k of 'abcdefg')if((sn.out[k]??0)>=0.5)on+=k;}else{let d=0;const hasB=nodeById('b0');['b0','b1','b2','b3'].forEach((id,i)=>{if(interactiveState[id]&&interactiveState[id].on)d+=1<<i;});if(!hasB)d=Math.max(0,Math.min(9,Math.round(v)));on=DSEGMAP[d]||'';}stage.innerHTML='<div>'+displaySVG(on)+'<div class="dev-cap">数码管 · 七段译码驱动</div></div>';}
  else if(dev==='bell'){const ring=v>=0.5&&prevGoal<0.5;if(ring&&bellCool<=0){ding();bellCool=12;}if(bellCool>0)bellCool--;stage.innerHTML='<div>'+bellSVG(ring||bellCool>6)+'<div class="dev-cap">门铃 · 上升沿叮咚</div></div>';}
  else if(dev==='speaker'){setSpeaker(v);stage.innerHTML='<div>'+spkSVG(v)+'<div class="dev-cap">喇叭 · 电平变音调</div></div>';}
  else{stage.innerHTML='';if(spkGain)spkGain.gain.value=0;}
@@ -1879,6 +1906,21 @@ CHIPS.control={ins:['clk'],outs:['phase'],desc:'控制 FSM = 一个翻转 D 触�
  nodes:[N('iclk','ref',20,160,{value:0}),N('f1','dff',230,140),N('n1','opamp',230,320),N('r1','ref',130,410,{value:0.5})],
  wires:[W('iclk','y','f1','clk'),W('f1','y','n1','b'),W('r1','y','n1','a'),W('n1','y','f1','d')],
  inRef:{clk:'iclk'},out:{phase:['f1','y']}};
+CHIPS.seg7=(()=>{const nodes=[],wires=[],inRef={},out={};const map={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgecd',7:'abc',8:'abcdefg',9:'abcdfg'};
+ for(let i=0;i<4;i++){nodes.push(N('ib'+i,'ref',20,60+i*90,{value:0}));inRef['b'+i]='ib'+i;}
+ for(let i=0;i<4;i++){nodes.push(N('nb'+i,'not',150,60+i*90));wires.push(W('ib'+i,'y','nb'+i,'x'));}
+ const md=[];
+ for(let d=0;d<10;d++){const lits=[0,1,2,3].map(i=>((d>>i)&1)?'ib'+i:'nb'+i);
+  const a1='ma'+d+'x1',a2='ma'+d+'x2',a3='md'+d;
+  nodes.push(N(a1,'and',300,30+d*62));nodes.push(N(a2,'and',420,30+d*62));nodes.push(N(a3,'and',540,30+d*62));
+  wires.push(W(lits[0],'y',a1,'a'),W(lits[1],'y',a1,'b'),W(a1,'y',a2,'a'),W(lits[2],'y',a2,'b'),W(a2,'y',a3,'a'),W(lits[3],'y',a3,'b'));
+  md[d]=a3;}
+ let sx=680;
+ for(const s of 'abcdefg'){const ds=[];for(let d=0;d<10;d++)if(map[d].includes(s))ds.push(d);
+  let cur=md[ds[0]],oy=30;
+  for(let k=1;k<ds.length;k++){const oid='so'+s+'_'+k;nodes.push(N(oid,'or',sx,oy));wires.push(W(cur,'y',oid,'a'),W(md[ds[k]],'y',oid,'b'));cur=oid;oy+=66;}
+  out[s]=[cur,'y'];sx+=120;}
+ return{ins:['b0','b1','b2','b3'],outs:['a','b','c','d','e','f','g'],desc:'七段译码器 = 10 个数字检测门(与门 minterm) + 7 个或门树：每个数字点亮对应的段。数码管背后就是这堆组合逻辑——点进去全是与/或/非门。',nodes,wires,inRef,out};})();
 let drillStack=[];
 function readNodeInputs(nodes,wires,nodeId,ports){const r={};for(const p of ports){const w=wires.find(x=>x.to.node===nodeId&&x.to.port===p);let v=0;if(w){const s=nodes.find(n=>n.id===w.from.node);v=(s&&s.out)?(s.out[w.from.port]??0):0;}r[p]=v;}return r;}
 function makeChipSim(type){const c=CHIPS[type];const nodes=c.nodes.map(n=>({...n,params:{...(n.params||{})}}));const wires=c.wires.map(w=>({...w}));const sim=createSim({nodes,wires});return{type,sim,nodes,wires};}

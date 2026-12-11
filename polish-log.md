@@ -392,3 +392,11 @@
 - 游戏弧7关重做为闭环控制关(device control)：重力小鸟(运放bang-bang悬停)/打地鼠(快速跟踪)/赛车(施密特迟滞巡航)/迷宫(定位伺服)/打砖块(迟滞挡板)/波谱游戏(抗扰稳压drift)/连连看(迟滞选择)。解法=运放比较器(SP接a、plant.y反馈接b、输出接plant.x)或施密特(plant.y接x、y接plant.x)，全构造式可解。反馈回路跨tick闭合：stateful输出pos→comb算控制器→stateful积分。
 - 验证 ctrl 7/7闭环锁定(偏差0~0.06均<tol)、campaign 194/0(186可玩)、reveal16/req12 9/uilayout10/interactive7/drill8/prog2 8/cpu10/rom5/hw6/comp8/fix3 11、线上9/9。截图 lab-control.png。
 - 待续 Phase2(可组装数码管/点阵蓝图)、Phase3(交互计算器)。
+
+## 轮次 66 · 愿景升级 Phase2：数码管/点阵成为可组装输出部件（2026-12-11，goal-09c845a8）
+用户点题：计算机本质=输入→计算→输出，全是基本逻辑组件组合(Minecraft红石同理)。据此把「输出」做成可搭部件。
+- 新增 seg7 七段译码器 DEFS(BCD b0~b3→a~g 七段,真值表同 digitSVG)。CHIPS.seg7 运行时生成门级内部(4输入ref+4非门+10数字minterm×3与门+7段或门树=80节点)，可下钻，内部sim与原子真值表0~9全一致。REVEAL.seg7 解锁文案。catalog seg7。
+- displaySVG(on) 按段亮灭画数码管(沿用fix3几何,框内)。DSEGMAP。updateDevice 加 display 设备(读seg7七段输出驱动；无seg7时读BCD开关或goal值)。
+- 新增「显示器」弧3关(190关16弧)：七段译码器(搭全0检测minterm→builds seg7解锁)、数码管显示器(用seg7驱动数码管,拨BCD显示0~9)、点阵扫描(用dec38行扫描驱动matrix)。全构造式可解,seg7/dec38在前期已解锁。
+- 验证 disp2 4/4(渲染/BCD=5显示afgcd/达标/无错)、CHIPS.seg7一致性0~9、campaign 197/0(189可玩)、reveal16/req12 9/uilayout10/interactive7/drill8/prog2 8/cpu10/rom5/hw6/comp8/fix3 11、线上9/9(190关)。截图lab-display.png/lab-seg7-drill.png。
+- 待续 Phase3：交互计算器(数字按钮输入+你搭的加法器/ALU计算+seg7数码管阵列输出)，输入→计算→输出全由基本组件拼成。
