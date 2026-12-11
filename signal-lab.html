@@ -233,6 +233,7 @@ button,select,input{font-family:inherit}
     <aside class="input-panel">
       <div class="panel-title">输入</div>
       <canvas id="inputScope"></canvas>
+      <div id="inputNote" class="side-hint"></div>
       <div class="side-hint">蓝色圆点 = 信号源<br>点选查看波形 · 可拖动</div>
     </aside>
     <section class="canvas-wrap" id="canvasWrap">
@@ -1109,11 +1110,27 @@ function loadLevel(i){curLevel=i;const lv=LEVELS[i];uid=100;
  for(const n of graph.nodes){if(n.type==='source'||isInteractiveNode(n.type)){n.x=22;n.y=46+si*78;si++;}else if(n.type==='target'){const bw=(n.params.bits||1)>1?126:46;n.x=cw-bw;n.y=Math.max(120,ch/2-28);}}
  if(!lv.interactive&&!lv.requiredArr)lv.requiredArr=computeRequired(lv);
  selectedNode=selectedWire=pendingWire=null;matchStreak=0;passed=false;requiredHist=[];actualHist=[];
- rebuildSim();renderPalette();renderAll();updateLevelInfo();
+ rebuildSim();renderPalette();renderAll();updateLevelInfo();renderInputNote();
  $('#winBanner').classList.remove('show');$('#nextLevel').disabled=!solved[i];$('#bpOverlay').classList.remove('show');
  document.querySelector('.node.tgt-dot')?.classList.remove('passed');
  showGoalModal(lv);}
 function isSrcLike(t){return t==='source'||isInteractiveNode(t);}
+function renderInputNote(){
+ const box=document.getElementById('inputNote');if(!box)return;
+ const lv=LEVELS[curLevel];const parts=[];
+ (lv.fixed||[]).forEach(n=>{
+  if(n.type==='source'){
+   const w={sine:'正弦波',square:'方波',triangle:'三角波',saw:'锯齿波',pulse:'脉冲'}[n.params?.wave]||'周期信号';
+   const p=n.params?.period??120;
+   parts.push(`<b>${n.label||'信号'}</b>：${w}，周期 ${p} 拍，自动循环`);
+  } else if(n.type==='trigger'){
+   parts.push(`<b>${n.label||'时钟'}</b>：点一下走一个脉冲，可反复触发`);
+  } else if(n.type==='switch'){
+   parts.push(`<b>${n.label||'开关'}</b>：点击切换 0 / 1`);
+  }
+ });
+ box.innerHTML=parts.length?parts.join('<br>'):'本级没有外部输入，信号由电路自己产生。';
+}
 function showGoalModal(lv){$('#gcTopic').textContent=(lv.topic||'')+' · 本关目标';$('#gcName').textContent=lv.name;
  $('#gcStory').textContent=lv.story||'';$('#gcDesc').textContent=lv.desc||'';$('#goalOverlay').classList.add('show');}
 function rebuildSim(){sim=createSim(graph);traces=new Map();graph.nodes.forEach((n,idx)=>traces.set(n.id,{color:TRACE_COLORS[idx%TRACE_COLORS.length],name:(n.label||DEFS[n.type].name),data:[]}));matchStreak=0;requiredHist=[];actualHist=[];
@@ -1200,7 +1217,7 @@ function scopeLine(ctx,data,color,dash,w,padL,padR,padT,padB,pw,ph){const n=data
 function drawGoalScope(){if(!setupScope(goalScope,gctx))return;const w=goalScope.clientWidth,h=goalScope.clientHeight,padL=22,padR=8,padT=10,padB=12,pw=w-padL-padR,ph=h-padT-padB;
  scopeGrid(gctx,w,h,padL,padR,padT,padB,pw,ph);scopeLine(gctx,requiredHist,'#e99079',[5,4],w,padL,padR,padT,padB,pw,ph);scopeLine(gctx,actualHist,'#416c55',[],w,padL,padR,padT,padB,pw,ph);}
 function drawInputScope(){if(!setupScope(inputScope,ictx))return;const w=inputScope.clientWidth,h=inputScope.clientHeight,padL=22,padR=8,padT=10,padB=12,pw=w-padL-padR,ph=h-padT-padB;
- scopeGrid(ictx,w,h,padL,padR,padT,padB,pw,ph);const srcs=graph.nodes.filter(n=>n.type==='source');
+ scopeGrid(ictx,w,h,padL,padR,padT,padB,pw,ph);const srcs=graph.nodes.filter(n=>n.type==='source'||isInteractiveNode(n.type));
  if(!srcs.length){ictx.fillStyle='#b3a988';ictx.font='11px sans-serif';ictx.textAlign='center';ictx.fillText('无信号源',w/2,h/2);return;}
  srcs.forEach((n,k)=>{const tr=traces.get(n.id);const data=tr?tr.data:[];const color=srcs.length===1?'#86b9c4':TRACE_COLORS[k%TRACE_COLORS.length];scopeLine(ictx,data,color,[],w,padL,padR,padT,padB,pw,ph);});}
 
