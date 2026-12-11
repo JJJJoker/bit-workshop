@@ -416,3 +416,13 @@
 - 总计前期五弧：模电7→4/记忆21→10/门电路42→12/模拟进阶28→12/传感器13→7，190→124关(删66)。解锁里程碑全保留(sr/dff/jk/schmitt/timer555/not/and/or/xor/nand/nor/dec38/seg7)。
 - campaign 131/0(123可玩)、reveal16/req12 9/uilayout10/interactive7/drill8/prog2 8/cpu10/rom5/hw6/comp8/disp2 4、线上9/9(124关)。
 - 课程现更紧凑：每关都是有用的机器/应用，组件在解决问题中学会(红石式)。后续可继续整合逻辑序列/CPU/算法工程/机械控制弧的琐碎关。
+
+## 轮次 69 · Phase3 交互计算器（2026-12-11，三大愿景②达成）
+真实交互计算器落地：输入(数字按钮)→计算(门级加法器)→输出(seg7数码管阵列)，计算机本质三段。
+- buildAdderGraph(bits,prefix)：纹波加法器=xor(本位和)+and/or(进位)逐位串。makeCalcAdder(14)用createSim真实tick门电路算加法。CHIPS.adder4(4位)可下钻xor/and/or→运放。
+- calcCompute(a,op,b)：+=加法器；−=补码加法(a+~b+1,带符号)；×=重复加法；÷=重复减法。全由门级加法器完成,非魔法按钮。14位掩码0x3FFF。
+- calcState状态机(entry/acc/op/result/mode)+calcPress按键(0-9/+−×÷/=C)+renderCalcDisplay(5位displaySVG阵列,负号)。calcDrill开adder4下钻。
+- 关键bug修复：calcState用let时C分支重赋值calcState={...}导致calcPress与__lab getter分叉(双绑定现象)；改const+Object.assign原地mutation彻底修复。setter也改原地。
+- 接入课程：整机弧加「交互计算器」free沙盒关(device:calc,loadLevel开overlay,updateDevice加calc分支显示当前值)。工具栏加「计算器」按钮随时开。
+- 验证calc 7/7：门级四则全范围(0..99×7/11步进)正确、14位加法器sum、CHIPS.adder4内部sim 0..15一致、UI 23×45=1035五位显示、3−8=−5带负号、下钻adder4。campaign 131/0(125关123可玩)、全套核心绿、线上9/9(125关)。截图lab-calculator.png/lab-calc-drill.png。
+- 三大愿景全部达成：①闭环控制(Phase1)②交互计算器(Phase3)③可组装数码管/点阵(Phase2)。课程整合190→125。
