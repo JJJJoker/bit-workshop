@@ -435,3 +435,11 @@
 - 修两个真bug：①target DEFS 只支持4位(w=[1,2,4,8],inputs/pn/nm 只到b3)，四位加法器5位进位被忽略→扩展 inputs/pn/nm 到8位(单位目标走dot路径不受影响)。②计算器参考解减法只反相B低2位→3−0=7错；补码需反相全4位，b2/b3 改接 op。
 - 验证 calc-construct 27/0：DEFS三芯片真值、四位加法器参考解256组合全对、计算器沙盒+/− seg7显示正确、adder4解锁+下钻。campaign 132/0(126关124可玩)、全套核心绿(ctrl修测试时序bug后9/9)、线上9/9。截图lab-calc-construct.png/lab-adder4-level.png。
 - 原则重申：复杂部件必须玩家用基础元件+已有蓝图亲手搭，系统只负责完备可实现，不替玩家搭成品。
+
+## 轮次 71 · 作品广场在线服务（2026-12-11，用户：部署在线服务，玩家上传作品，他人一键复制）
+需求：玩家上传自己搭的电路作品，其他玩家浏览广场并一键复制到画布运行。从纯静态升级为带后端的服务。
+- 后端 deploy/works-server.mjs：Node 原生 http 零依赖，JSON 原子持久化(/var/lib/bit-workshop/works.json)。API：GET /works(列表,搜索/最新/热门排序)、GET /works/:id(详情+graph,downloads自增)、POST /works(上传,校验名称/元件≤600/线≤3000/body≤512KB)、DELETE /works/:id(管理员令牌X-Admin-Token)、/health。专用用户 bw-works，systemd 常驻自启(ProtectSystem=strict+ReadWritePaths)，令牌存 /etc/bit-workshop/works.env(不入仓库)。
+- 部署 deploy/deploy-works.sh：上传后端→建用户/目录→systemd unit→nginx 反代 location /bit-workshop/api/→127.0.0.1:8790/api/(幂等备份)→nginx -t+reload→公网验证。chatjudge.conf 443 default_server 服务 yuntan 域名。
+- 前端 signal-lab.html：工具栏「作品广场」「上传作品」按钮；广场 overlay(搜索/排序/卡片网格/上传/刷新)；uploadWork 抓当前 graph(剥离运行时state/out)→prompt 名称/作者/描述→POST；copyWork→GET graph→loadWorkGraph 进自由沙盒替换 graph(过滤未知type/悬空线,重置interactiveState,rebuildSim,关目标弹窗,levelTag显作品名)→自由运行。WORKS_API 相对api/(file://回退线上URL)。
+- 端到端验证：公网 curl POST→LIST→GET 全通；线上 Playwright UI 4/0(广场渲染/一键复制4元件运行/UI上传3对话框/无JS错误)；复制种子计算器 3+2=5 seg7正确；核心回归 reveal16/interactive7/comp8/drill8 全0失败、campaign132/0。播种完整「加减法计算器参考示例」(10元件17线)，清理测试数据。
+- 首页加「作品广场·上传/一键复制」chip。截图lab-works-gallery.png/lab-works-copied.png。公网 https://yuntan.tth-test.top/bit-workshop/api/health 。

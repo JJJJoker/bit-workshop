@@ -106,6 +106,25 @@ button,select,input{font-family:inherit}
 .cmod-sub{font-size:10.5px;color:var(--ink2);opacity:.8}
 .cmod-drill{font-size:11px;color:var(--blue);margin-top:6px;font-weight:600}
 .drill-overlay{position:fixed;inset:0;background:#333c39aa;display:none;align-items:center;justify-content:center;z-index:60;backdrop-filter:blur(2px)}
+.works-overlay{position:fixed;inset:0;background:#333c39aa;display:none;align-items:center;justify-content:center;z-index:80;backdrop-filter:blur(2px)}
+.works-overlay.show{display:flex}
+.works-card{background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:18px 20px;width:760px;max-width:94vw;max-height:86vh;display:flex;flex-direction:column;box-shadow:0 12px 40px #0003}
+.works-head{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;margin-bottom:10px}
+.works-head .sub{font-weight:400;font-size:12px;opacity:.6;flex:1}
+.works-tools{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.works-tools input{flex:1;padding:7px 10px;border:2px solid var(--ink);border-radius:8px;font-family:inherit;font-size:13px}
+.works-tools select{padding:7px;border:2px solid var(--ink);border-radius:8px;font-family:inherit}
+#worksCount{font-size:12px;opacity:.6;white-space:nowrap}
+.works-list{overflow-y:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding-right:4px}
+.work-card{border:2px solid var(--ink);border-radius:10px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:6px}
+.work-top{display:flex;align-items:center;gap:8px}
+.work-name{font-weight:700;font-size:15px;flex:1}
+.work-lv{font-size:11px;background:var(--blue);color:#fff;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.work-desc{font-size:12px;opacity:.75;line-height:1.4;min-height:16px}
+.work-meta{display:flex;gap:10px;font-size:11px;opacity:.6;flex-wrap:wrap}
+.work-actions{margin-top:4px}
+.works-empty{grid-column:1/-1;text-align:center;padding:40px 20px;opacity:.7;line-height:1.8}
+
 
 .drill-overlay.show{display:flex}
 .drill-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;width:min(860px,94vw);max-height:92vh;overflow:auto;padding:16px 18px;box-shadow:0 18px 50px #0004}
@@ -316,7 +335,7 @@ button,select,input{font-family:inherit}
     <button class="btn small sound-btn" id="soundBtn">声音 关</button>
     <button class="btn small" id="autoBtn" title="自动打时钟/拨开关，演示输入如何驱动输出">自动输入</button>
     <button class="btn small" id="resetBtn" title="状态清零，计数从 0 重新开始">复位</button>
-    <button class="btn small" id="drillBtn" title="选中部件后点它，或直接双击部件，一层层点进去看内部实时状态">下钻透视</button>
+    <button class="btn small" id="drillBtn" title="选中部件后点它，或直接双击部件，一层层点进去看内部实时状态">下钻透视</button><button class="btn small" id="worksBtn" title="作品广场：浏览并一键复制其他玩家的作品">作品广场</button><button class="btn small" id="uploadBtn" title="把当前画布电路上传到作品广场">上传作品</button>
     
   </div>
 </header>
@@ -374,6 +393,13 @@ button,select,input{font-family:inherit}
     <div class="computer-modules" id="computerModules"></div>
     <div class="drill-foot">每个模块都是前期关卡里搭过的子电路 · 点模块继续下钻到锁存器/门</div>
   </div>
+</div>
+<div class="works-overlay" id="worksOverlay">
+ <div class="works-card">
+  <div class="works-head">作品广场<span class="sub">上传你的电路 · 一键复制别人的作品</span><button class="btn small primary" id="worksUpload">上传我的作品</button><button class="btn small" id="worksRefresh">刷新</button><button class="btn small" id="worksClose">✕ 关闭</button></div>
+  <div class="works-tools"><input id="worksSearch" placeholder="搜索名称 / 作者 / 描述"><select id="worksSort"><option value="new">最新</option><option value="hot">最热门</option></select><span id="worksCount"></span></div>
+  <div class="works-list" id="worksList"></div>
+ </div>
 </div>
 <div class="toast" id="toast"></div>
 <div class="tooltip" id="tooltip"></div>
@@ -1876,7 +1902,49 @@ CHIPS.adder4=(()=>{const g=buildAdderGraph(4,'');const ins=[];for(let i=0;i<4;i+
  return{ins,outs:['s0','s1','s2','s3','cout'],desc:'4 位纹波加法器 = 4 个全加器串起来，每位 = 异或(本位和) + 与或(进位)。搭好后解锁为蓝图，可在计算器里复用：减法=补码加法，乘法=重复加法，除法=重复减法。双击异或/与/或门继续下钻到运放。',nodes:g.nodes,wires:g.wires,inRef:g.inRef,out:g.out};})();
 
 
+/* ===== 作品广场：上传 / 浏览 / 一键复制（在线服务 /bit-workshop/api/）===== */
+const WORKS_API = location.protocol==='file:' ? 'https://yuntan.tth-test.top/bit-workshop/api' : 'api';
+async function worksFetch(p,opts){const r=await fetch(WORKS_API+p,opts);let d=null;try{d=await r.json();}catch{}if(!r.ok)throw new Error((d&&d.error)||('HTTP '+r.status));return d;}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function openGallery(){$('#worksOverlay').classList.add('show');loadWorks();}
+function closeGallery(){$('#worksOverlay').classList.remove('show');}
+async function loadWorks(){const el=$('#worksList');const sort=($('#worksSort')||{}).value||'new';const q=(($('#worksSearch')||{}).value||'').trim();el.innerHTML='<div class="works-empty">加载中…</div>';
+ try{const d=await worksFetch('/works?limit=60&sort='+encodeURIComponent(sort)+(q?'&q='+encodeURIComponent(q):''));renderWorks(d.works,d.total);}
+ catch(e){el.innerHTML='<div class="works-empty">广场加载失败：'+esc(e.message)+'<br><span style="opacity:.6">需要联网；服务在线时即可浏览/上传。</span></div>';}}
+function renderWorks(list,total){const el=$('#worksList');const cnt=$('#worksCount');if(cnt)cnt.textContent='共 '+total+' 件作品';
+ if(!list.length){el.innerHTML='<div class="works-empty">还没有作品 · 点「上传我的作品」分享你的电路</div>';return;}
+ el.innerHTML=list.map(w=>'<div class="work-card"><div class="work-top"><span class="work-name">'+esc(w.name)+'</span><span class="work-lv">'+esc(w.level||'自由')+'</span></div><div class="work-desc">'+esc(w.desc||'')+'</div><div class="work-meta"><span>by '+esc(w.author)+'</span><span>'+w.nodeCount+' 元件 · '+w.wireCount+' 线</span><span>⤓ '+w.downloads+'</span></div><div class="work-actions"><button class="btn small primary" data-copy="'+w.id+'">一键复制到画布</button></div></div>').join('');
+ el.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>copyWork(b.dataset.copy)));}
+async function copyWork(id){try{const d=await worksFetch('/works/'+id);loadWorkGraph(d.work);closeGallery();toast('已复制「'+d.work.name+'」到画布 · 自由运行');}catch(e){toast('复制失败：'+e.message);}}
+function loadWorkGraph(work){const fi=LEVELS.findIndex(l=>l.name==='自由地图');loadLevel(fi>=0?fi:LEVELS.length-1);
+ const nodes=(work.graph.nodes||[]).filter(n=>DEFS[n.type]).map(n=>({id:n.id,type:n.type,x:n.x,y:n.y,params:{...(n.params||{})},label:n.label,fixed:false}));
+ const ids=new Set(nodes.map(n=>n.id));
+ const wires=(work.graph.wires||[]).filter(w=>ids.has(w.from.node)&&ids.has(w.to.node)).map(w=>({from:{node:w.from.node,port:w.from.port},to:{node:w.to.node,port:w.to.port}}));
+ graph={nodes,wires};interactiveState={};digitCount=0;
+ for(const n of graph.nodes){if(isInteractiveNode(n.type)){n.params.sid=n.id;interactiveState[n.id]=n.type==='switch'?{on:false}:{pulse:0};}}
+ selectedNode=selectedWire=pendingWire=null;rebuildSim();renderAll();updateLevelInfo();
+ $('#levelTag').innerHTML='<b>作品</b> · '+esc(work.name);
+ $('#goalOverlay').classList.remove('show');$('#winBanner').classList.remove('show');
+ if(!running)toggleRun();}
+async function uploadWork(){const nodes=graph.nodes.map(n=>({id:n.id,type:n.type,x:Math.round(n.x),y:Math.round(n.y),params:JSON.parse(JSON.stringify(n.params||{})),label:n.label,fixed:!!n.fixed}));
+ if(!nodes.length){toast('画布是空的，先搭点东西');return;}
+ const wires=graph.wires.map(w=>({from:{node:w.from.node,port:w.from.port},to:{node:w.to.node,port:w.to.port}}));
+ const name=(prompt('作品名称（必填）','我的电路')||'').trim();if(!name)return;
+ const author=(prompt('作者署名','匿名玩家')||'').trim()||'匿名';
+ const desc=(prompt('一句话描述（可选）','')||'').trim();
+ const lv=LEVELS[curLevel];
+ try{await worksFetch('/works',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,author,desc,level:lv?lv.name:'',graph:{nodes,wires}})});toast('已上传「'+name+'」到作品广场！');if($('#worksOverlay').classList.contains('show'))loadWorks();}
+ catch(e){toast('上传失败：'+e.message);}}
+$('#worksBtn').addEventListener('click',openGallery);
+$('#uploadBtn').addEventListener('click',uploadWork);
+$('#worksClose').addEventListener('click',closeGallery);
+$('#worksRefresh').addEventListener('click',loadWorks);
+$('#worksUpload').addEventListener('click',uploadWork);
+$('#worksSort').addEventListener('change',loadWorks);
+$('#worksSearch').addEventListener('input',()=>{clearTimeout(window._wst);window._wst=setTimeout(loadWorks,350);});
+
 window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;},CHIPS,openDrill,drillInto,drillTo,closeDrill,get drillStack(){return drillStack;},hrmStep,openRegDrill,openPcDrill,openAluDrill,get hrmExec(){return hrmExec;},renderMachine,buildMachine,hwRunFull,hwStepOne,get hwMachine(){return hwMachine;},get hwOut(){return hwOut;},renderHwState,openComputerDrill,renderComputer,openControlDrill,closeComputer,digitSVG,gameSVG,gameCap};
+Object.assign(window.__lab,{openGallery,closeGallery,loadWorks,uploadWork,copyWork,loadWorkGraph,worksFetch,WORKS_API});
 
 })();
 </script>
