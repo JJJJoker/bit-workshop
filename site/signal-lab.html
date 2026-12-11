@@ -42,6 +42,35 @@ button,select,input{font-family:inherit}
 #deviceStage.dev-flash{animation:devflash .45s ease-out}
 @keyframes devflash{0%{filter:brightness(1.9) drop-shadow(0 0 10px #f4cf73)}100%{filter:brightness(1)}}
 #autoBtn.on{background:var(--green);color:#fff;border-color:var(--green)}
+.prog-workbench{position:absolute;inset:0;display:flex;gap:16px;padding:18px;overflow:auto;background:var(--paper)}
+.pw-left{flex:1.4;min-width:320px}.pw-right{flex:1;min-width:240px}
+.pw-title{font-size:14px;font-weight:800;color:var(--ink);margin-bottom:10px}
+.pw-title small{font-weight:500;color:var(--ink2);font-size:11px;margin-left:6px}
+.pe-head{font-size:12px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.pe-hint{font-weight:400;color:var(--ink2);font-size:10px;margin-left:6px}
+.pe-rows{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.pe-row{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:7px;padding:4px 6px}
+.pe-ln{width:20px;text-align:center;font-size:11px;font-weight:700;color:var(--ink2)}
+.pe-op{flex:1;font-size:12px;padding:3px 4px;border:1px solid var(--line);border-radius:5px;background:var(--paper);color:var(--ink)}
+.pe-arg{width:56px;font-size:12px;padding:3px 4px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink)}
+.pe-noarg{width:56px;text-align:center;color:var(--ink2);font-size:12px}
+.pe-del{width:22px;height:22px;border:none;border-radius:5px;background:#e9907933;color:#c0563f;cursor:pointer;font-size:13px;line-height:1}
+.pe-del:hover{background:#e9907966}
+.pe-actions{display:flex;gap:8px;flex-wrap:wrap}
+.pw-ops{display:flex;flex-direction:column;gap:5px}
+.pw-op{background:#fff;border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:11px}
+.pw-op b{color:var(--green);font-family:monospace;margin-right:6px}
+.pw-op span{color:var(--ink2)}
+.pw-op.dim{opacity:.4}
+.hrm-machine{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12px}
+.hrm-title{font-weight:800;color:var(--ink);margin-bottom:8px}
+.hrm-row{display:flex;align-items:center;gap:8px;margin:6px 0}
+.hrm-lab{width:52px;color:var(--ink2);font-size:11px;flex-shrink:0}
+.hrm-vals{display:flex;gap:4px;flex-wrap:wrap}
+.hrm-vals b{background:var(--paper2);border:1px solid var(--line);border-radius:5px;padding:2px 7px;font-weight:700;color:var(--ink)}
+.hrm-vals.out b{background:#416c5522;border-color:var(--green);color:var(--green)}
+.hrm-vals.exp b{background:#f4cf7333;border-color:#d9a93f;color:#8a6a1f}
+.hrm-acc{background:#86b9c433;border:1px solid var(--blue);border-radius:5px;padding:2px 10px;font-weight:800;color:var(--ink)}
 .bottom-bar{flex:none;display:flex;align-items:center;gap:12px;padding:9px 16px;background:var(--paper2);border-top:2px solid var(--line);flex-wrap:wrap}
 .bb-label{font-size:12px;font-weight:800;letter-spacing:1px;color:var(--ink2);white-space:nowrap}
 .bb-actions{margin-left:auto;display:flex;gap:8px}
@@ -250,6 +279,10 @@ button,select,input{font-family:inherit}
       <div class="win-banner" id="winBanner">✓ 目标达标！</div>
       <div class="zoom-hud"><button id="zoomOut">−</button><span id="zoomVal">100%</span><button id="zoomIn">+</button><button id="zoomReset" title="复位">⟳</button></div>
       <div class="inspector-float" id="inspector"><div class="empty">点选元件查看 / 调整参数。<br>从输出端口（右）点一下，再点输入端口（左）即可连线。<br>滚轮缩放 · 空白处拖动平移。</div></div>
+      <div class="prog-workbench" id="progWorkbench" style="display:none">
+        <div class="pw-left"><div class="pw-title">编程工作台 <small>写指令 → 运行 → 对上期望输出</small></div><div id="progEditor"></div></div>
+        <div class="pw-right"><div class="pw-title">指令速查</div><div class="pw-ops" id="pwOps"></div></div>
+      </div>
     </section>
     <aside class="output-panel">
       <div class="panel-title">输出</div>
@@ -1057,6 +1090,47 @@ const LEVELS=[
   desc:'磁力电压接比较器，超过 0.7 点亮。',
   fixed:[S('src','sine',120,160,'磁场'),G(160)],
   solution:{nodes:[N('r1','ref',180,80,{value:0.7}),N('c1','opamp',360,160)],wires:[W('src','y','c1','a'),W('r1','y','c1','b'),W('c1','y','goal','x')]},window:120},
+ // ═══ 编程弧 · 存储程序计算机（参考《人力资源机器》：写程序实现循环/条件/算法）═══
+ {name:'收发室',topic:'编程',device:'prog',story:'你是一台存储程序计算机的程序员。第一件事：把收件箱的数搬到发件箱。',
+  desc:'指令 inbox 取一个输入到手(acc)，outbox 把 acc 发出去。写两条指令即可。点「运行程序」看结果。',
+  program:{input:[4],expect:[4],mem:1,ops:['inbox','outbox'],maxSteps:200,sol:[{op:'inbox'},{op:'outbox'}]},
+  solution:{nodes:[],wires:[]},window:1},
+ {name:'繁忙收发室',topic:'编程',device:'prog',story:'收件箱源源不断来数。用「循环」把它们全部搬完，而不是写一堆重复指令。',
+  desc:'jump N 跳回第 N 行。inbox→outbox→jump 回到开头，输入取完自动停机。这就是循环。',
+  program:{input:[1,2,3],expect:[1,2,3],mem:1,ops:['inbox','outbox','jump'],maxSteps:300,sol:[{op:'inbox'},{op:'outbox'},{op:'jump',arg:1}]},
+  solution:{nodes:[],wires:[]},window:1},
+ {name:'复印楼层',topic:'编程',device:'prog',story:'把同一个数输出两次。学会用「地板格」(存储器)暂存数据。',
+  desc:'copyto n 把 acc 存进第 n 格；copyfrom n 把第 n 格读回 acc。存一份，就能反复用。',
+  program:{input:[6],expect:[6,6],mem:2,ops:['inbox','outbox','copyto','copyfrom'],maxSteps:200,sol:[{op:'inbox'},{op:'copyto',arg:0},{op:'outbox'},{op:'copyfrom',arg:0},{op:'outbox'}]},
+  solution:{nodes:[],wires:[]},window:1},
+ {name:'加倍房间',topic:'编程',device:'prog',story:'把输入的数翻倍。加法指令 add n 把第 n 格的值加到 acc。',
+  desc:'先把数存进格 0，再 add 0，就是自己加自己 = 翻倍。',
+  program:{input:[5],expect:[10],mem:2,ops:['inbox','outbox','copyto','add'],maxSteps:200,sol:[{op:'inbox'},{op:'copyto',arg:0},{op:'add',arg:0},{op:'outbox'}]},
+  solution:{nodes:[],wires:[]},window:1},
+ {name:'减法咖啡',topic:'编程',device:'prog',story:'输入两个数，输出它们的差(第一减第二)。sub n 用 acc 减去第 n 格。',
+  desc:'两个数分别存格 0、格 1；读回格 0，再 sub 格 1。',
+  program:{input:[9,4],expect:[5],mem:2,ops:['inbox','outbox','copyto','copyfrom','sub'],maxSteps:200,sol:[{op:'inbox'},{op:'copyto',arg:0},{op:'inbox'},{op:'copyto',arg:1},{op:'copyfrom',arg:0},{op:'sub',arg:1},{op:'outbox'}]},
+  solution:{nodes:[],wires:[]},window:1},
+ {name:'倒计时',topic:'编程',device:'prog',story:'输入一个数 n，从 n 倒数输出到 1。用 bump- 递减 + 条件跳转 jz 构成循环。',
+  desc:'bump- n 把第 n 格减 1 并读回 acc；jz N 当 acc=0 跳到第 N 行。输出→减 1→不为 0 就跳回。',
+  program:{input:[3],expect:[3,2,1],mem:2,ops:['inbox','outbox','copyto','copyfrom','bump-','jz','jump'],maxSteps:400,sol:[{op:'inbox'},{op:'copyto',arg:0},{op:'copyfrom',arg:0},{op:'outbox'},{op:'bump-',arg:0},{op:'jz',arg:8},{op:'jump',arg:3},{op:'inbox'}]},
+  solution:{nodes:[],wires:[]},window:1},
+ {name:'相等判断',topic:'编程',device:'prog',story:'输入两个数，相等输出 1，不等输出 0。这是「条件分支」：用减法结果是否为 0 来判断。',
+  desc:'两数相减，jz 跳到"输出1"分支；否则走"输出0"分支。bump+ 把某格加 1 用来造出常数 1。',
+  program:{input:[4,4],expect:[1],mem:3,ops:['inbox','outbox','copyto','copyfrom','sub','jz','jump','bump+'],maxSteps:300,sol:[{op:'inbox'},{op:'copyto',arg:0},{op:'inbox'},{op:'sub',arg:0},{op:'jz',arg:8},{op:'copyfrom',arg:1},{op:'jump',arg:9},{op:'bump+',arg:2},{op:'outbox'},{op:'inbox'}]},
+  solution:{nodes:[],wires:[]},window:1},
+ {name:'不等判断',topic:'编程',device:'prog',story:'同样的判断电路，这次输入不相等，应输出 0。体会条件分支两条路。',
+  desc:'相减不为 0，jz 不跳，走"输出0"分支。',
+  program:{input:[4,7],expect:[0],mem:3,ops:['inbox','outbox','copyto','copyfrom','sub','jz','jump','bump+'],maxSteps:300,sol:[{op:'inbox'},{op:'copyto',arg:0},{op:'inbox'},{op:'sub',arg:0},{op:'jz',arg:8},{op:'copyfrom',arg:1},{op:'jump',arg:9},{op:'bump+',arg:2},{op:'outbox'},{op:'inbox'}]},
+  solution:{nodes:[],wires:[]},window:1},
+ {name:'乘法工坊',topic:'编程',device:'prog',story:'没有乘法指令！用「重复相加」实现 a×b：把 b 累加 a 次。这是循环+累加的经典算法。',
+  desc:'格0存计数器a，格1存被加数b，格2存结果。循环：结果+=b、计数器-1、为0则停。',
+  program:{input:[3,4],expect:[12],mem:3,ops:['inbox','outbox','copyto','copyfrom','add','bump-','jz','jump'],maxSteps:600,sol:[{op:'inbox'},{op:'copyto',arg:0},{op:'inbox'},{op:'copyto',arg:1},{op:'copyfrom',arg:2},{op:'add',arg:1},{op:'copyto',arg:2},{op:'bump-',arg:0},{op:'jz',arg:12},{op:'copyfrom',arg:2},{op:'jump',arg:6},{op:'copyfrom',arg:2},{op:'outbox'},{op:'inbox'}]},
+  solution:{nodes:[],wires:[]},window:1},
+ {name:'取最大值',topic:'编程',device:'prog',story:'输入两个数，输出较大的。用减法符号判断：a-b<0 说明 b 大。jn 负数跳转。',
+  desc:'a-b 为负→输出 b；否则输出 a。这是比较+条件分支的算法。',
+  program:{input:[3,7],expect:[7],mem:2,ops:['inbox','outbox','copyto','copyfrom','sub','jn','jump'],maxSteps:300,sol:[{op:'inbox'},{op:'copyto',arg:0},{op:'inbox'},{op:'copyto',arg:1},{op:'copyfrom',arg:0},{op:'sub',arg:1},{op:'jn',arg:10},{op:'copyfrom',arg:0},{op:'jump',arg:11},{op:'copyfrom',arg:1},{op:'outbox'},{op:'inbox'}]},
+  solution:{nodes:[],wires:[]},window:1},
  // ═══ 自由地图（沙盒）═══
  {name:'自由地图',topic:'自由地图',device:'cube',free:true,interactive:true,story:'灯光工作室：所有灯具、数码管、LED 阵列、光立方随便玩，搭你自己的灯光装置。',
   desc:'自由模式自动全开所有元件与蓝图。拖入元件、连线、点开关/触发看效果；画布可滚轮缩放、空白处拖动平移。',
@@ -1109,22 +1183,29 @@ const nid=()=>'n'+(++uid);
 const nodeById=id=>graph.nodes.find(n=>n.id===id);
 function loadLevel(i){curLevel=i;const lv=LEVELS[i];uid=100;
  worldK=1;worldX=0;worldY=0;applyWorld();updateZoomHud();
- graph={nodes:lv.fixed.map(f=>({...f,params:{...f.params},fixed:true})),wires:[]};
+ graph={nodes:(lv.fixed||[]).map(f=>({...f,params:{...f.params},fixed:true})),wires:[]};
  interactiveState={};digitCount=0;prevDigitGoal=0;
  for(const n of graph.nodes){if(isInteractiveNode(n.type)){n.params.sid=n.id;interactiveState[n.id]=n.type==='switch'?{on:false}:{pulse:0};}}
  const cw=wrap.clientWidth||900,ch=wrap.clientHeight||460;let si=0;
  for(const n of graph.nodes){if(n.type==='source'||isInteractiveNode(n.type)){n.x=22;n.y=46+si*78;si++;}else if(n.type==='target'){const bw=(n.params.bits||1)>1?126:46;n.x=cw-bw;n.y=Math.max(120,ch/2-28);}}
- if(!lv.interactive&&!lv.requiredArr)lv.requiredArr=computeRequired(lv);
+ if(!lv.interactive&&!lv.requiredArr&&!lv.program)lv.requiredArr=computeRequired(lv);
  selectedNode=selectedWire=pendingWire=null;matchStreak=0;passed=false;requiredHist=[];actualHist=[];
  rebuildSim();renderPalette();renderAll();updateLevelInfo();renderInputNote();
  autoInput=false;autoAcc=0;autoStep=0;syncAutoBtn();
+ if(lv.program){enterProgramMode();}else{exitProgramMode();}
  $('#winBanner').classList.remove('show');$('#nextLevel').disabled=!solved[i];$('#bpOverlay').classList.remove('show');
  document.querySelector('.node.tgt-dot')?.classList.remove('passed');
  showGoalModal(lv);}
 function isSrcLike(t){return t==='source'||isInteractiveNode(t);}
 function renderInputNote(){
  const box=document.getElementById('inputNote');if(!box)return;
- const lv=LEVELS[curLevel];const parts=[];
+ const lv=LEVELS[curLevel];
+ if(lv.program){const P=lv.program;
+  box.innerHTML='<b>收件箱输入</b>：['+P.input.join(', ')+']<br><b>期望发件</b>：['+P.expect.join(', ')+']<br><br><b>可用指令</b>：<br>'
+   +P.ops.map(o=>'· <b>'+o+'</b> '+HRM_OPS[o].name).join('<br>')
+   +'<br><br><b>操作</b>：在中间工作台逐行写指令，点「运行程序」。输出对上期望即达标。';
+  return;}
+ const parts=[];
  (lv.fixed||[]).forEach(n=>{
   if(n.type==='source'){
    const w={sine:'正弦波',square:'方波',triangle:'三角波',saw:'锯齿波',pulse:'脉冲'}[n.params?.wave]||'周期信号';
@@ -1148,6 +1229,7 @@ function recordTraces(snap){for(const n of graph.nodes){const tr=traces.get(n.id
 
 /* ===== 验收：非交互=与参考波形比对；交互=与参考电路实时比对 ===== */
 function acceptanceTick(snap){const lv=LEVELS[curLevel];
+ if(lv.program)return;
  const connected=graph.wires.some(w=>w.to.node==='goal');
  const act=connected?(snap.values.goal?.y??0):0;
  if(lv.free){if(refSim)refSim.tick();requiredHist.push(0);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();}updateGoalPanelFree();return;}
@@ -1359,7 +1441,7 @@ function digitSVG(n){const segs={a:'24,14,96,14',b:'96,18,96,52',c:'96,58,96,92'
   out+=`<g transform="translate(${i*w+ox},6) scale(${sc})">${s}</g>`;}
  return `<svg class="dev-svg" viewBox="0 0 120 110"><rect x="2" y="4" width="116" height="102" rx="8" fill="#0f1714" stroke="#333c39" stroke-width="2"/>${out}</svg>`;}
 function TEXT_DIGIT(ch){const k='0123456789'.indexOf(ch);return k<0?0:k;}
-function updateDevice(){const lv=LEVELS[curLevel];const dev=lv.device||'scope';const stage=$('#deviceStage');const gn=nodeById('goal');const v=gn?(gn.out.y??0):0;
+function updateDevice(){const lv=LEVELS[curLevel];if(lv.program)return;const dev=lv.device||'scope';const stage=$('#deviceStage');const gn=nodeById('goal');const v=gn?(gn.out.y??0):0;
  if(dev==='lamp'){stage.innerHTML='<div>'+lampSVG(v)+'<div class="dev-cap">灯泡 · 亮度随电平</div></div>';}
  else if(dev==='led'){stage.innerHTML='<div>'+ledSVG(v>=0.5)+'<div class="dev-cap">指示灯 · 亮=1 灭=0</div></div>';}
  else if(dev==='digit'){const d=Math.max(0,Math.round(v));stage.innerHTML='<div>'+digitSVG(d)+'<div class="dev-cap">数码管 · 显示 '+d+'</div></div>';}
@@ -1423,8 +1505,84 @@ function renderMyBlueprints(){const el=$('#myBps');if(!el)return;
 loadProgress();loadCustom();renderMyBlueprints();
 loadLevel(0);
 rafId=requestAnimationFrame(loop);
-function buildSolution(){const lv=LEVELS[curLevel];for(const n of lv.solution.nodes)graph.nodes.push({...n,params:{...n.params}});for(const w of lv.solution.wires)graph.wires.push({...w});rebuildSim();renderAll();}
-window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,renderMap};
+/* ===== 存储程序编程层（参考《人力资源机器》）===== */
+const HRM_OPS={
+ inbox:{name:'收件',arg:false,desc:'取下一个输入到 acc；取完停机'},outbox:{name:'发件',arg:false,desc:'把 acc 发到发件箱'},
+ copyfrom:{name:'读格',arg:true,desc:'acc = 第 n 格'},copyto:{name:'写格',arg:true,desc:'第 n 格 = acc'},
+ add:{name:'加',arg:true,desc:'acc += 第 n 格'},sub:{name:'减',arg:true,desc:'acc -= 第 n 格'},
+ 'bump+':{name:'格+1',arg:true,desc:'第 n 格 +1，acc=第 n 格'},'bump-':{name:'格-1',arg:true,desc:'第 n 格 -1，acc=第 n 格'},
+ jump:{name:'跳转',arg:true,desc:'跳到第 n 行'},jz:{name:'零跳',arg:true,desc:'acc=0 则跳第 n 行'},jn:{name:'负跳',arg:true,desc:'acc<0 则跳第 n 行'}};
+function hrmRun(prog,input,memSize,limit){
+ const mem=new Array(memSize).fill(0);let acc=0,pc=0,inPtr=0;const out=[];let steps=0;limit=limit||400;
+ while(steps<limit){
+  if(pc>=prog.length)return{out,steps,halted:true,done:true,mem,acc};
+  if(pc<0)return{out,steps,halted:true,err:'跳转越界',mem,acc};
+  const ins=prog[pc];steps++;let next=pc+1;
+  switch(ins.op){
+   case'inbox':if(inPtr>=input.length)return{out,steps,halted:true,done:true,mem,acc};acc=input[inPtr++];break;
+   case'outbox':out.push(acc);break;
+   case'copyfrom':acc=mem[ins.arg]??0;break;
+   case'copyto':mem[ins.arg]=acc;break;
+   case'add':acc+=mem[ins.arg]??0;break;
+   case'sub':acc-=mem[ins.arg]??0;break;
+   case'bump+':mem[ins.arg]=(mem[ins.arg]??0)+1;acc=mem[ins.arg];break;
+   case'bump-':mem[ins.arg]=(mem[ins.arg]??0)-1;acc=mem[ins.arg];break;
+   case'jump':next=(ins.arg||1)-1;break;
+   case'jz':if(acc===0)next=(ins.arg||1)-1;break;
+   case'jn':if(acc<0)next=(ins.arg||1)-1;break;
+   default:return{out,steps,halted:true,err:'未知指令',mem,acc};
+  }
+  pc=next;}
+ return{out,steps,halted:false,err:'步数上限，可能死循环',mem,acc};}
+let hrmProg=[],hrmResult=null;
+function hrmAllowed(){const lv=LEVELS[curLevel];return (lv.program&&lv.program.ops)||[];}
+function renderProgramEditor(){
+ const wb=$('#progEditor');if(!wb)return;const ops=hrmAllowed();
+ let h='<div class="pe-head">程序 <span class="pe-hint">跳转目标=行号(从1起) · 存储格从0起</span></div><div class="pe-rows">';
+ hrmProg.forEach((ins,i)=>{const needArg=HRM_OPS[ins.op]&&HRM_OPS[ins.op].arg;
+  h+='<div class="pe-row"><span class="pe-ln">'+(i+1)+'</span><select class="pe-op" data-i="'+i+'">'
+   +ops.map(o=>'<option value="'+o+'"'+(o===ins.op?' selected':'')+'>'+o+' · '+HRM_OPS[o].name+'</option>').join('')+'</select>'
+   +(needArg?'<input class="pe-arg" type="number" data-i="'+i+'" value="'+(ins.arg??0)+'" min="0">':'<span class="pe-noarg">—</span>')
+   +'<button class="pe-del" data-i="'+i+'">×</button></div>';});
+ h+='</div><div class="pe-actions"><button class="btn small" id="peAdd">＋ 添加指令</button><button class="btn small primary" id="peRun">▶ 运行程序</button><button class="btn small" id="peClear">清空</button></div>';
+ wb.innerHTML=h;
+ wb.querySelectorAll('.pe-op').forEach(s=>s.addEventListener('change',e=>{const i=+e.target.dataset.i;hrmProg[i].op=e.target.value;if(!HRM_OPS[hrmProg[i].op].arg)delete hrmProg[i].arg;renderProgramEditor();}));
+ wb.querySelectorAll('.pe-arg').forEach(s=>s.addEventListener('change',e=>{const i=+e.target.dataset.i;hrmProg[i].arg=parseInt(e.target.value)||0;}));
+ wb.querySelectorAll('.pe-del').forEach(s=>s.addEventListener('click',e=>{const i=+e.target.dataset.i;hrmProg.splice(i,1);renderProgramEditor();}));
+ $('#peAdd').addEventListener('click',()=>{hrmProg.push({op:ops[0]||'inbox'});renderProgramEditor();});
+ $('#peRun').addEventListener('click',hrmExecute);
+ $('#peClear').addEventListener('click',()=>{hrmProg=[];hrmResult=null;renderProgramEditor();renderMachine();const st=$('#matchStatus');if(st){st.className='match-status wait';st.textContent='写好程序后点「运行程序」';}});}
+function renderMachine(){
+ const lv=LEVELS[curLevel];const st=$('#deviceStage');if(!lv.program||!st)return;const P=lv.program;const r=hrmResult;
+ const mem=r?r.mem:new Array(P.mem).fill(0);const acc=r?r.acc:0;const out=r?r.out:[];
+ let h='<div class="hrm-machine"><div class="hrm-title">存储程序计算机</div>';
+ h+='<div class="hrm-row"><span class="hrm-lab">收件箱</span><span class="hrm-vals">'+P.input.map(v=>'<b>'+v+'</b>').join('')+'</span></div>';
+ h+='<div class="hrm-row"><span class="hrm-lab">手 acc</span><span class="hrm-acc">'+acc+'</span></div>';
+ h+='<div class="hrm-row"><span class="hrm-lab">地板格</span><span class="hrm-vals">'+mem.map((v,i)=>'<b title="格'+i+'">'+v+'</b>').join('')+'</span></div>';
+ h+='<div class="hrm-row"><span class="hrm-lab">发件箱</span><span class="hrm-vals out">'+out.map(v=>'<b>'+v+'</b>').join('')+'</span></div>';
+ h+='<div class="hrm-row"><span class="hrm-lab">期望</span><span class="hrm-vals exp">'+P.expect.map(v=>'<b>'+v+'</b>').join('')+'</span></div></div>';
+ st.innerHTML=h;}
+function hrmExecute(){
+ const lv=LEVELS[curLevel];if(!lv.program)return;const P=lv.program;
+ hrmResult=hrmRun(hrmProg,P.input,P.mem,P.maxSteps);renderMachine();
+ const st=$('#matchStatus'),bar=$('#matchBar');
+ const match=JSON.stringify(hrmResult.out)===JSON.stringify(P.expect)&&hrmResult.halted&&!hrmResult.err;
+ if(match){passed=true;solved[curLevel]=true;if(st){st.className='match-status ok';st.textContent='✓ 程序正确！输出与期望一致';}if(bar)bar.style.width='100%';onPass();}
+ else{if(st){st.className='match-status no';st.textContent=hrmResult.err?('✗ '+hrmResult.err):('✗ 输出 ['+hrmResult.out.join(',')+'] ≠ 期望 ['+P.expect.join(',')+']');}if(bar)bar.style.width='0%';}}
+function enterProgramMode(){
+ $('#world').style.display='none';const zh=$('.zoom-hud');if(zh)zh.style.display='none';const ins=$('#inspector');if(ins)ins.style.display='none';
+ $('#progWorkbench').style.display='flex';$('#palette').innerHTML='';$('#myBps').innerHTML='';
+ const pwOps=$('#pwOps');if(pwOps)pwOps.innerHTML=Object.keys(HRM_OPS).map(o=>'<div class="pw-op'+(hrmAllowed().includes(o)?'':' dim')+'"><b>'+o+'</b><span>'+HRM_OPS[o].name+' · '+HRM_OPS[o].desc+'</span></div>').join('');
+ hrmProg=[];hrmResult=null;renderProgramEditor();renderMachine();
+ const st=$('#matchStatus');if(st){st.className='match-status wait';st.textContent='写好程序后点「运行程序」';}
+ const bar=$('#matchBar');if(bar)bar.style.width='0%';}
+function exitProgramMode(){
+ $('#world').style.display='';const zh=$('.zoom-hud');if(zh)zh.style.display='';const ins=$('#inspector');if(ins)ins.style.display='';
+ $('#progWorkbench').style.display='none';}
+function buildSolution(){const lv=LEVELS[curLevel];
+ if(lv.program){hrmProg=lv.program.sol.map(x=>({...x}));renderProgramEditor();hrmExecute();return;}
+ for(const n of lv.solution.nodes)graph.nodes.push({...n,params:{...n.params}});for(const w of lv.solution.wires)graph.wires.push({...w});rebuildSim();renderAll();}
+window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;}};
 })();
 </script>
 </body>

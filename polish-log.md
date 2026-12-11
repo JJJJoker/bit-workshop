@@ -314,3 +314,12 @@
   1) **纹波计数器上电虚假沿**：第二级 DFF 时钟=第一级取反，上电第一级 0→取反 1 造成假上升沿，计数从 2 而非 0 开始。修复：DFF/JK/采样器边沿检测 prev 初值 0→1（上电假设时钟为高，消除假沿）。复位后从 0 加一。
   2) **体验耦合**：新增「自动输入」按钮（交互关自动每 24 拍打时钟、开关按二进制慢一倍切换，演示输入驱动输出）+「复位」按钮（interactiveState 清零+rebuildSim，计数从 0 开始）+ 交互关输出变化时设备区 dev-flash 闪烁提示。非交互关自动隐藏自动输入按钮。
 - 验证：campaign 162 / reveal 16 / req12 9 / uilayout 10 / interactive 7 全过（interactive 测试 5 原靠上电假象侥幸过，补 250ms 等待）；线上 9/9（155 关）。已部署。
+
+## 轮次 54 · 存储程序编程层（参考《人力资源机器》，165 关，2026-12-11）
+- 用户要求：后期 CPU/算法/传感器应用空间大，参考 HRM 把循环/条件/判断/程序级算法做成关卡。新增「编程」弧 10 关（device:prog），引入存储程序计算机。
+- 指令集 HRM_OPS：inbox/outbox/copyfrom/copyto/add/sub/bump+/bump-/jump/jz/jn。执行器 hrmRun(prog,input,memSize,limit)：acc+pc+地板格 mem，1-based 跳转、0-based 存储格，跑完末尾=干净停机，步数上限防死循环。
+- 新判定：序列比对（out==expect 且 halted 无 err），hrmExecute 命中时置 passed/solved 再 onPass（onPass 本身不置位，坑）。
+- UI：程序关隐藏电路画布，显示 #progWorkbench（左=指令编辑器 pe-row 下拉+参数+删行+添加/运行/清空，右=指令速查）；deviceStage 渲染机器（收件箱/acc/地板格/发件箱/期望）；左侧 inputNote 显示输入序列+可用指令。loadLevel 用 enterProgramMode/exitProgramMode 切换；computeRequired/acceptanceTick/updateDevice 对 program 关短路；lv.fixed 加 ||[] 兜底。
+- 10 关：收发室/繁忙收发室(循环)/复印楼层(存储)/加倍房间(add)/减法咖啡(sub)/倒计时(bump-+jz)/相等判断/不等判断(条件分支)/乘法工坊(重复加)/取最大值(jn 比较)。参考程序先在 /tmp/hrm-test.mjs 用 Node 逐关验证再嵌入。
+- buildSolution 对 program 关加载 sol+hrmExecute，战役脚本无需改。验证：campaign 172/0（164 可玩关）、reveal16/req12 9/uilayout10/interactive7、线上 9/9（165 关）。live-verify n===165、site chip 165 关 14 弧。截图 tools/lab-program.png。
+- 待续：CPU/算法工程/传感器弧本身扩量（用户也点名这几弧应用多）。
