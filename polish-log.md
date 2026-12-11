@@ -359,3 +359,9 @@
 - openPcDrill(value)/openAluDrill(a,b,op)：PC 按比特 preset 到 2 DFF；ALU 恒定输入驱动实时算加减。编程层机器视图加「数据通路」行 PC/ALU/acc 三个透视入口。
 - 验证：cpu 10/10（ALU 1+1=10、1-0=1、PC→DFF→SR、数据通路入口）、campaign 193/0、reveal16/req12 9/uilayout10/interactive7/drill8/prog2 8、线上 9/9。截图 tools/lab-cpu.png。
 - 层级链已通：计算机数据通路→PC/ALU/寄存器→DFF→门控SR→运放/门。待续 Phase 3：整台计算机自主电路 tick（ROM 存程序+取指译码执行循环）。
+
+## 轮次 61 · 程序 ROM 存储 + 取指可视化（2026-12-11）
+- 编程工作台右侧加「程序 ROM」面板：每条指令编码成 8 位字(opIndex低4位|arg<<4)，按比特显示，点地址→openRegDrill 透视成 8 个 DFF 锁存器。当前 PC 行高亮，单步时跟随移动——「程序存 ROM、PC 取指」看得见。
+- renderRom 在 renderMachine/renderProgramEditor 调用，写指令/单步都刷新。
+- 验证：rom 5/5（行数=指令数、8位比特、ROM字=8DFF值=编码、PC高亮跟随）、campaign 193/0、reveal16/req12 9/uilayout10/interactive7/drill8/prog2 8/cpu10、线上 9/9。
+- Phase 2 至此：acc/mem/PC=真实寄存器/计数器芯片、程序存 ROM、ALU 门电路、单步执行，全部可下钻到锁存器/门。剩 Phase 3：整台计算机自主电路 tick（取指-译码-执行循环由真实控制逻辑驱动，而非 hrmStep 逻辑 sequencing）。

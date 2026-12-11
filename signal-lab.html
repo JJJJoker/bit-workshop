@@ -77,6 +77,13 @@ button,select,input{font-family:inherit}
 .hrm-pc{font-family:monospace;font-size:12px;color:var(--green);font-weight:700}
 .hrm-vals b.used{opacity:.35;text-decoration:line-through}
 .pe-row.pe-cur{background:#f4cf7344;border-radius:6px;outline:1.5px solid var(--yellow)}
+.rom-rows{display:flex;flex-direction:column;gap:3px;max-height:220px;overflow:auto}
+.rom-row{display:flex;align-items:center;gap:7px;padding:3px 7px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;font-size:11px;transition:border-color .12s}
+.rom-row:hover{border-color:var(--green)}
+.rom-row.rom-cur{background:#f4cf7344;outline:1.5px solid var(--yellow)}
+.rom-addr{font-family:monospace;color:var(--ink2);min-width:16px}
+.rom-op{font-weight:700;color:var(--ink);flex:1}
+.rom-bits{font-family:monospace;color:var(--green);letter-spacing:.5px}
 .drill-overlay{position:fixed;inset:0;background:#333c39aa;display:none;align-items:center;justify-content:center;z-index:60;backdrop-filter:blur(2px)}
 .drill-overlay.show{display:flex}
 .drill-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;width:min(860px,94vw);max-height:92vh;overflow:auto;padding:16px 18px;box-shadow:0 18px 50px #0004}
@@ -309,7 +316,7 @@ button,select,input{font-family:inherit}
       <div class="inspector-float" id="inspector"><div class="empty">点选元件查看 / 调整参数。<br>从输出端口（右）点一下，再点输入端口（左）即可连线。<br>滚轮缩放 · 空白处拖动平移。</div></div>
       <div class="prog-workbench" id="progWorkbench" style="display:none">
         <div class="pw-left"><div class="pw-title">编程工作台 <small>写指令 → 运行 → 对上期望输出</small></div><div id="progEditor"></div></div>
-        <div class="pw-right"><div class="pw-title">指令速查</div><div class="pw-ops" id="pwOps"></div></div>
+        <div class="pw-right"><div class="pw-title">指令速查</div><div class="pw-ops" id="pwOps"></div><div class="pw-title">程序 ROM <small>指令以比特存在锁存器里 · 点地址透视</small></div><div id="romPanel"></div></div>
       </div>
     </section>
     <aside class="output-panel">
@@ -1673,7 +1680,7 @@ function renderProgramEditor(){
  $('#peRun').addEventListener('click',hrmExecute);
  $('#peStep').addEventListener('click',hrmStep);
  $('#peStepReset').addEventListener('click',()=>{hrmExec=null;hrmResult=null;renderMachine();const st=$('#matchStatus');if(st){st.className='match-status wait';st.textContent='点「单步」逐行执行，盯 acc/地板格变化';}const bar=$('#matchBar');if(bar)bar.style.width='0%';});
- $('#peClear').addEventListener('click',()=>{hrmProg=[];hrmResult=null;hrmExec=null;renderProgramEditor();renderMachine();const st=$('#matchStatus');if(st){st.className='match-status wait';st.textContent='写好程序后点「运行程序」';}});}
+ $('#peClear').addEventListener('click',()=>{hrmProg=[];hrmResult=null;hrmExec=null;renderProgramEditor();renderMachine();const st=$('#matchStatus');if(st){st.className='match-status wait';st.textContent='写好程序后点「运行程序」';}});renderRom();}
 let hrmExec=null;
 function hrmStepInit(){const P=LEVELS[curLevel].program;hrmExec={pc:0,acc:0,mem:new Array(P.mem).fill(0),inPtr:0,out:[],steps:0,halted:false,err:null,done:false};}
 function highlightPc(){document.querySelectorAll('.pe-row').forEach(r=>{const ln=r.querySelector('.pe-ln');r.classList.toggle('pe-cur',!!(hrmExec&&!hrmExec.halted&&ln&&+ln.textContent===hrmExec.pc+1));});}
@@ -1693,6 +1700,12 @@ function hrmStep(){const lv=LEVELS[curLevel];if(!lv.program)return;const P=lv.pr
  if(e.halted){const match=JSON.stringify(e.out)===JSON.stringify(P.expect)&&!e.err;const st=$('#matchStatus'),bar=$('#matchBar');
   if(match){passed=true;solved[curLevel]=true;hrmResult={out:e.out,mem:e.mem,acc:e.acc,halted:true,done:true};if(st){st.className='match-status ok';st.textContent='✓ 程序正确！输出与期望一致';}if(bar)bar.style.width='100%';onPass();}
   else{if(st){st.className='match-status no';st.textContent=e.err?('✗ '+e.err):('✗ 输出 ['+e.out.join(',')+'] ≠ 期望 ['+P.expect.join(',')+']');}if(bar)bar.style.width='0%';}}}
+function renderRom(){const el=$('#romPanel');if(!el)return;const lv=LEVELS[curLevel];if(!lv.program){el.innerHTML='';return;}
+ const keys=Object.keys(HRM_OPS);const pc=hrmExec?hrmExec.pc:-1;let h='<div class="rom-rows">';
+ hrmProg.forEach((ins,i)=>{const oi=keys.indexOf(ins.op);const word=(oi&15)|((ins.arg||0)<<4);
+  h+='<div class="rom-row'+(i===pc?' rom-cur':'')+'" data-rom="'+i+'" data-word="'+word+'" title="地址'+i+' · 点击透视存储锁存器"><span class="rom-addr">'+i+'</span><span class="rom-op">'+ins.op+(HRM_OPS[ins.op].arg?(' '+ins.arg):'')+'</span><span class="rom-bits">'+word.toString(2).padStart(8,'0')+'</span></div>';});
+ h+='</div>';el.innerHTML=h;
+ el.querySelectorAll('.rom-row').forEach(r=>r.addEventListener('click',()=>openRegDrill(+r.dataset.word,'ROM['+r.dataset.rom+']')));}
 function renderMachine(){
  const lv=LEVELS[curLevel];const st=$('#deviceStage');if(!lv.program||!st)return;const P=lv.program;
  const src=hrmExec||hrmResult;const mem=src?src.mem:new Array(P.mem).fill(0);const acc=src?src.acc:0;const out=src?src.out:[];
@@ -1709,7 +1722,7 @@ function renderMachine(){
  const pcEl=st.querySelector('#dpPc');if(pcEl)pcEl.addEventListener('click',()=>openPcDrill(hrmExec?hrmExec.pc:0));
  const aluEl=st.querySelector('#dpAlu');if(aluEl)aluEl.addEventListener('click',()=>openAluDrill(acc,mem[0]||0,0));
  const accEl=st.querySelector('#dpAcc');if(accEl)accEl.addEventListener('click',()=>openRegDrill(acc,'acc'));
- highlightPc();}
+ highlightPc();renderRom();}
 function hrmExecute(){
  const lv=LEVELS[curLevel];if(!lv.program)return;const P=lv.program;hrmExec=null;
  hrmResult=hrmRun(hrmProg,P.input,P.mem,P.maxSteps);renderMachine();
