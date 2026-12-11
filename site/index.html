@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>比特工坊 · BIT WORKSHOP</title>
+<meta name="description" content="从运放、电容到 8 位 CPU 的电路解谜游戏。信号工坊实时波形版 + 经典 54 关。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23f7f0df'/><path d='M7 16h5l3-7 4 14 3-7h3' fill='none' stroke='%23416c55' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+:root{--paper:#f7f0df;--paper2:#efe6d2;--ink:#333c39;--ink2:#67716c;--line:#cdc4b1;--green:#416c55;--mint:#b5dbc1;--yellow:#f4cf73;--coral:#e99079;--blue:#86b9c4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 1px 1px,#cdc4b155 1px,transparent 0) 0 0/22px 22px,var(--paper);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:880px;margin:0 auto;padding:56px 24px 64px}
+.mark{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.mark .dot{width:16px;height:16px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px #416c5522}
+h1{font-size:clamp(34px,6vw,52px);font-weight:900;letter-spacing:-.02em;margin:0;line-height:1}
+h1 small{display:block;font-size:13px;font-weight:700;letter-spacing:4px;color:var(--ink2);margin-top:10px}
+.lede{font-size:16px;line-height:1.7;color:var(--ink2);margin:22px 0 36px;max-width:620px}
+.lede b{color:var(--green)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:680px){.cards{grid-template-columns:1fr}}
+.card{display:block;text-decoration:none;color:inherit;background:#fffdf4;border:2.5px solid var(--ink);border-radius:16px;padding:24px;box-shadow:0 4px 0 #333c3922;transition:transform .15s,box-shadow .15s;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-4px);box-shadow:0 10px 24px #333c3933}
+.card .tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:1px;padding:3px 9px;border-radius:6px;margin-bottom:14px}
+.card.new .tag{background:var(--green);color:#fffdf4}
+.card.classic .tag{background:var(--yellow);color:#5a4a1e}
+.card h2{font-size:23px;font-weight:900;margin:0 0 4px}
+.card .en{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--ink2);margin-bottom:12px}
+.card p{font-size:13.5px;line-height:1.65;color:var(--ink2);margin:0 0 16px}
+.card .meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.card .chip{font-size:11px;font-weight:700;background:var(--paper2);border:1.5px solid var(--line);border-radius:6px;padding:3px 8px;color:var(--ink)}
+.card .go{font-size:14px;font-weight:800;color:var(--green);display:flex;align-items:center;gap:6px}
+.card .wave{position:absolute;right:-10px;bottom:-10px;width:120px;height:60px;opacity:.18}
+.foot{margin-top:40px;font-size:12.5px;color:var(--ink2);line-height:1.7;border-top:2px solid var(--line);padding-top:20px}
+.foot a{color:var(--green);font-weight:700;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mark"><span class="dot"></span><h1>比特工坊<small>BIT WORKSHOP · 电路解谜</small></h1></div>
+  <p class="lede">从<b>运放、电容</b>出发，亲手搭出比较器、555 定时器、逻辑门、加法器，一路逼近<b>8 位 CPU</b>。每关是一个故事任务，输出是灯泡闪烁、门铃叮咚、音乐响起——让信号看得见、听得到。</p>
+  <div class="cards">
+    <a class="card new" href="signal-lab.html">
+      <span class="tag">最新 · 实时信号</span>
+      <h2>信号工坊</h2>
+      <div class="en">SIGNAL LAB</div>
+      <p>信号源固定，<b>波形直接在导线上流动</b>。从运放、电容这些原子元件出发，<b>亲手搭出</b>锁存器、施密特、逻辑门、加法器，达标解锁蓝图复用。一路从模电走到数电、门电路、CPU。</p>
+      <div class="meta"><span class="chip">30 关</span><span class="chip">8 弧</span><span class="chip">模电→数电→CPU</span><span class="chip">开关/触发/数码管</span></div>
+      <div class="go">开始玩 ›</div>
+      <svg class="wave" viewBox="0 0 120 60"><path d="M0 30 Q15 5 30 30 T60 30 T90 30 T120 30" fill="none" stroke="#416c55" stroke-width="3"/></svg>
+    </a>
+    <a class="card classic" href="classic.html">
+      <span class="tag">经典 · 完整战役</span>
+      <h2>比特工坊</h2>
+      <div class="en">CLASSIC · 54 LEVELS</div>
+      <p>原版完整战役：18 主题 × 3 阶，从电平与运放、逻辑门、加法器、锁存器、寄存器，直到<b>完整 8 位 CPU</b>。三星优化挑战，蓝图封装复用。</p>
+      <div class="meta"><span class="chip">54 关</span><span class="chip">18 主题</span><span class="chip">直达 CPU</span><span class="chip">三星挑战</span></div>
+      <div class="go">开始玩 ›</div>
+      <svg class="wave" viewBox="0 0 120 60"><path d="M0 45 H20 V15 H40 V45 H60 V15 H80 V45 H100 V15 H120" fill="none" stroke="#e99079" stroke-width="3"/></svg>
+    </a>
+  </div>
+  <div class="foot">
+    纯前端单文件，离线可玩，进度存在本地浏览器。<br>
+    <a href="/">‹ 返回云弹服务索引</a>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>信号实验室 · SIGNAL LAB</title>
+<style>
+:root{
+ --paper:#f7f0df;--paper2:#efe6d2;--ink:#333c39;--ink2:#67716c;--line:#cdc4b1;
+ --mint:#b5dbc1;--green:#416c55;--yellow:#f4cf73;--coral:#e99079;--blue:#86b9c4;--violet:#c9a7eb;
+ --scope-bg:#0f1714;--scope-grid:#1e2c27;--scope-dim:#4a6157;
+ --shadow:0 3px 0 #333c3922;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow:hidden}
+button,select,input{font-family:inherit}
+.topbar{height:60px;display:flex;align-items:center;gap:16px;padding:0 18px;background:var(--paper2);border-bottom:2px solid var(--line)}
+.brand{font-size:19px;font-weight:800;letter-spacing:1px;display:flex;align-items:baseline;gap:9px;white-space:nowrap}
+.brand small{font-size:11px;font-weight:600;color:var(--ink2);letter-spacing:2px}
+.brand .dot{width:11px;height:11px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px #416c5522;align-self:center}
+.controls{display:flex;align-items:center;gap:10px;margin-left:6px}
+.btn{border:2px solid var(--ink);background:#fffdf4;color:var(--ink);border-radius:9px;padding:7px 14px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:var(--shadow);transition:transform .1s,background .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(1px);box-shadow:none}
+.btn.primary{background:var(--green);color:#fffdf4;border-color:var(--green)}
+.btn.primary.paused{background:var(--coral);border-color:var(--coral)}
+.ctl{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink2);font-weight:600}
+.ctl select{border:2px solid var(--line);border-radius:7px;padding:5px 7px;background:#fffdf4;font-size:12px;font-weight:700;color:var(--ink)}
+.tickcount{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--ink2);background:#fffdf4;border:2px solid var(--line);border-radius:7px;padding:5px 9px;min-width:78px;text-align:center}
+.presets{display:flex;gap:7px;margin-left:auto;flex-wrap:wrap}
+.preset{border:2px solid var(--line);background:#fffdf4;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer;transition:all .15s}
+.preset:hover{border-color:var(--green);background:#eef5ec}
+.preset.active{border-color:var(--green);background:var(--mint)}
+.workspace{display:flex;height:calc(100vh - 60px)}
+.left{width:224px;flex:none;background:var(--paper2);border-right:2px solid var(--line);display:flex;flex-direction:column;overflow-y:auto}
+.panel-title{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--ink2);padding:13px 14px 7px}
+.palette{display:flex;flex-direction:column;gap:11px;padding:0 12px 12px}
+.cat-group{display:flex;flex-direction:column;gap:6px}
+.cat-title{font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--ink2);display:flex;align-items:center;gap:7px}
+.cat-title:after{content:"";flex:1;height:1px;background:var(--line)}
+.cat-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tool{border:2px solid var(--line);background:#fffdf4;border-radius:10px;padding:9px 6px;cursor:pointer;text-align:center;transition:all .15s;box-shadow:0 2px 0 #333c3914}
+.tool:hover{transform:translateY(-2px);border-color:var(--tc,var(--green));box-shadow:0 4px 10px #333c3922}
+.tool .ti{font-size:20px;line-height:1;color:var(--tc,var(--green));font-weight:800}
+.tool .tn{font-size:11px;font-weight:700;margin-top:5px;color:var(--ink)}
+.tooltip{position:fixed;z-index:60;max-width:252px;background:#fffdf4;border:2px solid var(--ink);border-radius:10px;box-shadow:0 6px 18px #333c3933;padding:10px 12px;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .14s,transform .14s}
+.tooltip.show{opacity:1;transform:translateY(0)}
+.tooltip .tt-name{font-size:13px;font-weight:800;display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.tooltip .tt-name .sw{width:12px;height:12px;border-radius:4px;flex:none}
+.tooltip .tt-cat{font-size:10px;font-weight:700;color:var(--ink2);background:var(--paper2);border-radius:5px;padding:1px 6px;margin-left:auto}
+.tooltip .tt-desc{font-size:12px;line-height:1.65;color:var(--ink)}
+.inspector{border-top:2px solid var(--line);padding:12px 14px;flex:1}
+.inspector .empty{font-size:12px;color:var(--ink2);line-height:1.7}
+.ins-name{font-size:14px;font-weight:800;display:flex;align-items:center;gap:7px;margin-bottom:10px}
+.ins-name .swatch{width:13px;height:13px;border-radius:4px}
+.field{margin-bottom:11px}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--ink2);margin-bottom:4px}
+.field input,.field select{width:100%;border:2px solid var(--line);border-radius:7px;padding:6px 8px;font-size:13px;background:#fffdf4;color:var(--ink)}
+.field input[type=range]{padding:0;border:none;accent-color:var(--green)}
+.field .rv{font-family:ui-monospace,monospace;font-size:11px;color:var(--green);float:right}
+.ins-actions{display:flex;gap:7px;margin-top:14px}
+.btn.small{padding:5px 10px;font-size:12px}
+.btn.danger{background:#fff0ec;border-color:var(--coral);color:#b5563f}
+.hint{border-top:2px solid var(--line);padding:11px 14px;font-size:11px;color:var(--ink2);line-height:1.7}
+.canvas-wrap{flex:1;position:relative;overflow:hidden;background:
+  radial-gradient(circle at 1px 1px,#cdc4b155 1px,transparent 0) 0 0/22px 22px,var(--paper)}
+#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#wires path.wire{pointer-events:stroke;cursor:pointer}
+#nodes{position:absolute;inset:0}
+.node{position:absolute;width:132px;background:#fffdf4;border:2px solid var(--ink);border-radius:11px;box-shadow:var(--shadow);cursor:grab;user-select:none;transition:box-shadow .15s}
+.node.selected{box-shadow:0 0 0 3px var(--nc,var(--green)),var(--shadow)}
+.node.dragging{cursor:grabbing;z-index:20;box-shadow:0 8px 18px #333c3933}
+.node-head{display:flex;align-items:center;gap:6px;padding:6px 9px;border-bottom:2px solid var(--line);background:var(--nc,var(--mint));border-radius:8px 8px 0 0}
+.node-icon{font-size:15px;font-weight:800;color:#22302b}
+.node-name{font-size:12px;font-weight:800;color:#22302b}
+.node-body{position:relative;height:46px}
+.port{position:absolute;width:15px;height:15px;border-radius:50%;background:#fffdf4;border:2.5px solid var(--ink);cursor:crosshair;transform:translate(-50%,-50%);z-index:3;transition:background .12s,transform .12s}
+.port:hover{transform:translate(-50%,-50%) scale(1.25);background:var(--yellow)}
+.port.in{left:0}
+.port.out{left:100%}
+.port.pending{background:var(--coral);animation:pulse .8s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 5px #e9907944}}
+.port-label{position:absolute;font-size:9px;font-weight:700;color:var(--ink2);transform:translateY(-50%);pointer-events:none}
+.port-label.in{left:11px}
+.port-label.out{right:11px}
+.node-val{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;text-align:center;padding:3px 0 5px;color:var(--green);border-top:1px dashed var(--line)}
+.scope-panel{width:392px;flex:none;background:var(--scope-bg);border-left:2px solid var(--line);display:flex;flex-direction:column}
+.scope-head{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;color:#cfe0d6;font-size:13px;font-weight:800;letter-spacing:1px;border-bottom:1px solid var(--scope-grid)}
+.scope-head .info{font-family:ui-monospace,monospace;font-size:11px;color:var(--scope-dim);font-weight:600}
+.scope-head .live{width:8px;height:8px;border-radius:50%;background:#7fe0b0;box-shadow:0 0 8px #7fe0b0;display:inline-block;margin-right:6px}
+.scope-head .live.off{background:#5a6b62;box-shadow:none}
+#scope{flex:1;width:100%;display:block;min-height:200px}
+.legend{border-top:1px solid var(--scope-grid);padding:9px 14px;max-height:148px;overflow-y:auto}
+.legend-row{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:12px;color:#cfe0d6}
+.legend-row .sw{width:14px;height:3px;border-radius:2px;flex:none}
+.legend-row .ln{flex:1;font-weight:600}
+.legend-row .lv{font-family:ui-monospace,monospace;font-size:12px;color:#7fe0b0}
+.scope-foot{padding:8px 14px;border-top:1px solid var(--scope-grid);color:var(--scope-dim);font-size:11px;line-height:1.6}
+.flow-dot{pointer-events:none}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fffdf4;padding:9px 18px;border-radius:9px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:all .25s;z-index:50}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:900px){.scope-panel{width:300px}.left{width:180px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="dot"></span>信号实验室 <small>SIGNAL LAB · 实时电平流原型</small></div>
+  <div class="controls">
+    <button class="btn primary" id="runBtn">暂停</button>
+    <span class="ctl">速度<select id="speedSel"><option value="0.25">0.25×</option><option value="1" selected>1×</option><option value="4">4×</option><option value="16">16×</option></select></span>
+    <span class="tickcount" id="tickCount">t = 0</span>
+  </div>
+  <div class="presets">
+    <button class="preset" data-preset="delay">信号→延迟</button>
+    <button class="preset" data-preset="ring">环振器</button>
+    <button class="preset" data-preset="comp">比较器</button>
+    <button class="preset" data-preset="clock">时钟分频</button>
+    <button class="preset" id="clearBtn">清空</button>
+  </div>
+</header>
+<main class="workspace">
+  <aside class="left">
+    <div class="panel-title">元件库</div>
+    <div class="palette" id="palette"></div>
+    <div class="inspector" id="inspector"><div class="empty">点选元件查看 / 调整参数。<br>从输出端口（右）点一下，再点输入端口（左）即可连线。</div></div>
+    <div class="hint">连续信号按 tick 实时推进。延迟器输出 N tick 前的输入；非门+延迟接成环即振荡。示波器实时显示各点电平。</div>
+  </aside>
+  <section class="canvas-wrap" id="canvasWrap">
+    <svg id="wires"></svg>
+    <div id="nodes"></div>
+  </section>
+  <aside class="scope-panel">
+    <div class="scope-head"><span><span class="live" id="scopeLive"></span>示波器</span><span class="info" id="scopeInfo">240 tick 窗口</span></div>
+    <canvas id="scope"></canvas>
+    <div class="legend" id="legend"></div>
+    <div class="scope-foot">纵轴电平 0→1，横轴时间（右为现在）。每条迹线是一个元件的输出。</div>
+  </aside>
+</main>
+<div class="toast" id="toast"></div>
+<div class="tooltip" id="tooltip"></div>
+<script>
+'use strict';
+(function(){
+const $=s=>document.querySelector(s);
+const clamp=v=>Math.max(0,Math.min(1,Number.isFinite(v)?v:0));
+const TRACE_COLORS=['#7fe0b0','#f4cf73','#e99079','#86b9c4','#c9a7eb','#a8d08d','#f0a8c0','#9fd0e0'];
+const WINDOW=240, TPS=60;
+
+/* ===== 实时信号引擎（tick 驱动） ===== */
+const DEFS={
+ source:{name:'信号源',icon:'∿',color:'#86b9c4',inputs:[],outputs:[{name:'y'}],params:{wave:'sine',period:60,amp:1,offset:0},phase:'source',
+  value(p,t){const period=Math.max(2,Math.round(p.period||60));const ph=(t%period)/period;let v;
+   if(p.wave==='square')v=ph<0.5?1:0;else if(p.wave==='triangle')v=ph<0.5?ph*2:2-ph*2;else if(p.wave==='const')v=1;else v=(Math.sin(ph*2*Math.PI-Math.PI/2)+1)/2;
+   return clamp((p.offset??0)+(p.amp??1)*v);}},
+ delay:{name:'延迟器',icon:'⏱',color:'#f4cf73',inputs:[{name:'x'}],outputs:[{name:'y'}],params:{delay:8},phase:'stateful',
+  init(p){const d=Math.max(1,Math.round(p.delay||8));return{buf:new Array(d).fill(0),at:0};},
+  out(s){return s.buf[s.at];},
+  update(s,x,p){const d=Math.max(1,Math.round(p.delay||8));if(s.buf.length!==d){s.buf=new Array(d).fill(0);s.at=0;}s.buf[s.at]=clamp(x);s.at=(s.at+1)%d;}},
+ not:{name:'非门',icon:'¬',color:'#e99079',inputs:[{name:'x'}],outputs:[{name:'y'}],params:{},phase:'comb',
+  calc(ins){return{y:(ins.x??0)>=0.5?0:1};}},
+ opamp:{name:'运放比较',icon:'▷',color:'#b5dbc1',inputs:[{name:'a'},{name:'b'}],outputs:[{name:'y'}],params:{},phase:'comb',
+  calc(ins){return{y:(ins.a??0)>(ins.b??0)?1:0};}},
+ ref:{name:'参考电平',icon:'⚑',color:'#c9a7eb',inputs:[],outputs:[{name:'y'}],params:{value:0.5},phase:'source',
+  value(p){return clamp(p.value??0.5);}},
+ probe:{name:'探针',icon:'◎',color:'#a8d08d',inputs:[{name:'x'}],outputs:[{name:'y'}],params:{},phase:'comb',
+  calc(ins){return{y:clamp(ins.x??0)};}}
+};
+const CATS=['信号源','时序','逻辑','测量'];
+const META={
+ source:{cat:'信号源',desc:'产生随时间连续变化的电平。可选正弦 / 方波(时钟) / 三角 / 常量，可调周期、幅度、偏置。无输入，输出 y。'},
+ ref:{cat:'信号源',desc:'输出一个固定电平（0~1），常用作比较基准或偏置。无输入，输出 y。'},
+ delay:{cat:'时序',desc:'输出 = N tick 前的输入（环形缓冲）。用于相移、回声；与非门接成环即成环振器。输入 x，输出 y。'},
+ not:{cat:'逻辑',desc:'输出 = 输入取反（≥0.5→0，否则→1）。输入 x，输出 y。'},
+ opamp:{cat:'逻辑',desc:'比较两路电平：a>b 输出 1，否则 0，可把连续信号转成数字方波。输出经延迟接回输入可成环振器。输入 a/b，输出 y。'},
+ probe:{cat:'测量',desc:'原样输出输入电平，作为一个带名字的观测点，方便在示波器上查看该处波形。输入 x，输出 y。'}
+};
+function createSim(graph){
+ const nodes=graph.nodes,byId=new Map(nodes.map(n=>[n.id,n]));
+ for(const n of nodes){const d=DEFS[n.type];if(!n.state)n.state=d.init?d.init(n.params||{}):{};if(!n.out)n.out={};}
+ const inputSrc=new Map();for(const w of graph.wires)inputSrc.set(w.to.node+'.'+w.to.port,w.from);
+ const getInput=(n,port)=>{const f=inputSrc.get(n.id+'.'+port);if(!f)return 0;const s=byId.get(f.node);return s&&s.out?(s.out[f.port]??0):0;};
+ const combNodes=nodes.filter(n=>DEFS[n.type].phase==='comb');
+ let t=0;
+ function tick(){
+  t++;
+  for(const n of nodes){const d=DEFS[n.type],p=n.params||{};if(d.phase==='source')n.out.y=d.value(p,t);else if(d.phase==='stateful')n.out.y=d.out(n.state,p);}
+  for(let pass=0;pass<40;pass++){let changed=false;
+   for(const n of combNodes){const ins={};for(const ip of DEFS[n.type].inputs)ins[ip.name]=getInput(n,ip.name);const r=DEFS[n.type].calc(ins,n.params||{});for(const k in r)if(n.out[k]!==r[k]){n.out[k]=r[k];changed=true;}}
+   if(!changed)break;}
+  for(const n of nodes){const d=DEFS[n.type];if(d.phase==='stateful')d.update(n.state,getInput(n,'x'),n.params||{});}
+  const values={};for(const n of nodes)values[n.id]={...n.out};
+  return{t,values};
+ }
+ function reset(){t=0;for(const n of nodes){const d=DEFS[n.type];n.state=d.init?d.init(n.params||{}):{};n.out={};}}
+ return{tick,reset,get t(){return t;},nodes};
+}
+
+/* ===== 电路状态 ===== */
+let graph={nodes:[],wires:[]},sim=null,uid=0;
+let running=true,speed=1,selectedNode=null,selectedWire=null,pendingWire=null;
+let traces=new Map(),drag=null,rafId=0,lastTs=0,acc=0;
+const nid=()=>'n'+(++uid);
+function nodeById(id){return graph.nodes.find(n=>n.id===id);}
+function rebuildSim(){sim=createSim(graph);traces=new Map();graph.nodes.forEach((n,i)=>traces.set(n.id,{color:TRACE_COLORS[i%TRACE_COLORS.length],name:DEFS[n.type].name+(graph.nodes.filter(x=>x.type===n.type).length>1?'·'+n.id.slice(1):''),data:[]}));renderLegend();}
+function recordTraces(snap){for(const n of graph.nodes){const tr=traces.get(n.id);if(!tr)continue;tr.data.push(n.out.y??0);if(tr.data.length>WINDOW+40)tr.data.splice(0,tr.data.length-WINDOW-40);}}
+
+/* ===== 预设 ===== */
+const PRESETS={
+ delay:{nodes:[
+  {id:'src',type:'source',x:40,y:120,params:{wave:'sine',period:80,amp:1,offset:0}},
+  {id:'dly',type:'delay',x:250,y:120,params:{delay:20}},
+  {id:'prb',type:'probe',x:460,y:120,params:{}}],
+  wires:[{from:{node:'src',port:'y'},to:{node:'dly',port:'x'}},{from:{node:'dly',port:'y'},to:{node:'prb',port:'x'}}]},
+ ring:{nodes:[
+  {id:'dly',type:'delay',x:90,y:140,params:{delay:10}},
+  {id:'inv',type:'not',x:330,y:140,params:{}}],
+  wires:[{from:{node:'inv',port:'y'},to:{node:'dly',port:'x'}},{from:{node:'dly',port:'y'},to:{node:'inv',port:'x'}}]},
+ comp:{nodes:[
+  {id:'src',type:'source',x:40,y:70,params:{wave:'sine',period:80,amp:1,offset:0}},
+  {id:'ref',type:'ref',x:40,y:230,params:{value:0.5}},
+  {id:'amp',type:'opamp',x:300,y:150,params:{}}],
+  wires:[{from:{node:'src',port:'y'},to:{node:'amp',port:'a'}},{from:{node:'ref',port:'y'},to:{node:'amp',port:'b'}}]},
+ clock:{nodes:[
+  {id:'clk',type:'source',x:40,y:140,params:{wave:'square',period:24,amp:1,offset:0}},
+  {id:'dly',type:'delay',x:250,y:140,params:{delay:12}},
+  {id:'inv',type:'not',x:460,y:140,params:{}}],
+  wires:[{from:{node:'clk',port:'y'},to:{node:'dly',port:'x'}},{from:{node:'dly',port:'y'},to:{node:'inv',port:'x'}}]}
+};
+function loadPreset(key){const p=PRESETS[key];if(!p)return;graph=JSON.parse(JSON.stringify(p));uid=100;selectedNode=selectedWire=pendingWire=null;rebuildSim();sim.reset();renderAll();document.querySelectorAll('.preset').forEach(b=>b.classList.toggle('active',b.dataset.preset===key));toast('已载入预设：'+({delay:'信号→延迟',ring:'环振器',comp:'比较器',clock:'时钟分频'}[key]));}
+
+/* ===== 渲染：元件 ===== */
+const nodesEl=$('#nodes'),wiresEl=$('#wires'),wrap=$('#canvasWrap');
+function portTop(count,idx){return 26+46*(idx+1)/(count+1);}
+function nodeMarkup(n){const d=DEFS[n.type];
+ const ins=d.inputs.map((p,i)=>`<div class="port in" data-node="${n.id}" data-port="${p.name}" data-dir="in" style="top:${portTop(d.inputs.length,i)}px"></div><span class="port-label in" style="top:${portTop(d.inputs.length,i)}px">${p.name}</span>`).join('');
+ const outs=d.outputs.map((p,i)=>`<div class="port out" data-node="${n.id}" data-port="${p.name}" data-dir="out" style="top:${portTop(d.outputs.length,i)}px"></div><span class="port-label out" style="top:${portTop(d.outputs.length,i)}px">${p.name}</span>`).join('');
+ return `<div class="node${selectedNode===n.id?' selected':''}" data-node="${n.id}" style="left:${n.x}px;top:${n.y}px;--nc:${d.color}">
+  <div class="node-head"><span class="node-icon">${d.icon}</span><span class="node-name">${d.name}</span></div>
+  <div class="node-body">${ins}${outs}</div><div class="node-val" data-val="${n.id}">0.00</div></div>`;
+}
+function renderNodes(){nodesEl.innerHTML=graph.nodes.map(nodeMarkup).join('');}
+function portPos(nodeId,port,dir){const el=nodesEl.querySelector(`.port[data-node="${nodeId}"][data-port="${port}"][data-dir="${dir}"]`);if(!el)return null;const r=el.getBoundingClientRect(),w=wrap.getBoundingClientRect();return{x:r.left+r.width/2-w.left,y:r.top+r.height/2-w.top};}
+function wireColor(v){const t=clamp(v);const a=[150,160,150],b=[217,226,140];return `rgb(${a.map((c,i)=>Math.round(c+(b[i]-c)*t)).join(',')})`;}
+function renderWires(){const w=wrap.clientWidth,h=wrap.clientHeight;wiresEl.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ wiresEl.innerHTML=graph.wires.map((wi,idx)=>{const a=portPos(wi.from.node,wi.from.port,'out'),b=portPos(wi.to.node,wi.to.port,'in');if(!a||!b)return '';const dx=Math.max(36,Math.abs(b.x-a.x)*0.5);const v=(nodeById(wi.from.node)?.out?.[wi.from.port])??0;const sel=selectedWire===idx?' stroke-width="4"':' stroke-width="2.5"';return `<path class="wire" data-wire="${idx}" d="M${a.x},${a.y} C${a.x+dx},${a.y} ${b.x-dx},${b.y} ${b.x},${b.y}" fill="none" stroke="${wireColor(v)}"${sel} stroke-linecap="round"/>`;}).join('');
+ buildFlowDots();}
+let flowDots=[];
+function buildFlowDots(){flowDots=[];if(graph.wires.length>40)return;wiresEl.querySelectorAll('path.wire').forEach(p=>{const len=p.getTotalLength();for(let k=0;k<2;k++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('r','3.4');c.setAttribute('class','flow-dot');wiresEl.appendChild(c);flowDots.push({el:c,path:p,len,phase:k/2});}});}
+function updateFlow(ts){for(const f of flowDots){const idx=+f.path.dataset.wire;const wi=graph.wires[idx];const v=wi?(nodeById(wi.from.node)?.out?.[wi.from.port])??0:0;const prog=((ts*0.00035)+f.phase)%1;const pt=f.path.getPointAtLength(prog*f.len);f.el.setAttribute('cx',pt.x);f.el.setAttribute('cy',pt.y);f.el.setAttribute('fill',wireColor(v));f.el.setAttribute('opacity',running?'0.9':'0.3');}}
+function renderAll(){renderNodes();renderWires();renderInspector();}
+function updateLive(){for(const n of graph.nodes){const el=nodesEl.querySelector(`[data-val="${n.id}"]`);if(el)el.textContent=(n.out.y??0).toFixed(2);}
+ wiresEl.querySelectorAll('path.wire').forEach(p=>{const wi=graph.wires[+p.dataset.wire];if(!wi)return;const v=(nodeById(wi.from.node)?.out?.[wi.from.port])??0;p.setAttribute('stroke',wireColor(v));});
+ $('#tickCount').textContent='t = '+(sim?sim.t:0);
+ for(const [id,tr] of traces){const lv=document.querySelector(`[data-lv="${id}"]`);if(lv)lv.textContent=(nodeById(id)?.out?.y??0).toFixed(2);}}
+
+/* ===== 示波器 ===== */
+const scope=$('#scope'),sctx=scope.getContext('2d');
+function drawScope(){const dpr=window.devicePixelRatio||1,w=scope.clientWidth,h=scope.clientHeight;if(!w||!h)return;if(scope.width!==Math.round(w*dpr)||scope.height!==Math.round(h*dpr)){scope.width=Math.round(w*dpr);scope.height=Math.round(h*dpr);}sctx.setTransform(dpr,0,0,dpr,0,0);
+ sctx.fillStyle='#0f1714';sctx.fillRect(0,0,w,h);
+ const padL=26,padR=10,padT=12,padB=20,pw=w-padL-padR,ph=h-padT-padB;
+ sctx.strokeStyle='#1e2c27';sctx.lineWidth=1;
+ for(let g=0;g<=4;g++){const y=padT+ph*g/4;sctx.beginPath();sctx.moveTo(padL,y);sctx.lineTo(w-padR,y);sctx.stroke();}
+ for(let gx=0;gx<=8;gx++){const x=padL+pw*gx/8;sctx.beginPath();sctx.moveTo(x,padT);sctx.lineTo(x,padT+ph);sctx.stroke();}
+ sctx.fillStyle='#4a6157';sctx.font='10px ui-monospace,monospace';sctx.textAlign='right';
+ sctx.fillText('1',padL-4,padT+8);sctx.fillText('.5',padL-4,padT+ph/2+3);sctx.fillText('0',padL-4,padT+ph-1);
+ sctx.textAlign='left';sctx.fillText('t',w-padR-8,h-6);
+ for(const [id,tr] of traces){const data=tr.data,n=data.length;if(!n)continue;sctx.strokeStyle=tr.color;sctx.lineWidth=2;sctx.beginPath();let first=true;const start=Math.max(0,n-WINDOW);
+  for(let i=start;i<n;i++){const x=padL+pw*(1-(n-1-i)/WINDOW);const y=padT+ph*(1-clamp(data[i]));if(first){sctx.moveTo(x,y);first=false;}else sctx.lineTo(x,y);}
+  sctx.stroke();
+  const ly=padT+ph*(1-clamp(data[n-1]));sctx.fillStyle=tr.color;sctx.beginPath();sctx.arc(padL+pw,ly,2.6,0,7);sctx.fill();}
+}
+function renderLegend(){const lg=$('#legend');lg.innerHTML=[...traces.entries()].map(([id,tr])=>`<div class="legend-row"><span class="sw" style="background:${tr.color}"></span><span class="ln">${tr.name}</span><span class="lv" data-lv="${id}">0.00</span></div>`).join('')||'<div class="legend-row" style="color:#4a6157">无信号</div>';}
+
+/* ===== 检查器 ===== */
+function renderInspector(){const ins=$('#inspector');const n=nodeById(selectedNode);
+ if(!n){ins.innerHTML='<div class="empty">点选元件查看 / 调整参数。<br>从输出端口（右）点一下，再点输入端口（左）即可连线。</div>';return;}
+ const d=DEFS[n.type],p=n.params||{};let fields='';
+ if(n.type==='source'){fields=`
+  <div class="field"><label>波形</label><select data-param="wave"><option value="sine"${p.wave==='sine'?' selected':''}>正弦</option><option value="square"${p.wave==='square'?' selected':''}>方波 / 时钟</option><option value="triangle"${p.wave==='triangle'?' selected':''}>三角</option><option value="const"${p.wave==='const'?' selected':''}>常量</option></select></div>
+  <div class="field"><label>周期 <span class="rv">${p.period} tick</span></label><input type="range" data-param="period" min="4" max="240" step="2" value="${p.period}"></div>
+  <div class="field"><label>幅度 <span class="rv">${p.amp}</span></label><input type="range" data-param="amp" min="0" max="1" step="0.05" value="${p.amp}"></div>
+  <div class="field"><label>偏置 <span class="rv">${p.offset}</span></label><input type="range" data-param="offset" min="0" max="1" step="0.05" value="${p.offset}"></div>`;}
+ else if(n.type==='delay'){fields=`<div class="field"><label>延迟 <span class="rv">${p.delay} tick</span></label><input type="range" data-param="delay" min="1" max="120" step="1" value="${p.delay}"></div>`;}
+ else if(n.type==='ref'){fields=`<div class="field"><label>电平 <span class="rv">${p.value}</span></label><input type="range" data-param="value" min="0" max="1" step="0.05" value="${p.value}"></div>`;}
+ else{fields=`<div class="empty">${n.type==='not'?'输出 = 输入取反（≥0.5→0，否则 1）。':n.type==='opamp'?'输出 = a>b ? 1 : 0。把输出经延迟接回输入即成环振器。':'探针：原样输出，便于在示波器观察该点电平。'}</div>`;}
+ ins.innerHTML=`<div class="ins-name"><span class="swatch" style="background:${d.color}"></span>${d.name} <span style="color:var(--ink2);font-weight:600;font-size:11px">${n.id}</span></div>${fields}<div class="ins-actions"><button class="btn small danger" id="delNode">删除元件</button></div>`;
+ ins.querySelectorAll('[data-param]').forEach(el=>{el.addEventListener('input',()=>{const k=el.dataset.param;let v=el.type==='range'?parseFloat(el.value):el.value;n.params=n.params||{};n.params[k]=v;const rv=el.parentElement.querySelector('.rv');if(rv)rv.textContent=v+(k==='period'||k==='delay'?' tick':'');});});
+ $('#delNode').addEventListener('click',()=>deleteNode(n.id));
+}
+
+/* ===== 交互 ===== */
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1800);}
+function addNode(type){const d=DEFS[type];const x=60+((graph.nodes.length*47)%380),y=70+((graph.nodes.length*61)%220);const n={id:nid(),type,x,y,params:JSON.parse(JSON.stringify(d.params))};graph.nodes.push(n);selectedNode=n.id;rebuildSim();renderAll();toast('已添加：'+d.name);}
+function deleteNode(id){graph.nodes=graph.nodes.filter(n=>n.id!==id);graph.wires=graph.wires.filter(w=>w.from.node!==id&&w.to.node!==id);if(selectedNode===id)selectedNode=null;rebuildSim();renderAll();}
+function deleteWire(idx){graph.wires.splice(idx,1);selectedWire=null;rebuildSim();renderAll();}
+function tryWire(nodeId,port,dir){
+ if(dir==='out'){pendingWire={node:nodeId,port};nodesEl.querySelectorAll('.port').forEach(p=>p.classList.remove('pending'));const el=nodesEl.querySelector(`.port[data-node="${nodeId}"][data-port="${port}"][data-dir="out"]`);if(el)el.classList.add('pending');toast('选择目标输入端口');return;}
+ if(!pendingWire){toast('先点一个输出端口（右侧）');return;}
+ if(pendingWire.node===nodeId){toast('不能连到自身');return;}
+ if(graph.wires.some(w=>w.to.node===nodeId&&w.to.port===port)){toast('该输入已有连线');return;}
+ graph.wires.push({from:{node:pendingWire.node,port:pendingWire.port},to:{node:nodeId,port}});
+ pendingWire=null;nodesEl.querySelectorAll('.port').forEach(p=>p.classList.remove('pending'));rebuildSim();renderAll();toast('已连线');
+}
+nodesEl.addEventListener('pointerdown',e=>{
+ const port=e.target.closest('.port');if(port){e.stopPropagation();tryWire(port.dataset.node,port.dataset.port,port.dataset.dir);return;}
+ const nodeEl=e.target.closest('.node');if(!nodeEl)return;const id=nodeEl.dataset.node;const n=nodeById(id);if(!n)return;
+ selectedNode=id;selectedWire=null;renderNodes();renderWires();renderInspector();
+ drag={id,startX:e.clientX,startY:e.clientY,ox:n.x,oy:n.y,moved:false};nodeEl.classList.add('dragging');try{nodeEl.setPointerCapture(e.pointerId);}catch(_){}
+});
+nodesEl.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;const n=nodeById(drag.id);if(!n)return;n.x=Math.max(0,drag.ox+dx);n.y=Math.max(0,drag.oy+dy);const el=nodesEl.querySelector(`.node[data-node="${drag.id}"]`);if(el){el.style.left=n.x+'px';el.style.top=n.y+'px';}renderWires();});
+nodesEl.addEventListener('pointerup',e=>{if(!drag)return;const el=nodesEl.querySelector(`.node[data-node="${drag.id}"]`);if(el)el.classList.remove('dragging');drag=null;});
+wiresEl.addEventListener('click',e=>{const p=e.target.closest('path.wire');if(!p)return;selectedWire=+p.dataset.wire;selectedNode=null;renderNodes();renderWires();renderInspector();toast('已选中导线，按 Delete 删除');});
+wrap.addEventListener('pointerdown',e=>{if(e.target===wrap||e.target===wiresEl||e.target.id==='nodes'){if(pendingWire){pendingWire=null;nodesEl.querySelectorAll('.port').forEach(p=>p.classList.remove('pending'));}selectedNode=selectedWire=null;renderNodes();renderWires();renderInspector();}});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='Delete'||e.key==='Backspace'){if(selectedWire!=null)deleteWire(selectedWire);else if(selectedNode)deleteNode(selectedNode);}if(e.key===' '){e.preventDefault();toggleRun();}});
+$('#palette').innerHTML=CATS.map(cat=>{const items=Object.entries(DEFS).filter(([k])=>META[k].cat===cat);if(!items.length)return '';
+ return `<div class="cat-group"><div class="cat-title">${cat}</div><div class="cat-tools">${items.map(([k,d])=>`<div class="tool" data-add="${k}" style="--tc:${d.color}"><div class="ti">${d.icon}</div><div class="tn">${d.name}</div></div>`).join('')}</div></div>`;}).join('');
+$('#palette').addEventListener('click',e=>{const t=e.target.closest('[data-add]');if(t)addNode(t.dataset.add);});
+const tip=$('#tooltip');
+function showTip(tool){const k=tool.dataset.add,d=DEFS[k],m=META[k];tip.innerHTML=`<div class="tt-name"><span class="sw" style="background:${d.color}"></span>${d.name}<span class="tt-cat">${m.cat}</span></div><div class="tt-desc">${m.desc}</div>`;tip.classList.add('show');const r=tool.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;let x=r.right+10,y=r.top;if(x+tw>window.innerWidth-8)x=r.left-tw-10;if(x<8)x=8;if(y+th>window.innerHeight-8)y=window.innerHeight-th-8;if(y<8)y=8;tip.style.left=x+'px';tip.style.top=y+'px';}
+function hideTip(){tip.classList.remove('show');}
+document.querySelectorAll('#palette .tool').forEach(tool=>{tool.addEventListener('mouseenter',()=>showTip(tool));tool.addEventListener('mouseleave',hideTip);});
+document.querySelectorAll('.preset').forEach(b=>{if(b.dataset.preset)b.addEventListener('click',()=>loadPreset(b.dataset.preset));});
+$('#clearBtn').addEventListener('click',()=>{graph={nodes:[],wires:[]};selectedNode=selectedWire=pendingWire=null;rebuildSim();renderAll();document.querySelectorAll('.preset').forEach(b=>b.classList.remove('active'));toast('已清空');});
+function toggleRun(){running=!running;const b=$('#runBtn');b.textContent=running?'暂停':'运行';b.classList.toggle('paused',!running);$('#scopeLive').classList.toggle('off',!running);}
+$('#runBtn').addEventListener('click',toggleRun);
+$('#speedSel').addEventListener('change',e=>{speed=parseFloat(e.target.value);});
+window.addEventListener('resize',()=>{renderWires();});
+
+/* ===== 主循环 ===== */
+function loop(ts){rafId=requestAnimationFrame(loop);
+ if(sim&&running){const dt=lastTs?Math.min(100,ts-lastTs):16;acc+=dt*TPS*speed/1000;let n=Math.floor(acc);acc-=n;n=Math.min(n,24);for(let i=0;i<n;i++)recordTraces(sim.tick());updateLive();}
+ lastTs=ts;updateFlow(ts);drawScope();
+}
+loadPreset('delay');
+$('#runBtn').textContent='暂停';
+rafId=requestAnimationFrame(loop);
+window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},loadPreset,DEFS,createSim,toggleRun};
+})();
+</script>
+</body>
+</html>

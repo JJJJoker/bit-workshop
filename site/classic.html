@@ -1,0 +1,1143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2e8d5">
+<title>比特工坊 · BIT WORKSHOP</title>
+<style>
+:root{--paper:#f7f0df;--ink:#333c39;--muted:#7a8277;--mint:#b5dbc1;--green:#416c55;--yellow:#f4cf73;--coral:#e99079;--blue:#86b9c4;--line:#d9d7c6;--shadow:0 4px 0 #343c3924;--radius:18px;font-family:"Avenir Next","Trebuchet MS","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper);font-size:14px;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}.topic-group-label{display:none}body{margin:0;min-width:0}button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.45}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #497d86;outline-offset:3px}button{border:0;background:none}button,.field{touch-action:manipulation}h1,h2,h3,p{margin:0}svg{display:block}button svg{pointer-events:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.topbar{height:80px;border-bottom:2px solid var(--ink);padding:0 28px;display:flex;align-items:center;justify-content:space-between;gap:20px;background:#f2e8d5}.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:42px;height:42px;background:var(--mint);border:2px solid var(--ink);border-radius:13px;position:relative;box-shadow:0 3px 0 var(--ink)}.brand-mark:before{content:"";position:absolute;left:10px;top:13px;width:5px;height:7px;border-radius:3px;background:var(--ink);box-shadow:14px 0 var(--ink)}.brand-mark:after{content:"";position:absolute;left:14px;top:24px;width:11px;height:4px;border-bottom:2px solid var(--ink);border-radius:0 0 9px 9px}.brand h1{font-size:22px;letter-spacing:2px;font-weight:900}.brand small{display:block;font-size:9px;font-weight:800;letter-spacing:2.6px;margin-top:3px}.top-progress{display:flex;align-items:center;gap:12px}.progress-track{width:130px;height:7px;border:1.5px solid var(--ink);border-radius:9px;overflow:hidden;background:#fff8e9}.progress-track i{display:block;height:100%;width:0;background:var(--green);transition:width .3s}.progress-label{font-size:12px;font-weight:800}.top-actions{display:flex;gap:8px}.button{min-height:42px;padding:9px 14px;border:1.5px solid var(--ink);border-radius:12px;background:#fff9ee;box-shadow:0 3px 0 #343c391b;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px}.button:hover{background:#fffdf6;transform:translateY(-1px)}.button:active{transform:translateY(2px);box-shadow:none}.button.primary{background:var(--mint)}.button.square{width:42px;padding:0}.icon{width:18px;height:18px}.workspace{height:calc(100dvh - 80px);min-height:580px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:88px minmax(240px,1fr) 160px;max-width:1900px;margin:auto}.levelbar{padding:17px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px}.level-heading{display:flex;gap:15px;align-items:center}.level-number{width:48px;height:48px;border:2px solid var(--ink);background:var(--yellow);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:900;box-shadow:var(--shadow);font-variant-numeric:tabular-nums}.eyebrow{font-size:10px;font-weight:900;letter-spacing:1.5px;color:var(--muted);margin-bottom:5px}.level-title{font-size:21px;font-weight:850;letter-spacing:.5px}.level-meta{display:flex;align-items:center;gap:12px}.stars{color:#baa67c;letter-spacing:3px;font-size:22px;white-space:nowrap}.stars .earned{color:#bc8426}.stage-label{font-size:11px;padding:5px 9px;border:1px solid var(--line);border-radius:20px;background:#efe6d0;font-weight:700}.play-area{display:grid;grid-template-columns:210px minmax(0,1fr) 230px;gap:18px;padding:0 28px 14px;min-height:0}.side-panel{background:#fff9ee;border:1.5px solid var(--line);border-radius:var(--radius);display:flex;flex-direction:column;min-height:0;overflow:hidden}.panel-heading{padding:17px 16px 13px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px dashed var(--line)}.panel-heading h2{font-size:13px;letter-spacing:1px}.panel-heading .tiny{font-size:10px;color:var(--muted);font-weight:700}.goal{padding:15px 16px;border-bottom:1px dashed var(--line);font-size:12px;line-height:1.8}.goal-label{color:var(--green);font-weight:850;margin-bottom:6px;font-size:10px;letter-spacing:1px}.input-list{padding:10px;overflow:auto;flex:1;scrollbar-width:thin}.sample-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px;border-radius:10px;min-height:42px}.sample-row.active{background:#f5dfa2;box-shadow:inset 0 0 0 1px #dcc182}.sample-index{font-size:10px;color:#8e9489;min-width:16px;text-align:center;font-variant-numeric:tabular-nums}.value-tile{min-width:32px;height:30px;padding:3px 8px;background:#e8eee3;border:1px solid #c9d5c7;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}.input-caption{font-size:9px;color:var(--muted);display:block;text-align:center;margin-bottom:2px}.panel-foot{font-size:10px;color:var(--muted);padding:12px 15px;border-top:1px dashed var(--line);line-height:1.6}.canvas-panel{display:flex;flex-direction:column;min-height:0;position:relative}.canvas-toolbar{height:42px;display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px}.breadcrumbs{display:flex;gap:4px;align-items:center;overflow:hidden;white-space:nowrap}.crumb{padding:7px 8px;border-radius:8px;font-size:11px;font-weight:800;max-width:170px;overflow:hidden;text-overflow:ellipsis}.crumb.current{background:#e6e9db}.tool-group{display:flex;gap:4px}.tool{width:34px;height:34px;min-width:34px;border:1px solid #c7cabb;border-radius:9px;background:#fff9ee;display:flex;align-items:center;justify-content:center;font-size:16px}.tool:hover{background:var(--mint)}.tool[aria-pressed="true"]{background:var(--yellow)}.workbench{position:relative;flex:1;min-height:200px;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;border:2px solid var(--ink);border-radius:19px;background:#e8ecdd;overflow:hidden}.edge-dock{position:relative;z-index:3;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;display:flex;flex-direction:column;padding:12px 0;touch-action:pan-y}.dock-pins{display:flex;flex-direction:column;gap:4px;margin-block:auto}.edge-dock .port.input,.edge-dock .port.output{position:relative;left:auto;right:auto;top:auto;width:44px;height:44px;flex:none}.edge-dock .port:focus-visible{outline-offset:-3px}.dock-wire-layer{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:2}.dock-wire-layer .wire{pointer-events:none}.canvas-viewport{position:relative;min-width:0;min-height:200px;overflow:auto;touch-action:none;overscroll-behavior:contain;scrollbar-width:thin}.canvas-viewport:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}.canvas-size{position:relative}.canvas-world{position:relative;width:980px;height:680px;transform-origin:0 0;z-index:3;pointer-events:none;background-image:radial-gradient(#98a78d80 1px,transparent 1px);background-size:20px 20px}.canvas-world .wire-layer{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.wire{fill:none;stroke:#73989b;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;pointer-events:stroke;cursor:pointer}.wire:hover,.wire.selected{stroke:#e29b50;stroke-width:6}.wire.live{stroke:#4c9b91;stroke-dasharray:11 8;animation:flow .8s linear infinite}.wire-hit{fill:none;stroke:transparent;stroke-width:26;pointer-events:stroke;cursor:pointer}.wire-pending{fill:none;stroke:#b78c3c;stroke-width:3;stroke-dasharray:5 5}.node{position:absolute;pointer-events:auto;width:136px;min-height:84px;border:2px solid var(--ink);border-radius:15px;background:var(--part-fill,#fffcf3);box-shadow:0 5px 0 #343c3925;transition:box-shadow .12s}.node.selected{outline:3px solid #d3a245;outline-offset:3px}.node[data-type="opamp"],.node[data-type="mix"],.node.blueprint{background:var(--part-fill)}.node.running{box-shadow:0 0 0 4px #4c9b9140,0 5px 0 #343c3925}.node-header{height:68px;position:relative;display:flex;align-items:center;padding:0 8px}.node-handle{flex:1;height:68px;display:flex;align-items:center;justify-content:center;padding:4px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}.node-handle:active{cursor:grabbing}.part-icon{width:56px;height:56px;flex:none;color:#28433c;pointer-events:none}.node-handle .part-icon{width:60px;height:60px}.node-edit{position:absolute;right:4px;top:4px;width:28px;height:28px;font-size:18px;border-radius:7px;background:#fff8}.node-edit:hover{background:#fff}.node-body{padding:0 10px 10px;position:relative}.node-setting{position:absolute;left:10px;top:8px;font-size:16px;font-weight:900;pointer-events:none}.node-cost{font-size:11px;font-weight:850;background:#fff9;border-radius:6px;padding:2px 5px;position:absolute;left:4px;top:4px;color:#35493b;pointer-events:none}.pin-row{height:44px;position:relative;display:flex;align-items:center;justify-content:center}.port{position:absolute;top:0;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;z-index:3;touch-action:none}.port.input{left:-34px}.port.output{right:-34px}.port-face{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:2px solid;flex:none;pointer-events:none;color:#253c36}.port-face.receive{background:#42c4f0;border-color:#07546d;border-radius:50%}.port-face.send{background:#ff985b;border-color:#803619;border-radius:6px;transform:rotate(45deg)}.port-glyph{display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;font-weight:900;pointer-events:none}.send .port-glyph{transform:rotate(-45deg)}.port-face svg{width:18px;height:18px;flex:none;pointer-events:none}.port-face.bundle{border-width:4px;border-style:double}.port:hover .port-face{outline:2px solid #28433c;outline-offset:3px}.port.pending .port-face{outline:3px solid #92600d;outline-offset:4px}.port.connected:after{content:"";position:absolute;right:3px;top:2px;width:9px;height:9px;border:2px solid #253c36;border-radius:50%;background:#fff9ee;pointer-events:none}.live-value{font-size:14px;font-weight:800;color:#28645c;max-width:65px;overflow:hidden}.canvas-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 1px 0;min-height:35px;font-size:10px;color:var(--muted)}.cost-badge{color:var(--ink);font-size:11px;font-weight:850}.cost-badge b{display:inline-block;min-width:24px;border-radius:6px;padding:3px 6px;background:#e4e3d5;margin-left:5px}.selection-info{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%}.result-head{display:grid;grid-template-columns:25px 1fr 1fr;gap:6px;padding:11px 12px 6px;font-size:9px;color:var(--muted);font-weight:800;text-align:center}.result-list{flex:1;overflow:auto;padding:0 8px 9px;scrollbar-width:thin}.result-row{display:grid;grid-template-columns:25px 1fr 1fr;gap:6px;align-items:center;padding:7px 3px;border-bottom:1px dashed #d9d7c670;font-size:12px;text-align:center;min-height:44px}.result-row .actual,.result-row .expected{font-variant-numeric:tabular-nums;white-space:pre-line;border-radius:7px;padding:5px 4px;background:#e8eee3;font-weight:800;overflow-wrap:anywhere}.result-row .actual{background:#f0ebdf;color:#a0a390}.result-row.ok .actual{background:#d9ebdc;color:#416c55}.result-row.bad .actual{background:#f6d8ce;color:#a24e42}.result-row.active{background:#f5e4b8;border-radius:9px}.result-row .sample-index{font-size:10px}.achievement-list{border-top:1px dashed var(--line);padding:11px 14px;display:grid;gap:8px}.achievement{display:flex;gap:7px;align-items:flex-start;font-size:10px;line-height:1.45;color:var(--muted)}.achievement strong{display:block;color:var(--ink);font-size:10px}.achievement-mark{font-size:16px;color:#c3b18b;line-height:1.2}.achievement.earned .achievement-mark{color:#bc8426}.shelf{border-top:2px solid var(--ink);background:#f0e6d2;padding:12px 28px 17px;display:flex;gap:20px;align-items:stretch;min-height:0}.palette-area{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}.palette-heading{display:flex;align-items:center;gap:12px;font-size:10px;letter-spacing:1.5px;font-weight:850}.palette-heading span{color:var(--muted);letter-spacing:0;font-weight:500}.palette{display:flex;gap:9px;overflow:auto;padding-bottom:6px;align-items:stretch;scrollbar-width:thin}.palette-card{flex-shrink:0;min-width:86px;min-height:81px;padding:8px 10px 6px;border:1.5px solid var(--ink);border-radius:12px;background:var(--part-fill,#fff8e9);box-shadow:0 3px 0 #333c3922;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.palette-card.blueprint{background:var(--part-fill)}.palette-card:hover{transform:translateY(-2px)}.palette-symbol{display:flex;align-items:center;justify-content:center}.palette-symbol .part-icon{width:46px;height:46px}.palette-cost{position:absolute;top:4px;right:5px;border-radius:6px;background:#fff9;padding:2px 5px;font-size:12px;font-weight:800;color:#35493b}.run-area{width:204px;flex-shrink:0;display:flex;flex-direction:column;justify-content:center;gap:9px}.run-controls{display:flex;gap:8px}.run-button{background:var(--green);color:#fff8e9;border:2px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 var(--ink);height:67px;flex:1;display:flex;align-items:center;justify-content:center;gap:13px;font-weight:900;letter-spacing:2px;font-size:15px}.run-button:hover{background:#528162}.run-button:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}.run-button svg{width:23px;height:25px}.step-button{width:46px;border:1.5px solid var(--ink);background:var(--yellow);border-radius:13px;box-shadow:0 3px 0 #333c3922;display:flex;align-items:center;justify-content:center}.step-button svg{width:19px;height:19px}.speed-control{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted)}.speed-control select{border:0;background:transparent;font-size:10px;font-weight:800}.mobile-tabs{display:none}.toast{position:fixed;left:50%;bottom:185px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff8e9;box-shadow:0 5px 18px #333c3930;border-radius:12px;padding:12px 19px;font-size:12px;max-width:min(90vw,550px);opacity:0;pointer-events:none;z-index:30;transition:opacity .18s,transform .18s;line-height:1.5}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.drag-ghost{position:fixed;z-index:100;pointer-events:none;border:2px solid var(--ink);border-radius:12px;background:var(--mint);padding:14px;font-weight:800;box-shadow:var(--shadow);transform:translate(-50%,-50%)}
+dialog{border:2px solid var(--ink);border-radius:24px;background:#f8f1e1;color:var(--ink);padding:0;max-width:min(94vw,850px);max-height:90dvh;width:850px;box-shadow:0 15px 0 #333c3920,0 25px 100px #333c3940}dialog::backdrop{background:#263a335c;backdrop-filter:blur(3px)}.dialog-heading{display:flex;align-items:center;justify-content:space-between;padding:23px 26px 18px;border-bottom:1px dashed #cbcbbb}.dialog-heading h2{font-size:20px;font-weight:900;letter-spacing:1px}.dialog-content{padding:22px 26px;overflow:auto;max-height:calc(90dvh - 90px)}.chapter{margin-bottom:23px}.chapter-heading{display:flex;align-items:center;gap:10px;margin-bottom:11px;font-size:13px;font-weight:850}.chapter-heading i{width:24px;height:24px;background:var(--mint);border:1px solid var(--ink);border-radius:7px;text-align:center;font-style:normal;line-height:23px;font-size:11px}.level-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:8px}.level-tile{border:1.5px solid #aeb5a5;border-radius:11px;background:#fffaf0;padding:10px 3px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.level-tile.current{border:2px solid var(--ink);background:var(--yellow)}.level-tile.done{background:#d7e8d7}.level-tile:disabled{opacity:.42;background:#e9e7dc}.level-tile b{font-size:17px}.level-tile small{font-size:8px}.level-tile .mini-stars{font-size:10px;color:#bc8426;letter-spacing:1px}.topic-titles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;font-size:9px;color:var(--muted);text-align:center}.help-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.help-item{padding:16px;background:#fff9ee;border:1px solid var(--line);border-radius:13px}.help-item h3{font-size:13px;margin-bottom:8px}.help-item p{font-size:12px;line-height:1.8;color:#687463}.save-actions{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}.status-note{font-size:12px;line-height:1.8;color:var(--muted)}.victory{width:440px;text-align:center}.victory .dialog-content{padding:30px}.victory-face{width:76px;height:76px;background:var(--mint);border:2px solid var(--ink);border-radius:22px;margin:0 auto 20px;box-shadow:0 6px 0 #333c3920;position:relative}.victory-face:before{content:"";width:8px;height:12px;background:var(--ink);border-radius:5px;position:absolute;left:20px;top:22px;box-shadow:23px 0 var(--ink)}.victory-face:after{content:"";width:20px;height:8px;border-bottom:3px solid var(--ink);border-radius:0 0 20px 20px;position:absolute;left:27px;top:43px}.victory h2{font-size:23px;letter-spacing:2px;margin-bottom:11px}.victory-stars{font-size:40px;color:#bc8426;letter-spacing:8px;margin-bottom:14px}.victory p{font-size:12px;line-height:1.9;color:#687463}.victory-actions{display:flex;gap:10px;justify-content:center;margin-top:24px}.inspector{display:flex;align-items:center;gap:6px}.field{border:1px solid #b6bfac;background:#fff9ed;border-radius:7px;padding:4px 6px;font-size:10px;max-width:85px;min-height:30px}.program-dialog{width:620px}.program-list{display:grid;gap:8px}.instruction{display:grid;grid-template-columns:25px 1fr 90px 36px 36px;gap:7px;align-items:center;padding:8px;background:#fff9ee;border:1px solid var(--line);border-radius:11px}.instruction .field{min-height:40px;max-width:none;font-size:12px}.instruction-index{font-size:11px;color:var(--muted);text-align:center}.instruction .instruction-index{width:25px;border:0;font-weight:800;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}.instruction.drag-target{outline:2px solid #bc8426;background:#f7e3aa}.instruction button{width:36px;height:40px;border:1px solid var(--line);border-radius:8px}.instructions-heading{font-size:12px;line-height:1.8;margin-bottom:16px}.program-note{font-size:11px;color:var(--muted);line-height:1.8;margin-top:15px}.program-actions{display:flex;gap:8px;justify-content:space-between;margin-top:18px}.empty-state{font-size:12px;color:var(--muted);line-height:1.8}.locked-info{margin-bottom:16px;font-size:12px;line-height:1.8;color:var(--muted)}.library-list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.library-item{background:var(--part-fill,#dce9d7);border:1.5px solid var(--ink);border-radius:14px;padding:10px;min-height:96px;position:relative;display:flex;align-items:center;justify-content:center}.library-item:hover{outline:2px solid #28433c;outline-offset:2px}.part-stamp,.part-id{position:absolute;bottom:4px;font-size:11px;font-weight:800;background:#fff9;border-radius:5px;padding:2px 4px;color:#35493b}.part-stamp{right:5px}.part-id{left:5px}.blueprint-banner{background:#e2ecd9;border:1px solid #c1d0b8;border-radius:11px;padding:9px 12px;font-size:11px;line-height:1.6;margin-bottom:12px}.blueprint-banner.hidden{display:none}.hidden{display:none!important}.port-legend{display:flex;align-items:center;gap:9px;color:#35483c;font-size:12px;font-weight:750}.port-legend .port-face{width:18px;height:18px;margin:2px 3px}.canvas-bottom{flex-wrap:wrap;gap:7px}.selection-info{flex-basis:100%;max-width:100%;min-height:23px;order:3;font-size:12px;white-space:normal;overflow:visible}.inspector{flex-wrap:wrap}.part-help{font-size:11px;line-height:1.55;margin-top:4px;overflow-wrap:anywhere}.inspector>span{display:inline-flex;align-items:center;gap:5px}.inspector .part-icon{width:24px;height:24px}.sample-value{display:flex;align-items:center;gap:6px}.sample-value .port-face,.result-value .port-face{width:22px;height:22px;margin:4px}.sample-value .port-glyph,.result-value .port-glyph{font-size:12px}.sample-value .port-face svg,.result-value .port-face svg{width:14px;height:14px}.sample-row{gap:10px;padding:8px 6px}.goal-port{display:inline-flex;vertical-align:middle;margin:4px 5px}.goal-port .port-face{width:23px;height:23px}.goal-port .port-glyph{font-size:12px}.goal-port svg{width:14px;height:14px}.result-value{display:flex;align-items:center;justify-content:center;gap:4px}.drag-ghost .part-icon{width:48px;height:48px}@media(forced-colors:active){.port-face{background:ButtonFace!important;border-color:ButtonText!important;color:ButtonText}.port.pending .port-face{outline-color:Highlight}.port.connected:after{background:ButtonText;border-color:ButtonText}.part-icon{color:ButtonText}}@keyframes flow{to{stroke-dashoffset:-38}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(min-width:1500px){.play-area{grid-template-columns:250px minmax(0,1fr) 270px}.workspace{grid-template-rows:95px minmax(240px,1fr) 175px}.palette-card{min-width:96px}}
+@media(max-width:1100px){.topbar{padding:0 18px}.play-area{padding:0 18px 12px;grid-template-columns:172px minmax(0,1fr) 185px;gap:12px}.levelbar{padding:16px 18px}.shelf{padding:12px 18px;gap:12px}.goal{padding:12px;font-size:11px}.panel-heading{padding:13px 12px}.top-actions .text-label{display:none}.run-area{width:165px}.run-button{font-size:13px;gap:8px}.result-head{font-size:8px}.level-title{font-size:19px}.progress-track{width:85px}}
+@media(max-width:760px){.topbar{height:65px;padding:0 14px;gap:8px}.brand{gap:9px}.brand-mark{width:34px;height:34px;border-radius:10px}.brand-mark:before{left:7px;top:10px;box-shadow:12px 0 var(--ink)}.brand-mark:after{left:10px;top:20px}.brand h1{font-size:18px;letter-spacing:1px}.brand small{font-size:7px;letter-spacing:1.8px}.top-progress{display:none}.top-actions{gap:5px}.top-actions .button{min-height:38px;padding:8px 10px}.top-actions .button.square{width:38px}.workspace{height:calc(100dvh - 65px);min-height:520px;grid-template-rows:74px 39px minmax(210px,1fr) 140px}.levelbar{padding:12px 14px;gap:8px}.level-heading{gap:10px}.level-number{width:40px;height:40px;border-radius:11px;font-size:18px}.level-title{font-size:17px}.eyebrow{font-size:8px;letter-spacing:.8px;margin-bottom:4px}.level-meta{gap:7px}.stars{font-size:18px;letter-spacing:1px}.stage-label{font-size:9px;padding:4px 7px}.level-meta .button{padding:0;width:36px;min-height:36px}.level-meta .button span{display:none}.mobile-tabs{display:flex;gap:5px;padding:0 14px 6px}.mobile-tab{flex:1;min-height:32px;font-size:11px;font-weight:800;border-radius:9px;background:#eae5d7;border:1px solid #d5d5c5}.mobile-tab[aria-selected="true"]{background:var(--mint);border-color:#8ca991}.play-area{display:block;padding:0 12px 8px;position:relative}.canvas-panel{height:100%}.side-panel{height:100%;display:none}.play-area[data-tab="input"] .input-panel{display:flex}.play-area[data-tab="output"] .output-panel{display:flex}.play-area:not([data-tab="canvas"]) .canvas-panel{display:none}.canvas-toolbar{height:35px;margin-bottom:5px}.tool{width:32px;height:32px;min-width:32px}.workbench{border-radius:14px;min-height:150px}.canvas-viewport{min-height:150px}.canvas-bottom{font-size:9px;min-height:29px;padding-top:5px}.cost-badge{font-size:10px}.selection-info{max-width:100%}.shelf{padding:9px 12px max(9px,env(safe-area-inset-bottom));gap:9px}.palette-area{gap:7px}.palette-heading{font-size:9px;letter-spacing:.8px}.palette-heading span{display:none}.palette-card{min-width:69px;min-height:77px;padding:7px 8px}.palette-symbol{font-size:20px}.palette-symbol .part-icon{width:42px;height:42px}.run-area{width:108px;gap:8px}.run-controls{gap:5px}.run-button{height:58px;gap:5px;font-size:12px;border-radius:13px;letter-spacing:0}.run-button svg{width:19px}.step-button{width:30px;border-radius:10px}.step-button svg{width:15px}.speed-control{font-size:9px}.speed-control select{font-size:9px;max-width:69px}.speed-control #runFoot{display:none}.speed-control{justify-content:flex-end}.toast{bottom:155px;font-size:11px}.panel-heading{padding:12px 16px}.goal{padding:12px 16px;font-size:12px}.input-list{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:3px;padding:9px}.result-list{padding:0 14px 12px}.result-head{font-size:11px;grid-template-columns:35px 1fr 1fr}.result-row{grid-template-columns:35px 1fr 1fr;font-size:14px}.achievement-list{grid-template-columns:repeat(3,1fr);gap:9px}.achievement{font-size:9px}.achievement strong{font-size:9px}.dialog-heading{padding:18px}.dialog-content{padding:17px}.level-grid{gap:7px;grid-template-columns:repeat(3,1fr)}.topic-group-label{display:block;grid-column:1/-1;font-size:10px;font-weight:800;color:var(--muted);padding:5px 0 0}.topic-titles{display:none}.level-tile{padding:8px 1px;min-height:59px}.level-tile b{font-size:14px}.level-tile small{font-size:7px}.level-tile .mini-stars{font-size:8px;letter-spacing:0}.topic-titles{font-size:8px;gap:5px}.help-grid{grid-template-columns:1fr}.library-list{grid-template-columns:repeat(3,minmax(0,1fr))}.instruction{grid-template-columns:22px 1fr 68px 28px 28px;gap:4px;padding:6px}.instruction button{width:28px}.instruction .field{font-size:11px}.blueprint-banner{font-size:10px;margin-bottom:8px}.node-handle{min-height:40px}.pin-row,.port{height:44px}.node-symbol{min-height:30px}.field{min-height:32px}.crumb{font-size:10px;max-width:120px;padding:6px}.victory .dialog-content{padding:24px 20px}}
+@media(max-width:360px){.brand-mark{display:none}.top-actions #mapButton{width:38px;padding:0}.top-actions #mapButton span{display:none}.level-title{font-size:15px}.level-meta{gap:4px}.stars{font-size:16px}.stage-label{font-size:8px;padding:4px}.instruction .instruction-index{width:22px}}
+@media(max-height:690px) and (min-width:761px){.workspace{min-height:500px;grid-template-rows:72px minmax(220px,1fr) 133px}.shelf{padding-top:8px;padding-bottom:10px}.palette-card{min-height:70px}.topbar{height:66px}.workspace{height:calc(100dvh - 66px)}.levelbar{padding-top:10px;padding-bottom:10px}}
+.node.basic-part{width:160px;min-height:122px;border:0;border-radius:0;background:none;box-shadow:none}.node-shape{position:absolute;inset:0;width:100%;height:100%;fill:var(--part-fill);stroke:var(--ink);stroke-width:2;stroke-linejoin:round;filter:drop-shadow(0 4px 0 #343c3925);pointer-events:none}.basic-part .node-header,.basic-part .node-body{z-index:1}.node.basic-part.selected{outline:none}.node.basic-part.selected .node-shape{stroke:#92600d;stroke-width:4}.node.basic-part.running .node-shape{stroke:#28645c;stroke-width:3}.basic-port-label{position:absolute;top:12px;font-size:14px;line-height:20px;font-weight:750;color:#28433c;white-space:nowrap;pointer-events:none}.basic-port-label.in{left:1px}.basic-port-label.out{right:1px}.basic-part .live-value{position:absolute;bottom:0;font-size:12px;line-height:15px}.node[data-type="opamp"],.node[data-type="bit"]{height:176px}.node[data-type="opamp"] .node-header{position:absolute;left:20px;top:54px;width:68px;height:68px;padding:0}.node[data-type="opamp"] .node-body,.node[data-type="bit"] .node-body{position:absolute;inset:0;padding:0;pointer-events:none}.basic-part .port{pointer-events:auto}.node[data-type="opamp"] .pin-row,.node[data-type="bit"] .pin-row{position:static}.node[data-type="opamp"] .port.input{left:-18px;top:27px}.node[data-type="opamp"] .pin-row:nth-child(2) .port.input{top:103px}.node[data-type="opamp"] .port.output{right:-18px;top:66px}.node[data-type="opamp"] .basic-port-label.in{left:18px;top:42px}.node[data-type="opamp"] .pin-row:nth-child(2) .basic-port-label.in{top:118px}.node[data-type="opamp"] .basic-port-label.out{right:32px;top:78px}.node[data-type="opamp"] .live-value{left:104px;top:103px;bottom:auto}.node[data-type="ref"]{min-height:160px}.node[data-type="ref"] .node-header{padding-top:12px;height:82px}.node[data-type="ref"] .node-setting{left:65px;top:6px}.node[data-type="mix"] .pin-row:nth-child(2) .port.input{left:-20px}.node[data-type="bit"] .node-header{position:absolute;left:48px;top:27px;width:64px;height:54px;padding:0}.node[data-type="bit"] .node-handle .part-icon{width:48px;height:48px}.node[data-type="bit"] .port.input{left:-18px;top:66px}.node[data-type="bit"] .port.output{right:-18px;top:66px}.node[data-type="bit"] .basic-port-label.in{left:23px;top:107px}.node[data-type="bit"] .basic-port-label.out{right:23px;top:107px}.node[data-type="bit"] .node-setting{left:76px;top:137px;font-size:13px}.node[data-type="bit"] .live-value{left:76px;top:86px;bottom:auto}.palette-card.basic-part,.library-item.basic-part{border:0;border-radius:0;background:none;box-shadow:none;isolation:isolate}.palette-card.basic-part{min-width:88px}.basic-part .palette-symbol,.library-item.basic-part>.part-icon{z-index:1}.basic-part .palette-cost,.basic-part .part-stamp{z-index:2}.palette-card[data-type="opamp"] .palette-symbol{transform:translateX(-13px)}.palette-card[data-type="opamp"] .part-icon{width:36px;height:36px}.library-item[data-type="opamp"]>.part-icon{transform:translateX(-16px);width:42px;height:42px}.basic-io{display:grid;gap:6px;margin-top:8px;padding:10px 12px;border:1px solid #bdc8b4;border-radius:12px;background:#fff9ee;color:#28433c;font-size:14px;line-height:1.6}.io-row{display:flex;gap:10px;align-items:baseline}.io-row>strong{flex:none}.io-values{display:flex;gap:8px 14px;flex-wrap:wrap;min-width:0}.io-port{display:inline-flex;align-items:center;gap:7px}.io-port .port-face{width:22px;height:22px}.io-port .port-glyph{font-size:12px}.basic-io~.part-help{font-size:13px;line-height:1.65}.basic-part .node-handle:focus-visible{outline-offset:-3px;border-radius:9px}@media(max-width:760px){.workspace:has(.play-area[data-tab="canvas"] .basic-io){height:auto;grid-template-rows:74px 39px minmax(450px,calc(100dvh - 318px)) 140px}}@media(forced-colors:active){.node-shape{fill:Canvas;stroke:CanvasText;filter:none}.node.basic-part.selected .node-shape{stroke:Highlight}.basic-port-label,.basic-io{color:CanvasText}.basic-io{background:Canvas;border-color:CanvasText}}
+</style>
+<style id="flow-style">
+/* ===== 异星工厂式电平流 · 仅呈现层，不改引擎与验收 ===== */
+/* 供料带 / 出货带 带面纹理 */
+.input-list,.result-list{position:relative;background-color:#eef0e2;background-image:repeating-linear-gradient(115deg,#e2e7d3 0 7px,#d6dcc6 7px 14px);background-size:28px 28px}
+.input-list.flowing,.result-list.flowing{animation:beltTread 1.1s linear infinite}
+@keyframes beltTread{to{background-position:-28px 0}}
+/* 电平块：样例坐在带上 */
+.sample-row{position:relative;background:#fffdf4;border:1.5px solid #cdd6c4;box-shadow:0 2px 0 #343c3918;transition:transform .18s,opacity .18s,background .18s,box-shadow .18s}
+.sample-row .value-tile{background:var(--blk,#e8eee3);border-color:#00000022;color:#22302b;transition:background .2s}
+.sample-row.active{background:#fff6da;border-color:#d8b45e;box-shadow:0 0 0 2px #f0d68a,0 2px 0 #343c3920}
+.sample-row.entering{transform:translateX(16px) scale(.97);opacity:.55}
+.sample-row.fed{opacity:.5}
+.sample-row.fed:after{content:"✓";position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:900;color:var(--green)}
+.sample-row.fed .value-tile{filter:saturate(.5)}
+/* 背压：带上电平块压缩堆积 */
+.input-list.compressed{gap:1px}
+.input-list.compressed .sample-row:not(.fed){box-shadow:0 1px 0 #343c3922}
+.input-list.compressed .sample-row.queued{transform:translateX(3px)}
+.sample-row.queued{border-color:#b9c2ae}
+/* 导线流动电平块 */
+.flow-block{pointer-events:none}
+.flow-block rect{stroke:#00000030;stroke-width:1}
+.flow-block text{font-size:8px;font-weight:800;fill:#22302b;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+/* 部件加工态 */
+.node.processing{box-shadow:0 0 0 4px #4c9b9155,0 5px 0 #343c3925}
+.node.processing .node-handle .part-icon{animation:millPulse .5s ease-in-out infinite}
+.node.basic-part.processing .node-shape{stroke:#2f7d6f;stroke-width:3.5}
+@keyframes millPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.node .mill-arc{position:absolute;left:50%;top:34px;width:46px;height:46px;margin-left:-23px;pointer-events:none;opacity:0}
+.node.processing .mill-arc{opacity:.9}
+.mill-arc circle{fill:none;stroke:#2f7d6f;stroke-width:3;stroke-linecap:round;stroke-dasharray:120;stroke-dashoffset:120;animation:millArc .6s linear infinite}
+@keyframes millArc{to{stroke-dashoffset:0}}
+/* 出货：电平块飞入对照槽 */
+.result-row{position:relative}
+.result-row.shipping .actual{animation:shipIn .34s cubic-bezier(.2,.8,.3,1)}
+@keyframes shipIn{from{transform:translateX(-26px);opacity:0}to{transform:translateX(0);opacity:1}}
+.result-row.ok .actual{box-shadow:inset 0 0 0 1.5px #7fae87}
+/* CPU 节拍灯 */
+.clk-lamp{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:800;color:var(--muted)}
+.clk-lamp i{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--ink);background:#e6e2d2;display:inline-block}
+.clk-lamp.on i{background:var(--yellow);box-shadow:0 0 7px #f4cf73}
+/* 即时/减少动效：回退为原逐行高亮，关掉一切流动 */
+@media(prefers-reduced-motion:reduce){
+.input-list.flowing,.result-list.flowing,.node.processing .node-handle .part-icon,.mill-arc circle,.result-row.shipping .actual{animation:none!important}
+.flow-block{display:none}
+.sample-row.entering{transform:none;opacity:.55}
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="brand"><div class="brand-mark" aria-hidden="true"></div><div><h1>比特工坊</h1><small>BIT WORKSHOP</small></div></div><div class="top-progress"><span class="progress-label" id="progressLabel">0 / 54</span><div class="progress-track"><i id="progressFill"></i></div><span class="eyebrow" style="margin:0">从一粒信号，到一台小机器</span></div><nav class="top-actions" aria-label="游戏菜单"><button class="button" id="mapButton"><svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="2" width="6" height="6" rx="1.5"/><rect x="12" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="12" width="6" height="6" rx="1.5"/><rect x="12" y="12" width="6" height="6" rx="1.5"/></svg><span>关卡</span></button><button class="button square" id="libraryButton" aria-label="蓝图库"><svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 4h14v13H3zM6 1v6M14 1v6M6 10h8M6 13h5"/></svg></button><button class="button square" id="saveButton" aria-label="存档"><svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 2h11l3 3v13H3zM6 2v6h8V2M6 18v-6h8v6"/></svg></button><button class="button square" id="helpButton" aria-label="操作说明">?</button></nav></header>
+<main class="workspace">
+<section class="levelbar"><div class="level-heading"><div class="level-number" id="levelNumber">01</div><div><p class="eyebrow" id="levelChapter">第一章 / 信号与逻辑</p><h2 class="level-title" id="levelTitle">第一粒信号</h2></div></div><div class="level-meta"><span class="stage-label" id="stageLabel">简单题</span><div class="stars" id="levelStars" aria-label="尚未获得星级">☆☆☆</div><button class="button" id="programButton" hidden><span>指令卡</span><svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 3h14v4H3zM3 10h14v7H3zM6 13h5M6 5h4"/></svg></button></div></section>
+<div class="mobile-tabs" role="tablist" aria-label="游戏面板"><button class="mobile-tab" data-tab="input" role="tab" aria-selected="false">输入 / 目标</button><button class="mobile-tab" data-tab="canvas" role="tab" aria-selected="true">拼搭画布</button><button class="mobile-tab" data-tab="output" role="tab" aria-selected="false">输出对照</button></div>
+<section class="play-area" id="playArea" data-tab="canvas">
+<aside class="side-panel input-panel"><div class="panel-heading"><h2>输入队列</h2><span class="tiny" id="inputCount">公开样例</span></div><div class="goal"><div class="goal-label">本关目标</div><p id="goalText">将左侧的输入，原样送到右侧。</p></div><div class="input-list" id="inputList"></div><div class="panel-foot" id="inputFoot">点击运行，信号会逐项进入机器。仅验收这里公开展示的样例。</div></aside>
+<section class="canvas-panel" aria-label="拼搭区域"><div class="blueprint-banner hidden" id="blueprintBanner"></div><div class="canvas-toolbar"><div class="breadcrumbs" id="breadcrumbs"><span class="crumb current">工作台</span></div><div class="tool-group"><button class="tool" id="undoButton" aria-label="撤销，Ctrl 或 Command 加 Z">↶</button><button class="tool" id="deleteButton" aria-label="删除所选部件或连接">×</button><button class="tool" id="zoomOutButton" aria-label="缩小画布">−</button><button class="tool" id="zoomInButton" aria-label="放大画布">+</button><button class="tool" id="fitButton" aria-label="显示整个电路">⊡</button><button class="tool" id="resetButton" aria-label="清空本关画布">↺</button></div></div><div class="workbench" id="workbench"><div class="edge-dock" id="inputDock" role="group" aria-label="工作台左侧入口"></div><div class="canvas-viewport" id="viewport" tabindex="0" role="region" aria-label="拼搭画布，拖动积木图标移动，点击橙色菱口和蓝色圆口连接"><div class="canvas-size" id="canvasSize"><div class="canvas-world" id="world"><svg class="wire-layer" id="wires" aria-label="内部连接线路"></svg><div id="nodes"></div></div></div></div><div class="edge-dock" id="outputDock" role="group" aria-label="工作台右侧出口"></div><svg class="dock-wire-layer" id="dockWires" aria-label="入口与出口连接线路"></svg></div><div class="canvas-bottom"><div class="port-legend" aria-label="蓝色圆口接收，橙色菱口送出"><span class="port-face receive" aria-hidden="true"></span>接收<span class="port-face send" aria-hidden="true"></span>送出</div><div class="selection-info" id="selectionInfo">准备好第一块积木了吗？</div><div class="cost-badge">基础成本 <b id="costValue">0</b></div></div></section>
+<aside class="side-panel output-panel"><div class="panel-heading"><h2>输出对照</h2><span class="tiny" id="resultStatus">等待运行</span></div><div class="result-head"><span>#</span><span>实际输出</span><span>目标输出</span></div><div class="result-list" id="resultList"></div><div class="achievement-list" id="achievementList"></div></aside>
+</section>
+<footer class="shelf"><div class="palette-area"><div class="palette-heading">部件盒 <span id="paletteNote">点选大图标添加，角标数字是成本</span></div><div class="palette" id="palette"></div></div><div class="run-area"><div class="run-controls"><button class="run-button" id="runButton"><svg viewBox="0 0 24 26" fill="currentColor"><path d="M4 2a1.5 1.5 0 0 1 2.2-1.3l16 11a1.5 1.5 0 0 1 0 2.6l-16 11A1.5 1.5 0 0 1 4 24Z"/></svg><span id="runLabel">运行</span></button><button class="step-button" id="stepButton" aria-label="单步运行"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M3 3v14l10-7ZM15 3h2v14h-2Z"/></svg></button></div><div class="speed-control"><span id="runFoot">空格运行 / 暂停</span><label>速度 <select id="speedSelect" aria-label="运行速度"><option value="650">慢速</option><option value="300" selected>标准</option><option value="80">快速</option><option value="0">即时</option></select></label></div></div></footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div><div class="sr-only" id="moveAnnouncement" aria-live="polite"></div>
+<dialog id="mapDialog"><div class="dialog-heading"><h2>从信号到小机器</h2><button class="button square" data-close aria-label="关闭关卡地图">×</button></div><div class="dialog-content" id="mapContent"></div></dialog>
+<dialog id="helpDialog"><div class="dialog-heading"><h2>小积木，大机器</h2><button class="button square" data-close aria-label="关闭操作说明">×</button></div><div class="dialog-content"><div class="help-grid"><div class="help-item"><h3>01 / 拼搭</h3><p>点击部件盒添加部件，或直接拖入画布。拖动积木的大图标移动它；图标获得键盘焦点后也可用方向键移动。选中部件，再点击空白网格可直接放置，无需拖拽。</p></div><div class="help-item"><h3>02 / 连接</h3><p>橙色菱口负责送出，蓝色圆口负责接收。点击一个橙口，再点击蓝口即可接线，也可以拖动端口完成连接。一个输出可以分给多个输入；输入只接受一条连接。点击线路，再点 × 删除。</p></div><div class="help-item"><h3>03 / 运行</h3><p>左边给出全部验收样例，右边并排显示实际与目标输出。运行按钮逐项播放，单步按钮逐项查看。修改电路会重置本次运行。手机可切换输入、画布和输出面板。</p></div><div class="help-item"><h3>04 / 蓝图</h3><p>通过关卡，作品会成为可复用的蓝图。双击蓝图或点击图标旁的打开按钮进入内部。修改后需要原关卡验证通过才能更新；依赖它的作品会自动采用新版并重新验收。</p></div><div class="help-item"><h3>05 / 三颗独立的星</h3><p>正确完成当前公开样例即可推进。成本星计算递归展开的基础元件成本，封装不能降低成本；巧思星检查特别限制。三颗星可以通过不同正确方案分别取得。</p></div><div class="help-item"><h3>06 / 认识小伙伴</h3><p>小哨兵比较蓝口的＋和−，从橙口交出0或1；接成回环时，也能原样跟随。平衡器交出两个数的平均值，数字罐一直交出固定的数。基础积木用不同轮廓区分，端口旁直接标出用途。选中积木，可以查看它接收什么、送出什么，以及完整规则。</p></div></div><p class="status-note" style="margin-top:18px">手机拖动空白画布可平移，双指缩放；桌面按住画布空白处拖动或使用滚动条。缩放按钮用于查看大图，编辑时可放大以便准确点选。</p></div></dialog>
+<dialog id="saveDialog"><div class="dialog-heading"><h2>带上你的工坊</h2><button class="button square" data-close aria-label="关闭存档面板">×</button></div><div class="dialog-content"><p class="status-note" id="saveStatus">进度与作品保存在当前浏览器。</p><div class="save-actions"><button class="button primary" id="exportButton">导出存档</button><button class="button" id="importButton">导入存档</button></div><input type="file" id="importInput" accept="application/json,.json" hidden><p class="status-note">导出的 JSON 包含关卡进度、蓝图、电路和指令卡。复制 HTML 不会自动携带浏览器存档；换设备时，先导出，再导入。导入会替换当前进度，请先备份。</p></div></dialog>
+<dialog id="libraryDialog"><div class="dialog-heading"><h2>我的蓝图库</h2><button class="button square" data-close aria-label="关闭蓝图库">×</button></div><div class="dialog-content"><p class="locked-info">每一块蓝图都来自你亲手搭出的电路。打开它，可以继续优化；基础成本包含全部内部元件。</p><div class="library-list" id="libraryList"></div></div></dialog>
+<dialog id="componentDialog"><div class="dialog-heading"><h2>积木收藏</h2><button class="button square" data-close aria-label="关闭部件选择">×</button></div><div class="dialog-content"><label class="status-note">查找部件 <input id="componentSearch" class="field" type="search" placeholder="按用途或积木昵称查找" style="max-width:none;width:100%;min-height:42px;margin:8px 0 16px"></label><p class="status-note" style="margin-bottom:14px">点击图标添加，指向图标查看用途。角标数字是成本。</p><div class="library-list" id="componentList"></div></div></dialog>
+<dialog id="victoryDialog" class="victory"><div class="dialog-content"><div class="victory-face" aria-hidden="true"></div><h2 id="victoryTitle">信号接通了！</h2><div class="victory-stars" id="victoryStars">★☆☆</div><p id="victoryText"></p><div class="victory-actions"><button class="button" data-close>继续优化</button><button class="button primary" id="nextButton">下一关 →</button></div></div></dialog>
+<dialog id="programDialog" class="program-dialog"><div class="dialog-heading"><h2>程序指令卡</h2><button class="button square" data-close aria-label="关闭指令卡">×</button></div><div class="dialog-content"><p class="instructions-heading">同一台机器，换一组指令，就能做另一件事。卡片放进盒子，由你搭出的小机器执行；这里不会替它算出答案。</p><div class="program-list" id="programList"></div><div class="program-actions"><button class="button" id="addInstructionButton">＋ 指令</button><button class="button primary" id="applyProgramButton">保存指令卡</button></div><p class="program-note">8 位数据按 0～255 循环；加 255 等价于减 1。最多 16 条指令。跳转地址从 0 开始。当前关卡的目标输出保持不变。</p></div></dialog>
+<noscript><p style="padding:30px">比特工坊需要启用 JavaScript。所有资源已包含在本 HTML 中，无需联网。</p></noscript>
+<script>
+window.Engine = (() => {
+'use strict';
+const MAX_NODES = 200000, MAX_DEPTH = 256;
+const own = (object, key) => Object.prototype.hasOwnProperty.call(object || {}, key);
+const record = () => Object.create(null);
+const port = (name, width = 1, kind = width > 1 ? 'bus' : 'analog') => ({name, width, kind});
+const bits = width => Array.from({length:width}, (_, i) => port(`b${i}`, 1, 'bit'));
+const builtin = Object.freeze({
+ opamp:{name:'理想运放',symbol:'▷',cost:1,inputs:[port('a'),port('b')],outputs:[port('y')]},
+ mix:{name:'等阻混合',symbol:'½',cost:1,inputs:[port('a'),port('b')],outputs:[port('y')]},
+ ref:{name:'参考电平',symbol:'◇',cost:0,inputs:[],outputs:[port('y')]},
+ resistor:{name:'电阻连线',symbol:'─',cost:0,inputs:[port('x')],outputs:[port('y')]},
+ pack8:{name:'组装 8 位',symbol:'▥',cost:0,inputs:bits(8),outputs:[port('y',8)]},
+ unpack8:{name:'拆开 8 位',symbol:'▤',cost:0,inputs:[port('x',8)],outputs:bits(8)},
+ pack16:{name:'组装 16 位',symbol:'▥',cost:0,inputs:bits(16),outputs:[port('y',16)]},
+ unpack16:{name:'拆开 16 位',symbol:'▤',cost:0,inputs:[port('x',16)],outputs:bits(16)},
+ join16:{name:'合并双字节',symbol:'⊞',cost:0,inputs:[port('lo',8),port('hi',8)],outputs:[port('y',16)]},
+ split16:{name:'拆开双字节',symbol:'⊟',cost:0,inputs:[port('x',16)],outputs:[port('lo',8),port('hi',8)]},
+ bit:{name:'取出一位',symbol:'·',cost:0,inputs:[{...port('x',16),acceptWidths:[8,16]}],outputs:[port('y',1,'bit')]}
+});
+for (const d of Object.values(builtin)) {
+ for (const p of [...d.inputs,...d.outputs]) { if (p.acceptWidths) Object.freeze(p.acceptWidths); Object.freeze(p); }
+ Object.freeze(d.inputs); Object.freeze(d.outputs); Object.freeze(d);
+}
+function def(type, library = {}) {
+ if (own(builtin,type)) return builtin[type];
+ return own(library,type) && library[type] && typeof library[type] === 'object' ? library[type] : undefined;
+}
+function summary(graph, library = {}) {
+ const memo = new Map(), active = new Set();
+ function count(g, depth) {
+  if (depth > MAX_DEPTH) throw new Error('蓝图嵌套超过 256 层，请减少封装层数。');
+  if (!g || !Array.isArray(g.nodes) || g.nodes.length > MAX_NODES) throw new Error('电路节点数据无效或展开超过 20 万个部件。');
+  let size = 0, cost = 0;
+  for (const n of g.nodes) {
+   if (!n || typeof n.type !== 'string') throw new Error('部件类型无效。');
+   size++;
+   if (n.type === 'input' || n.type === 'output') continue;
+   if (own(builtin,n.type)) cost += builtin[n.type].cost;
+   else {
+    const d = def(n.type,library);
+    if (!d) throw new Error(`未知部件「${n.type}」。`);
+    if (active.has(n.type)) throw new Error(`蓝图「${n.type}」循环包含自身；电气反馈可以接线，但蓝图不能递归封装。`);
+    let result = memo.get(n.type);
+    if (!result) {
+     active.add(n.type); result = count(d.graph,depth+1); active.delete(n.type); memo.set(n.type,result);
+    }
+    size += result.size; cost += result.cost;
+   }
+   if (size > MAX_NODES) throw new Error('电路展开超过 20 万个部件，请缩小蓝图。');
+  }
+  if (size > MAX_NODES) throw new Error('电路展开超过 20 万个部件，请缩小蓝图。');
+  return {size,cost};
+ }
+ return count(graph,0);
+}
+function cost(graph, library = {}) { return summary(graph,library).cost; }
+function validate(graph, library = {}) {
+ const errors = [], metadata = new Map(), visited = new Set();
+ const add = message => { if (errors.length < 40) errors.push(message); };
+ try { summary(graph,library); } catch (error) { return {errors:[error.message],metadata}; }
+ function ports(list, label) {
+  if (!Array.isArray(list) || list.length > 256) { add(`${label}的端口列表无效。`); return []; }
+  const seen = new Set(), valid = [];
+  for (const p of list) {
+   if (!p || typeof p.name !== 'string' || !p.name.length || p.name.length > 160 || seen.has(p.name)) { add(`${label}的端口名称缺失或重复。`); continue; }
+   seen.add(p.name);
+   if (![1,8,16].includes(p.width ?? 1) || (p.kind === 'analog' && (p.width ?? 1) !== 1) || (p.kind !== undefined && !['analog','bus','bit','digital'].includes(p.kind))) { add(`${label}端口「${p.name}」的位宽或信号类型无效。`); continue; }
+   valid.push(p);
+  }
+  return valid;
+ }
+ function params(value, label) {
+  const stack = [[value,0]], seen = new Set(); let count = 0;
+  while (stack.length) {
+   const [item,depth] = stack.pop();
+   if (++count > 10000 || depth > 20) { add(`${label}的参数过大或嵌套过深。`); return; }
+   if (typeof item === 'number' && (!Number.isFinite(item) || Math.abs(item) > 1e9)) add(`${label}的数值参数必须有限且在合理范围内。`);
+   if (item && typeof item === 'object') {
+    if (seen.has(item)) { add(`${label}的参数存在循环引用。`); return; }
+    seen.add(item);
+    for (const child of Object.values(item)) stack.push([child,depth+1]);
+   } else if (item !== null && !['number','string','boolean','undefined'].includes(typeof item)) add(`${label}包含不支持的参数。`);
+  }
+ }
+ function inspect(g, label, depth = 0) {
+  if (metadata.has(g)) return metadata.get(g);
+  const data = {nodes:new Map(),inputs:[],outputs:[]}; metadata.set(g,data);
+  if (depth > MAX_DEPTH || !g || !Array.isArray(g.nodes) || !Array.isArray(g.wires) || g.wires.length > MAX_NODES*16) { add(`${label}的节点或连接列表无效。`); return data; }
+  const externalIn = new Set(), externalOut = new Set();
+  for (const n of g.nodes) {
+   if (!n || typeof n.id !== 'string' || !n.id.length || n.id.length > 160 || data.nodes.has(n.id)) { add(`${label}的部件编号缺失或重复。`); continue; }
+   const where = `${label} / ${n.id}`;
+   if ((n.x !== undefined && (!Number.isFinite(n.x) || Math.abs(n.x)>1e6)) || (n.y !== undefined && (!Number.isFinite(n.y) || Math.abs(n.y)>1e6))) add(`${where}的位置无效。`);
+   if (n.params !== undefined && (!n.params || typeof n.params !== 'object' || Array.isArray(n.params))) add(`${where}的参数应为对象。`);
+   params(n.params,where);
+   let inputs = [], outputs = [];
+   if (n.type === 'input' || n.type === 'output') {
+    const ps = ports(n.params?.ports,where), names = n.type === 'input' ? externalIn : externalOut;
+    for (const p of ps) {
+     if (names.has(p.name)) add(`${label}的外部${n.type==='input'?'输入':'输出'}「${p.name}」重复。`);
+     names.add(p.name);
+    }
+    if (n.type === 'input') { outputs=ps; data.inputs.push(...ps); }
+    else { inputs=ps; data.outputs.push(...ps); }
+   } else {
+    const d = def(n.type,library);
+    if (!d) { add(`${where}使用了未知部件。`); continue; }
+    inputs=ports(d.inputs,where+' 输入'); outputs=ports(d.outputs,where+' 输出');
+    if (n.type === 'ref' && n.params?.value !== undefined && (!Number.isFinite(n.params.value) || n.params.value<0 || n.params.value>1)) add(`${where}的参考电平必须在 0～1 之间。`);
+    if (n.type === 'bit' && n.params?.index !== undefined && (!Number.isInteger(n.params.index) || n.params.index<0 || n.params.index>15)) add(`${where}的位编号必须是 0～15 的整数。`);
+    if (!own(builtin,n.type) && !visited.has(n.type)) {
+     visited.add(n.type); const child=inspect(d.graph,`蓝图「${n.type}」`,depth+1);
+     const equal = (a,b) => a.length===b.length && a.every(p=>b.some(q=>p.name===q.name && (p.width??1)===(q.width??1)));
+     if (!equal(inputs,child.inputs) || !equal(outputs,child.outputs)) add(`蓝图「${n.type}」的公开端口与内部输入、输出不一致。`);
+    }
+   }
+   data.nodes.set(n.id,{node:n,inputs,outputs,connected:new Set()});
+  }
+  for (const w of g.wires) {
+   if (!w || !w.from || !w.to || typeof w.from.node !== 'string' || typeof w.to.node !== 'string' || typeof w.from.port !== 'string' || typeof w.to.port !== 'string') { add(`${label}包含不完整的连接。`); continue; }
+   const from=data.nodes.get(w.from.node), to=data.nodes.get(w.to.node);
+   if (!from || !to) { add(`${label}的连接指向不存在的部件。`); continue; }
+   const a=from.outputs.find(p=>p.name===w.from.port), b=to.inputs.find(p=>p.name===w.to.port);
+   if (!a || !b) { add(`${label}连接「${w.from.node}.${w.from.port} → ${w.to.node}.${w.to.port}」的端口不存在或方向错误。`); continue; }
+   if (to.connected.has(b.name)) add(`${label} / ${w.to.node} 的输入「${b.name}」接了多条线；一个输入只能接一条。`);
+   to.connected.add(b.name);
+   const aw=a.width??1, bw=b.width??1;
+   if (to.node.type==='bit' ? ![8,16].includes(aw) : aw!==bw) add(`${label}连接「${w.from.port} → ${w.to.port}」位宽不匹配，请使用组位、拆位连接器。`);
+   if ((b.kind==='analog' || a.kind==='analog') && aw!==1) add(`${label}的模拟端口只能连接 1 位电平，不能直接连接总线。`);
+  }
+  for (const [id,n] of data.nodes) for (const p of n.inputs) if (!n.connected.has(p.name)) add(`${label} / ${id} 的输入「${p.name}」还没有接线。`);
+  return data;
+ }
+ inspect(graph,'工作台');
+ return {errors,metadata};
+}
+function checkGraph(graph,library = {}) { return validate(graph,library).errors; }
+
+// Union-find preserves electrical feedback across blueprint boundaries.
+function flatten(graph, library, metadata) {
+ const parent=[],rank=[],primitives=[],sources=[],traces=[],externalOutputs=[];
+ function pin() { const n=parent.length; if(n>=2000000) throw new Error('电路端口展开过多，请缩小蓝图。'); parent.push(n);rank.push(0);return n; }
+ function find(n) { let root=n;while(parent[root]!==root)root=parent[root];while(parent[n]!==n){const next=parent[n];parent[n]=root;n=next;}return root; }
+ function union(a,b) { a=find(a);b=find(b);if(a===b)return;if(rank[a]<rank[b])[a,b]=[b,a];parent[b]=a;if(rank[a]===rank[b])rank[a]++; }
+ function expand(g, boundary, path) {
+  const local=new Map(), data=metadata.get(g);
+  for (const [id,d] of data.nodes) {
+   const item={inputs:new Map(d.inputs.map(p=>[p.name,pin()])),outputs:new Map(d.outputs.map(p=>[p.name,pin()]))};local.set(id,item);
+   if (!boundary) traces.push({id,ports:d.node.type==='output'?item.inputs:item.outputs});
+  }
+  for (const w of g.wires) union(local.get(w.from.node).outputs.get(w.from.port),local.get(w.to.node).inputs.get(w.to.port));
+  for (const [id,d] of data.nodes) {
+   const n=d.node, item=local.get(id), label=path?`${path} / ${id}`:id;
+   if (n.type==='input') {
+    for (const p of d.outputs) if(boundary)union(item.outputs.get(p.name),boundary.inputs.get(p.name));else sources.push({name:p.name,width:p.width??1,slot:item.outputs.get(p.name)});
+   } else if (n.type==='output') {
+    for (const p of d.inputs) if(boundary)union(item.inputs.get(p.name),boundary.outputs.get(p.name));else externalOutputs.push({name:p.name,slot:item.inputs.get(p.name)});
+   } else if (own(builtin,n.type)) {
+    primitives.push({type:n.type,inputs:[...item.inputs.values()],outputs:[...item.outputs.values()],params:{...(n.params||{})},label});
+   } else expand(library[n.type].graph,item,label);
+  }
+ }
+ expand(graph,null,'');
+ const nets=new Map();
+ const net = slot => {const root=find(slot);if(!nets.has(root))nets.set(root,nets.size);return nets.get(root);};
+ for(const p of primitives){p.inputs=p.inputs.map(net);p.outputs=p.outputs.map(net);}
+ for(const p of sources)p.slot=net(p.slot);
+ for(const p of externalOutputs)p.slot=net(p.slot);
+ for(const trace of traces)trace.ports=[...trace.ports].map(([name,slot])=>[name,net(slot)]);
+ const owner=new Int32Array(nets.size);owner.fill(-2);
+ for(const source of sources){if(owner[source.slot]!==-2)throw new Error('外部输入与另一信号源短接。');owner[source.slot]=-1;}
+ primitives.forEach((p,i)=>p.outputs.forEach(slot=>{if(owner[slot]!==-2)throw new Error(`「${p.label}」的输出与另一个输出短接。`);owner[slot]=i;}));
+ for(const p of primitives)for(const input of p.inputs)if(owner[input]===-2)throw new Error(`「${p.label}」存在没有信号源的悬空反馈线。`);
+ for(const p of externalOutputs)if(owner[p.slot]===-2)throw new Error(`输出「${p.name}」存在没有信号源的悬空反馈线。`);
+ return {primitives,sources,traces,externalOutputs,owner,size:nets.size};
+}
+
+// Iterative Kosaraju avoids a JavaScript recursion limit on large circuits.
+function schedule(netlist) {
+ const nodes=netlist.primitives, count=nodes.length, forward=Array.from({length:count},()=>[]),reverse=Array.from({length:count},()=>[]);
+ nodes.forEach((p,i)=>{const deps=new Set(p.inputs.map(slot=>netlist.owner[slot]).filter(n=>n>=0));for(const d of deps){forward[d].push(i);reverse[i].push(d);}});
+ const seen=new Uint8Array(count),finished=[];
+ for(let root=0;root<count;root++)if(!seen[root]){
+  const stack=[root],cursor=[0];seen[root]=1;
+  while(stack.length){const at=stack.length-1,n=stack[at];if(cursor[at]<forward[n].length){const next=forward[n][cursor[at]++];if(!seen[next]){seen[next]=1;stack.push(next);cursor.push(0);}}else{finished.push(n);stack.pop();cursor.pop();}}
+ }
+ const component=new Int32Array(count);component.fill(-1);const groups=[];
+ for(let i=finished.length-1;i>=0;i--){const root=finished[i];if(component[root]>=0)continue;const members=[],stack=[root],id=groups.length;component[root]=id;while(stack.length){const n=stack.pop();members.push(n);for(const prev of reverse[n])if(component[prev]<0){component[prev]=id;stack.push(prev);}}members.sort((a,b)=>a-b);groups.push({members,id});}
+ const passiveFanout=Array.from({length:count},()=>[]);
+ for(let i=0;i<count;i++)for(const next of forward[i])if(component[i]===component[next] && nodes[next].type!=='opamp')passiveFanout[i].push(next);
+ for(const group of groups){
+  const {members,id}=group;group.cyclic=members.length>1 || forward[members[0]].includes(members[0]);
+  if(!group.cyclic)continue;
+  group.amps=members.filter(i=>nodes[i].type==='opamp');group.passive=members.filter(i=>nodes[i].type!=='opamp');
+  const degree=new Map(group.passive.map(i=>[i,reverse[i].filter(j=>component[j]===id && nodes[j].type!=='opamp').length]));
+  const queue=group.passive.filter(i=>degree.get(i)===0),order=[];
+  for(let at=0;at<queue.length;at++){const i=queue[at];order.push(i);for(const next of passiveFanout[i]){degree.set(next,degree.get(next)-1);if(degree.get(next)===0)queue.push(next);}}
+  group.passiveOrder=order.length===group.passive.length?order:null;
+  // Only a single affine negative-feedback amplifier obeys virtual short.
+  if(group.amps.length===1 && group.passiveOrder && group.passive.every(i=>['mix','resistor'].includes(nodes[i].type))){
+   const amp=nodes[group.amps[0]],coefficient=new Map([[amp.outputs[0],1]]),c=slot=>coefficient.get(slot)||0;
+   for(const i of group.passiveOrder){const p=nodes[i];coefficient.set(p.outputs[0],p.type==='mix'?(c(p.inputs[0])+c(p.inputs[1]))/2:c(p.inputs[0]));}
+   const feedback=c(amp.inputs[0])-c(amp.inputs[1]);if(feedback < -1e-14)group.affine={amp:group.amps[0],feedback};
+  }
+  // Settle combinational paths before retained outputs so the master closes before slave data changes.
+  if(!group.affine && group.passiveOrder){
+   const upstream=new Map(),dependencies=new Map();let edges=0,tooLarge=false;
+   function drivers(p){const result=new Set();for(const slot of p.inputs){const owner=netlist.owner[slot];if(owner<0 || component[owner]!==id)continue;if(nodes[owner].type==='opamp')result.add(owner);else for(const source of upstream.get(owner)||[])result.add(source);}edges+=result.size;if(edges>2000000)tooLarge=true;return result;}
+   for(const i of group.passiveOrder){upstream.set(i,drivers(nodes[i]));if(tooLarge)break;}
+   if(!tooLarge){
+    for(const i of group.amps){dependencies.set(i,drivers(nodes[i]));if(tooLarge)break;}
+    if(!tooLarge){
+     const retained=new Set();
+     for(const [i,deps] of dependencies)for(const j of deps)if(i===j || dependencies.get(j)?.has(i)){retained.add(i);retained.add(j);}
+     if(retained.size){
+      const reactive=members.filter(i=>!retained.has(i));
+      const indegree=new Map(reactive.map(i=>[i,reverse[i].filter(j=>component[j]===id && !retained.has(j)).length]));
+      const ready=reactive.filter(i=>indegree.get(i)===0),ordered=[];
+      for(let at=0;at<ready.length;at++){const i=ready[at];ordered.push(i);for(const next of forward[i])if(indegree.has(next)){indegree.set(next,indegree.get(next)-1);if(indegree.get(next)===0)ready.push(next);}}
+      if(ordered.length===reactive.length){
+       group.amps=members.filter(i=>retained.has(i));group.passive=reactive;group.passiveOrder=ordered;
+       for(const i of members)passiveFanout[i]=forward[i].filter(j=>component[j]===id && !retained.has(j));
+      }
+     }
+    }
+   }
+  }
+ }
+ return {groups,passiveFanout};
+}
+function createSimulator(graph, library = {}) {
+ const checked=validate(graph,library);
+ if(checked.errors.length)throw new Error(checked.errors.join('\n'));
+ const netlist=flatten(graph,library,checked.metadata),plan=schedule(netlist),nodes=netlist.primitives;
+ const values=new Float64Array(netlist.size),pending=new Uint8Array(nodes.length);
+ let operations=0;
+ function put(slot,value){if(!Number.isFinite(value))throw new Error('电路产生了非有限电平。');const changed=values[slot]!==value;values[slot]=value;return changed;}
+ function evaluate(i){
+  if(++operations>2000000)throw new Error('本帧计算超过安全上限，反馈可能不收敛；请简化电路或检查反馈方向。');
+  const p=nodes[i],input=n=>values[p.inputs[n]],output=(n,v)=>put(p.outputs[n],v);let changed=false;
+  switch(p.type){
+   case 'opamp':return output(0,input(0)>input(1)?1:0);
+   case 'mix':return output(0,(input(0)+input(1))/2);
+   case 'ref':return output(0,p.params.value??.5);
+   case 'resistor':return output(0,input(0));
+   case 'pack8':case 'pack16':{let word=0;for(let b=0;b<p.inputs.length;b++)if(input(b)>=.5)word|=1<<b;return output(0,word);}
+   case 'unpack8':case 'unpack16':for(let b=0;b<p.outputs.length;b++)changed=output(b,(input(0)>>>b)&1)||changed;return changed;
+   case 'join16':return output(0,(input(0)&255)|((input(1)&255)<<8));
+   case 'split16':changed=output(0,input(0)&255);return output(1,(input(0)>>>8)&255)||changed;
+   case 'bit':return output(0,(input(0)>>>(p.params.index??0))&1);
+   default:throw new Error(`未知基础部件「${p.type}」。`);
+  }
+ }
+ function settle(group){
+  if(group.affine){
+   const amp=nodes[group.affine.amp];put(amp.outputs[0],0);
+   for(const i of group.passiveOrder)evaluate(i);
+   const difference=values[amp.inputs[0]]-values[amp.inputs[1]];
+   put(amp.outputs[0],Math.max(0,Math.min(1,-difference/group.affine.feedback)));
+   for(const i of group.passiveOrder)evaluate(i);
+   return 1;
+  }
+  const queue=[];
+  function enqueue(i){if(!pending[i]){pending[i]=1;queue.push(i);}}
+  function propagate(i){for(const next of plan.passiveFanout[i])enqueue(next);}
+  function flush(){for(let at=0;at<queue.length;at++){const i=queue[at];pending[i]=0;if(evaluate(i))propagate(i);}queue.length=0;}
+  if(group.passiveOrder)for(const i of group.passiveOrder)evaluate(i);
+  else {for(const i of group.passive)enqueue(i);flush();}
+  if(!group.amps.length)return 1;
+  const states=new Set(),limit=Math.min(4096,Math.max(128,group.amps.length*4+16));
+  const fingerprint=()=>{let text='',word=0,bits=0;for(const i of group.amps){word=word*2+(values[nodes[i].outputs[0]]>=.5?1:0);if(++bits===24){text+=word.toString(36)+'.';word=0;bits=0;}}return text+word.toString(36);};
+  for(let tick=1;tick<=limit;tick++){
+   let changed=false;
+   for(const i of group.amps)if(evaluate(i)){changed=true;propagate(i);flush();}
+   if(!changed)return tick;
+   // Start history AFTER a complete sweep, never at a transient first delta.
+   const state=fingerprint();
+   if(states.has(state))throw new Error(`反馈发生振荡，无法稳定（${group.amps.slice(0,3).map(i=>nodes[i].label).join('、')}）。请检查反相环或时钟接线。`);
+   if(states.size<256)states.add(state);
+  }
+  throw new Error(`反馈在 ${limit} 轮后仍不收敛，请检查运放的反馈方向与锁存器接线。`);
+ }
+ function snapshot(ticks,error){
+  const output=record(),trace=record();
+  for(const p of netlist.externalOutputs)output[p.name]=values[p.slot];
+  for(const n of netlist.traces){const outputs=record();for(const [name,slot] of n.ports)outputs[name]=values[slot];trace[n.id]=outputs;}
+  const result={output,values:trace,ticks};if(error)result.error=error;return result;
+ }
+ function reset(){values.fill(0);pending.fill(0);operations=0;}
+ function step(inputObject = {}){
+  operations=0;pending.fill(0);let ticks=0;
+  try{
+   if(!inputObject || typeof inputObject!=='object' || Array.isArray(inputObject))throw new Error('输入帧必须是按端口名称提供的对象。');
+   const frame=[];
+   for(const p of netlist.sources){const value=own(inputObject,p.name)?inputObject[p.name]:0;if(!Number.isFinite(value) || value<0 || value>2**p.width-1 || (p.width>1 && !Number.isInteger(value)))throw new Error(`输入「${p.name}」必须是 ${p.width} 位范围内的有限${p.width>1?'整数':'电平'}。`);frame.push(value);}
+   netlist.sources.forEach((p,i)=>put(p.slot,frame[i]));
+   for(const group of plan.groups){if(group.cyclic)ticks=Math.max(ticks,settle(group));else{evaluate(group.members[0]);ticks=Math.max(ticks,1);}}
+   return snapshot(ticks);
+  }catch(error){pending.fill(0);return snapshot(ticks,error.message);}
+ }
+ reset();
+ return {step,reset};
+}
+return Object.freeze({def,cost,checkGraph,createSimulator});
+})();
+</script>
+<script>
+window.Campaign = (() => {
+'use strict';
+const clone = value => structuredClone(value);
+const port = (name, width = 1, kind) => ({name, width, ...(kind ? {kind} : {})});
+const P = (names, width = 1) => names.split(' ').map(name => port(name, width));
+const topics = ['电平与运放','基础逻辑门','异或与组合逻辑','选择器','译码与分配','加法器','SR 锁存器','D 锁存器','触发器','寄存器','计数器','RAM','ALU','程序存储','指令译码','程序计数与跳转','执行控制','完整 8 位 CPU'];
+const levels = [], referenceLibrary = Object.create(null), types = [];
+const ref = (node, name = 'y') => ({node, port:name});
+class Circuit {
+ constructor(inputs, outputs) {
+  this.graph = {nodes:[], wires:[]}; this.serial = 0; this.constants = new Map();
+  this.input = this.add('input', {ports:clone(inputs)}, 0);
+  this.output = this.add('output', {ports:clone(outputs)}, 7);
+  this.i = Object.fromEntries(inputs.map(p => [p.name, ref(this.input,p.name)]));
+ }
+ add(type, params = {}, layer = 2) {
+  const id = 'n' + this.serial++;
+  const sameLayer = this.graph.nodes.filter(n => n.x === 50 + layer * 180).length;
+  this.graph.nodes.push({id, type, x:50 + layer * 180, y:50 + sameLayer * 180, params});
+  return id;
+ }
+ wire(from, node, name) { this.graph.wires.push({from:{...from}, to:ref(node,name)}); }
+ use(type, bindings = {}, layer = 2, params = {}) {
+  const id = this.add(type,params,layer);
+  for (const [name,source] of Object.entries(bindings)) this.wire(source,id,name);
+  return id;
+ }
+ gate(index, bindings, layer = 2) { return this.use(types[index],bindings,layer); }
+ bit(source, index, layer = 1) { return ref(this.use('bit',{x:source},layer,{index})); }
+ c(value, layer = 1) {
+  if (!this.constants.has(value)) this.constants.set(value,ref(this.add('ref',{value},layer)));
+  return this.constants.get(value);
+ }
+ byte(value, layer = 1) {
+  const key = 'byte' + (value & 255);
+  if (!this.constants.has(key)) {
+   const bindings = {}; for(let i=0;i<8;i++) bindings['b'+i] = this.c((value >>> i)&1);
+   this.constants.set(key,ref(this.use('pack8',bindings,layer)));
+  }
+  return this.constants.get(key);
+ }
+ out(bindings) { for (const [name,source] of Object.entries(bindings)) this.wire(source,this.output,name); return this.graph; }
+}
+const unary = (b,index,x,layer=2) => ref(b.gate(index,{x},layer));
+const binary = (b,index,a,c,layer=2) => ref(b.gate(index,{a,b:c},layer));
+const not = (b,x,layer=2) => unary(b,2,x,layer);
+const and = (b,a,c,layer=2) => binary(b,3,a,c,layer);
+const or = (b,a,c,layer=2) => binary(b,4,a,c,layer);
+function reduceOr(b, signals, layer=3) {
+ let current = signals.slice();
+ while(current.length>1) {
+  const next=[]; for(let i=0;i<current.length;i+=2) next.push(i+1<current.length?or(b,current[i],current[i+1],layer):current[i]);
+  current=next; layer++;
+ }
+ return current[0] || b.c(0);
+}
+const mux8 = (b,a,c,s,layer=3) => ref(b.gate(10,{a,b:c,s},layer));
+function pack(b, bits, width=8, layer=4) {
+ const bindings={}; for(let i=0;i<width;i++) bindings['b'+i]=bits[i] || b.c(0);
+ return ref(b.use('pack'+width,bindings,layer));
+}
+function low4(b,x,layer=3) {
+ const u=b.use('unpack8',{x},layer);
+ return pack(b,Array.from({length:4},(_,i)=>ref(u,'b'+i)),8,layer+1);
+}
+function add8(b,a,c,cin,layer=3) { return b.gate(17,{a,b:c,cin:cin || b.c(0)},layer); }
+function primitiveCost(graph, seen = new Set()) {
+ let total=0;
+ for(const n of graph.nodes) {
+  if(n.type==='opamp'||n.type==='mix') total++;
+  else if(referenceLibrary[n.type]) {
+   if(seen.has(n.type)) throw new Error('蓝图依赖循环');
+   const next=new Set(seen); next.add(n.type); total+=primitiveCost(referenceLibrary[n.type].graph,next);
+  }
+ }
+ return total;
+}
+function publish(name, inputs, outputs, graph, frames, expected, description, options={}) {
+ const id=levels.length, unlock='bw_'+String(id).padStart(2,'0');
+ const partCount=graph.nodes.filter(n=>n.type!=='input'&&n.type!=='output').length;
+ const limit=primitiveCost(graph);
+ const level={id,topicName:topics[Math.floor(id/3)],title:name,description,inputs:clone(inputs),outputs:clone(outputs),frames:clone(frames),expected:clone(expected),unlock,unlockName:options.unlockName||name,symbol:options.symbol||'▣',costLimit:limit,special:{description:`顶层最多 ${partCount+1} 个部件（不计输入、输出端点）`,maxParts:partCount+1,...options.special}};
+ if(options.program) { level.program=clone(options.program); level.inputValues=clone(options.inputValues||[]); level.executionLimit=options.executionLimit||128; }
+ if(frames.length!==expected.length && !options.program) throw new Error('公开输入与目标数量不同：'+name);
+ if(!expected.length) throw new Error('关卡没有公开目标：'+name);
+ for(const n of graph.nodes) if(referenceLibrary[n.type] && referenceLibrary[n.type].levelId>=id) throw new Error('蓝图必须只引用之前的关卡');
+ levels.push(level);types.push(unlock);
+ referenceLibrary[unlock]={name:level.unlockName,symbol:level.symbol,inputs:clone(inputs),outputs:clone(outputs),graph,levelId:id};
+ return level;
+}
+function truth(inputs, evaluate) {
+ const frames=Array.from({length:2**inputs.length},(_,n)=>Object.fromEntries(inputs.map((p,i)=>[p.name,(n>>>i)&1])));
+ return {frames,expected:frames.map(evaluate)};
+}
+function cycles(actions, defaults) {
+ const frames=[];
+ for(const action of actions) { const f={...defaults,...action}; frames.push({...f,CLK:0},{...f,CLK:1}); }
+ return frames;
+}
+function edgeExpected(frames, initial, transition, observe) {
+ let state=clone(initial), clock=0;
+ return frames.map(f=>{ if(f.CLK===1 && clock===0) state=transition(state,f); clock=f.CLK; return observe(state,f); });
+}
+const word=(op,arg=0)=>((op&15)<<8)|(arg&255);
+
+// 01—03: ideal analog feedback, a comparator, then a reusable bit inverter.
+{
+ const ins=[port('x',1,'analog')],outs=[port('y',1,'analog')],b=new Circuit(ins,outs);
+ const amp=b.use('opamp',{a:b.i.x},2);b.wire(ref(amp),amp,'b');
+ const frames=[0,.1,.25,.5,.8,1].map(x=>({x}));
+ publish('电压跟随器',ins,outs,b.out({y:ref(amp)}),frames,frames.map(f=>({y:f.x})),'用真正的负反馈保持输入电平。全部公开输入包含小数，直接饱和比较不能通过。',{symbol:'▷',special:{description:'只用一个运放，不能直接使用电阻直通',maxParts:1,required:['opamp'],forbid:['resistor']}});
+}
+{
+ const ins=[port('x',1,'analog'),port('T',1,'analog')],outs=P('y'),b=new Circuit(ins,outs);
+ const follow=b.gate(0,{x:b.i.x},1),amp=b.use('opamp',{a:ref(follow),b:b.i.T},3);
+ const frames=[{x:0,T:.5},{x:.75,T:.5},{x:.5,T:.5},{x:.3,T:.2},{x:.9,T:1},{x:1,T:0}];
+ publish('可变门槛',ins,outs,b.out({y:ref(amp)}),frames,frames.map(f=>({y:f.x>f.T?1:0})),'比较 x 与可变门槛 T；只有 x 严格大于 T 时输出 1，相等时输出 0。',{symbol:'>'});
+}
+{
+ const ins=P('x'),outs=P('y'),b=new Circuit(ins,outs),amp=b.use('opamp',{a:b.c(.5),b:b.i.x},2);
+ const frames=[{x:0},{x:1},{x:0},{x:1}];
+ publish('颠倒电平',ins,outs,b.out({y:ref(amp)}),frames,frames.map(f=>({y:1-f.x})),'将二进制输入颠倒。把 0.5 参考电平放在比较器的正端，把 x 放在负端，得到可复用的 NOT。',{symbol:'¬'});
+}
+for(const [title,threshold,fn,symbol] of [['双钥匙 AND',.75,f=>f.a&f.b,'∧'],['任一通行 OR',.25,f=>f.a|f.b,'∨']]) {
+ const ins=P('a b'),outs=P('y'),b=new Circuit(ins,outs),mix=b.use('mix',{a:b.i.a,b:b.i.b},1),amp=b.use('opamp',{a:ref(mix),b:b.c(threshold)},3),t=truth(ins,f=>({y:fn(f)}));
+ publish(title,ins,outs,b.out({y:ref(amp)}),t.frames,t.expected,threshold===.75?'两把钥匙同时为 1 才能通行。用平均电平与门槛区分 00、01、10、11。':'任意一个输入为 1 即输出 1；两个输入都为 0 才输出 0。',{symbol});
+}
+{
+ const ins=P('a b'),outs=P('y'),b=new Circuit(ins,outs),a=and(b,b.i.a,b.i.b),y=not(b,a,3),t=truth(ins,f=>({y:1-(f.a&f.b)}));
+ publish('反向双钥匙 NAND',ins,outs,b.out({y}),t.frames,t.expected,'只有两个输入同时为 1 时输出 0。这块 NAND 以后会交叉连接，成为真正有记忆的电路。',{symbol:'⊼'});
+}
+{
+ const ins=P('a b'),outs=P('y'),b=new Circuit(ins,outs),either=or(b,b.i.a,b.i.b),notBoth=binary(b,5,b.i.a,b.i.b),y=and(b,either,notBoth,4),t=truth(ins,f=>({y:f.a^f.b}));
+ publish('恰好一个 XOR',ins,outs,b.out({y}),t.frames,t.expected,'两个输入不同时输出 1；相同时输出 0。没有 XOR 原始部件，需要用前面的门组合。',{symbol:'⊕'});
+}
+{
+ const ins=P('a b'),outs=P('y'),b=new Circuit(ins,outs),x=binary(b,6,b.i.a,b.i.b),y=not(b,x,3),t=truth(ins,f=>({y:1-(f.a^f.b)}));
+ publish('一致性 XNOR',ins,outs,b.out({y}),t.frames,t.expected,'两个输入相同才输出 1。把异或结果再翻转，得到一位相等检测器。',{symbol:'≡'});
+}
+{
+ const ins=P('a b c'),outs=P('y'),b=new Circuit(ins,outs),x=binary(b,6,b.i.a,b.i.b),y=binary(b,6,x,b.i.c,3),t=truth(ins,f=>({y:f.a^f.b^f.c}));
+ publish('三位奇校验',ins,outs,b.out({y}),t.frames,t.expected,'三个输入中有奇数个 1 时输出 1。全部八种组合均公开验收。',{symbol:'P₃'});
+}
+{
+ const ins=P('a b s'),outs=P('y'),b=new Circuit(ins,outs),ns=not(b,b.i.s,1),a=and(b,b.i.a,ns,2),c=and(b,b.i.b,b.i.s,2),y=or(b,a,c,3),t=truth(ins,f=>({y:f.s?f.b:f.a}));
+ publish('一位二选一',ins,outs,b.out({y}),t.frames,t.expected,'s=0 选择 a，s=1 选择 b。控制端只是普通电线，选择行为由逻辑门实现。',{symbol:'2:1'});
+}
+{
+ const ins=[...P('a b',8),port('s')],outs=P('y',8),b=new Circuit(ins,outs),ua=b.use('unpack8',{x:b.i.a},1),ub=b.use('unpack8',{x:b.i.b},1);
+ const bits=Array.from({length:8},(_,i)=>ref(b.gate(9,{a:ref(ua,'b'+i),b:ref(ub,'b'+i),s:b.i.s},3)));
+ const frames=[0,1,85,170,255].flatMap((a,i)=>[0,1].map(s=>({a,b:[255,128,170,85,0][i],s})));
+ publish('八条线同时选择',ins,outs,b.out({y:pack(b,bits)}),frames,frames.map(f=>({y:f.s?f.b:f.a})),'把两个八位总线各拆成八条线，使用八个一位选择器，再把八条结果打包。数字总线不是魔法门。',{symbol:'MUX₈'});
+}
+{
+ const ins=[...P('a b c d',8),port('sel',8)],outs=P('y',8),b=new Circuit(ins,outs),s0=b.bit(b.i.sel,0),s1=b.bit(b.i.sel,1),a=mux8(b,b.i.a,b.i.b,s0,2),c=mux8(b,b.i.c,b.i.d,s0,2),y=mux8(b,a,c,s1,4);
+ const frames=[0,1,2,3,128,129,254,255].map(sel=>({a:17,b:83,c:170,d:255,sel}));
+ publish('四路数据路口',ins,outs,b.out({y}),frames,frames.map(f=>({y:[f.a,f.b,f.c,f.d][f.sel&3]})),'只使用 sel 的低两位，在 a、b、c、d 四条八位总线之间选择。高六位不得改变结果。',{symbol:'4:1'});
+}
+{
+ const ins=P('A',8),outs=P('d0 d1 d2 d3'),b=new Circuit(ins,outs),a=b.bit(b.i.A,0),c=b.bit(b.i.A,1),na=not(b,a),nc=not(b,c),o={};
+ for(let i=0;i<4;i++)o['d'+i]=and(b,i&1?a:na,i&2?c:nc,3);
+ const frames=[0,1,2,3,252,253,254,255].map(A=>({A}));
+ publish('二位译码',ins,outs,b.out(o),frames,frames.map(f=>Object.fromEntries(outs.map((p,i)=>[p.name,(f.A&3)===i?1:0]))),'A 的低两位决定唯一为 1 的输出 d0～d3。之后用这四条线选择存储单元。',{symbol:'DEC₂'});
+}
+{
+ const ins=[port('x'),port('A',8)],outs=P('d0 d1 d2 d3'),b=new Circuit(ins,outs),dec=b.gate(12,{A:b.i.A},1),o={};
+ for(let i=0;i<4;i++)o['d'+i]=and(b,b.i.x,ref(dec,'d'+i),3);
+ const frames=Array.from({length:8},(_,i)=>({x:i>>>2,A:i&3}));
+ publish('信号分配器',ins,outs,b.out(o),frames,frames.map(f=>Object.fromEntries(outs.map((p,i)=>[p.name,(f.A&3)===i?f.x:0]))),'把 x 送到 A 指定的一条输出，其余输出全部为 0。译码与数据门控必须同时存在。',{symbol:'DEMUX'});
+}
+{
+ const ins=P('A',8),outs=P('d0 d1 d2 d3 d4 d5 d6 d7'),b=new Circuit(ins,outs),dec=b.gate(12,{A:b.i.A},1),hi=b.bit(b.i.A,2),nh=not(b,hi),o={};
+ for(let i=0;i<8;i++)o['d'+i]=and(b,ref(dec,'d'+(i&3)),i&4?hi:nh,3);
+ const frames=Array.from({length:8},(_,A)=>({A}));
+ publish('三位八路译码',ins,outs,b.out(o),frames,frames.map(f=>Object.fromEntries(outs.map((p,i)=>[p.name,f.A===i?1:0]))),'扩展二位译码器，第三位选择上下两组。八种地址对应八条独立使能线。',{symbol:'DEC₃'});
+}
+{
+ const ins=P('a b'),outs=P('sum carry'),b=new Circuit(ins,outs),sum=binary(b,6,b.i.a,b.i.b),carry=and(b,b.i.a,b.i.b),t=truth(ins,f=>({sum:f.a^f.b,carry:f.a&f.b}));
+ publish('半加器',ins,outs,b.out({sum,carry}),t.frames,t.expected,'把两个位相加，sum 是低位，carry 是进位。只有异或和与门，不能使用算术原始部件。',{symbol:'HA'});
+}
+{
+ const ins=P('a b cin'),outs=P('sum carry'),b=new Circuit(ins,outs),h0=b.gate(15,{a:b.i.a,b:b.i.b},1),h1=b.gate(15,{a:ref(h0,'sum'),b:b.i.cin},2),carry=or(b,ref(h0,'carry'),ref(h1,'carry'),3),t=truth(ins,f=>({sum:(f.a+f.b+f.cin)&1,carry:(f.a+f.b+f.cin)>>>1}));
+ publish('全加器',ins,outs,b.out({sum:ref(h1,'sum'),carry}),t.frames,t.expected,'加入上一位的 cin，产生本位 sum 和下一位 carry。两个半加器与进位汇合构成完整一位加法。',{symbol:'FA'});
+}
+{
+ const ins=[...P('a b',8),port('cin')],outs=[port('y',8),port('carry')],b=new Circuit(ins,outs),ua=b.use('unpack8',{x:b.i.a},1),ub=b.use('unpack8',{x:b.i.b},1),bits=[];let carry=b.i.cin;
+ for(let i=0;i<8;i++){const f=b.gate(16,{a:ref(ua,'b'+i),b:ref(ub,'b'+i),cin:carry},2+i);bits.push(ref(f,'sum'));carry=ref(f,'carry');}
+ const frames=[{a:0,b:0,cin:0},{a:1,b:1,cin:0},{a:15,b:1,cin:0},{a:127,b:1,cin:0},{a:255,b:1,cin:0},{a:255,b:255,cin:1},{a:170,b:85,cin:0},{a:42,b:99,cin:1},{a:0,b:255,cin:1},{a:128,b:128,cin:0}];
+ publish('八位进位链',ins,outs,b.out({y:pack(b,bits,8,10),carry}),frames,frames.map(f=>({y:(f.a+f.b+f.cin)&255,carry:(f.a+f.b+f.cin)>>>8})),'串联八个全加器，进位必须逐位传递。溢出保留在 carry，y 按 0～255 回绕。',{symbol:'ADD₈'});
+}
+{
+ const ins=P('S R'),outs=P('Q NQ'),b=new Circuit(ins,outs),ns=not(b,b.i.S,1),nr=not(b,b.i.R,1),nq=b.gate(5,{a:nr},3),q=b.gate(5,{a:ns,b:ref(nq)},4);b.wire(ref(q),nq,'b');
+ const frames=[{S:0,R:1},{S:0,R:0},{S:1,R:0},{S:0,R:0},{S:0,R:0},{S:0,R:1},{S:0,R:0}];let Q=0;
+ const expected=frames.map(f=>{if(f.R)Q=0;else if(f.S)Q=1;return {Q,NQ:1-Q};});
+ publish('交叉反馈的记忆',ins,outs,b.out({Q:ref(q),NQ:ref(nq)}),frames,expected,'S 置位，R 清零，两者均为 0 时保持。第一行公开 R=1 初始化；本题不使用 S=R=1 的禁态。必须由交叉 NAND 反馈记忆。',{symbol:'SR'});
+}
+{
+ const ins=P('S R'),outs=P('Q NQ'),b=new Circuit(ins,outs),s=and(b,b.i.S,not(b,b.i.R,1),2),l=b.gate(18,{S:s,R:b.i.R},4);
+ const frames=[{S:0,R:1},{S:1,R:0},{S:1,R:1},{S:0,R:0},{S:1,R:0},{S:0,R:0},{S:1,R:1}];let Q=0;
+ publish('清零优先 SR',ins,outs,b.out({Q:ref(l,'Q'),NQ:ref(l,'NQ')}),frames,frames.map(f=>{if(f.R)Q=0;else if(f.S)Q=1;return {Q,NQ:1-Q};}),'S 与 R 同时为 1 时必须清零，不能把禁态交给底层锁存器。',{symbol:'SRᴿ'});
+}
+{
+ const ins=P('S R E'),outs=P('Q NQ'),b=new Circuit(ins,outs),s=and(b,b.i.S,b.i.E),r=and(b,b.i.R,b.i.E),l=b.gate(19,{S:s,R:r},4);
+ const frames=[{S:0,R:1,E:1},{S:1,R:0,E:0},{S:1,R:0,E:1},{S:0,R:1,E:0},{S:0,R:0,E:1},{S:1,R:1,E:1},{S:1,R:0,E:0}];let Q=0;
+ publish('带门禁的 SR',ins,outs,b.out({Q:ref(l,'Q'),NQ:ref(l,'NQ')}),frames,frames.map(f=>{if(f.E){if(f.R)Q=0;else if(f.S)Q=1;}return {Q,NQ:1-Q};}),'只有 E=1 时 S、R 才能改变记忆；E=0 时即使输入变化也保持。清零仍具有优先级。',{symbol:'SRᴱ'});
+}
+{
+ const ins=P('D E'),outs=P('Q'),b=new Circuit(ins,outs),s=and(b,b.i.D,b.i.E),r=and(b,not(b,b.i.D,1),b.i.E),l=b.gate(19,{S:s,R:r},4);
+ const frames=[{D:0,E:1},{D:1,E:1},{D:0,E:0},{D:1,E:0},{D:0,E:1},{D:1,E:0},{D:1,E:1}];let Q=0;
+ publish('一位 D 锁存器',ins,outs,b.out({Q:ref(l,'Q')}),frames,frames.map(f=>{if(f.E)Q=f.D;return {Q};}),'E=1 时 Q 跟随 D；E=0 时记住最后一个 D。用 D 及其反相驱动 SR，禁止任何原始寄存器。',{symbol:'DL'});
+}
+{
+ const ins=[port('D',8),port('E')],outs=P('Q',8),b=new Circuit(ins,outs),u=b.use('unpack8',{x:b.i.D},1),bits=[];
+ for(let i=0;i<8;i++)bits.push(ref(b.gate(21,{D:ref(u,'b'+i),E:b.i.E},3),'Q'));
+ const frames=[{D:0,E:1},{D:165,E:1},{D:90,E:0},{D:255,E:0},{D:90,E:1},{D:1,E:1},{D:128,E:0}];let Q=0;
+ publish('八位透明锁存',ins,outs,b.out({Q:pack(b,bits)}),frames,frames.map(f=>{if(f.E)Q=f.D;return {Q};}),'八个独立的 D 锁存器共用 E，八条线必须分别存储。',{symbol:'DL₈'});
+}
+{
+ const ins=[port('D',8),...P('E RESET')],outs=P('Q',8),b=new Circuit(ins,outs),d=mux8(b,b.i.D,b.byte(0),b.i.RESET),e=or(b,b.i.E,b.i.RESET),l=b.gate(22,{D:d,E:e},5);
+ const frames=[{D:255,E:0,RESET:1},{D:165,E:1,RESET:0},{D:90,E:0,RESET:0},{D:255,E:0,RESET:1},{D:83,E:0,RESET:0},{D:83,E:1,RESET:0}];let Q=0;
+ publish('随时清零的锁存组',ins,outs,b.out({Q:ref(l,'Q')}),frames,frames.map(f=>{if(f.RESET)Q=0;else if(f.E)Q=f.D;return {Q};}),'RESET=1 时立即清零，即使 E=0；否则遵循八位 D 锁存规则。这里的清零不等待时钟。',{symbol:'DL₈ᴿ'});
+}
+{
+ const ins=P('D CLK'),outs=P('Q'),b=new Circuit(ins,outs),nc=not(b,b.i.CLK,1),master=b.gate(21,{D:b.i.D,E:nc},2),slave=b.gate(21,{D:ref(master,'Q'),E:b.i.CLK},4);
+ const frames=[{D:0,CLK:0},{D:0,CLK:1},{D:1,CLK:1},{D:1,CLK:0},{D:1,CLK:1},{D:0,CLK:1},{D:0,CLK:0},{D:1,CLK:0},{D:1,CLK:1},{D:0,CLK:0},{D:0,CLK:1}];
+ const expected=edgeExpected(frames,0,(q,f)=>f.D,q=>({Q:q}));
+ publish('只在上升沿记忆',ins,outs,b.out({Q:ref(slave,'Q')}),frames,expected,'用互补时钟驱动主、从两级 D 锁存器。Q 仅在 CLK 从 0 变 1 时更新；高电平期间 D 改变不得穿透。',{symbol:'DFF'});
+}
+{
+ const ins=[port('D',8),port('CLK')],outs=P('Q',8),b=new Circuit(ins,outs),u=b.use('unpack8',{x:b.i.D},1),bits=[];
+ for(let i=0;i<8;i++)bits.push(ref(b.gate(24,{D:ref(u,'b'+i),CLK:b.i.CLK},3),'Q'));
+ const frames=[{D:0,CLK:0},{D:0,CLK:1},{D:255,CLK:1},{D:165,CLK:0},{D:165,CLK:1},{D:90,CLK:1},{D:90,CLK:0},{D:90,CLK:1},{D:1,CLK:0},{D:128,CLK:0},{D:128,CLK:1}];
+ publish('八位同步边沿',ins,outs,b.out({Q:pack(b,bits)}),frames,edgeExpected(frames,0,(q,f)=>f.D,q=>({Q:q})),'八条数据线分别进入八个真正的主从触发器，统一在上升沿取样。',{symbol:'FF₈'});
+}
+{
+ const ins=[port('D',8),...P('CLK RESET')],outs=P('Q',8),b=new Circuit(ins,outs),d=mux8(b,b.i.D,b.byte(0),b.i.RESET),ff=b.gate(25,{D:d,CLK:b.i.CLK},5);
+ const frames=cycles([{D:255,RESET:1},{D:165,RESET:0},{D:90,RESET:0},{D:255,RESET:1},{D:128,RESET:0}],{});
+ publish('同步清零触发组',ins,outs,b.out({Q:ref(ff,'Q')}),frames,edgeExpected(frames,0,(q,f)=>f.RESET?0:f.D,q=>({Q:q})),'RESET 的优先级高于 D，但清零只在上升沿发生。所有公开时序包含 CLK=0 和 CLK=1 两行。',{symbol:'FF₈ᴿ'});
+}
+{
+ const ins=[port('D',8),...P('WE CLK RESET')],outs=P('Q',8),b=new Circuit(ins,outs),ff=b.gate(26,{CLK:b.i.CLK,RESET:b.i.RESET},4),d=mux8(b,ref(ff,'Q'),b.i.D,b.i.WE,2);b.wire(d,ff,'D');
+ const frames=cycles([{D:255,WE:0,RESET:1},{D:165,WE:1,RESET:0},{D:90,WE:0,RESET:0},{D:90,WE:1,RESET:0},{D:255,WE:0,RESET:1},{D:7,WE:0,RESET:0}],{});
+ publish('可写八位寄存器',ins,outs,b.out({Q:ref(ff,'Q')}),frames,edgeExpected(frames,0,(q,f)=>f.RESET?0:f.WE?f.D:q,q=>({Q:q})),'WE=1 时在上升沿写 D，否则将旧 Q 通过选择器送回触发器。RESET 同步清零。反馈线是真实的存储路径。',{symbol:'REG₈'});
+}
+{
+ const ins=[port('D',16),...P('WE CLK RESET')],outs=P('Q',16),b=new Circuit(ins,outs),s=b.use('split16',{x:b.i.D},1),lo=b.gate(27,{D:ref(s,'lo'),WE:b.i.WE,CLK:b.i.CLK,RESET:b.i.RESET},3),hi=b.gate(27,{D:ref(s,'hi'),WE:b.i.WE,CLK:b.i.CLK,RESET:b.i.RESET},3),j=b.use('join16',{lo:ref(lo,'Q'),hi:ref(hi,'Q')},5);
+ const frames=cycles([{D:65535,WE:0,RESET:1},{D:0x1234,WE:1,RESET:0},{D:0xabcd,WE:0,RESET:0},{D:0xabcd,WE:1,RESET:0},{D:0x8001,WE:1,RESET:0}],{});
+ publish('十六位双字节',ins,outs,b.out({Q:ref(j)}),frames,edgeExpected(frames,0,(q,f)=>f.RESET?0:f.WE?f.D:q,q=>({Q:q})),'两个八位寄存器并排存储低、高字节。拆字与组字只负责接线，不承担记忆。',{symbol:'REG₁₆'});
+}
+function bankGraph(inputs,outputs,includeBanks=false) {
+ const b=new Circuit(inputs,outputs),a=b.bit(b.i.A,0),w0=and(b,b.i.WE,not(b,a,1),2),w1=and(b,b.i.WE,a,2),r0=b.gate(27,{D:b.i.D,WE:w0,CLK:b.i.CLK,RESET:b.i.RESET},3),r1=b.gate(27,{D:b.i.D,WE:w1,CLK:b.i.CLK,RESET:b.i.RESET},3),Q=mux8(b,ref(r0,'Q'),ref(r1,'Q'),a,5);
+ return b.out({Q,...(includeBanks?{Q0:ref(r0,'Q'),Q1:ref(r1,'Q')}:{})});
+}
+function memorySamples(size) {
+ const actions=[{D:0,A:0,WE:0,RESET:1}];
+ for(let A=0;A<size;A++)actions.push({D:(A*37+7)&255,A,WE:1,RESET:0});
+ for(let A=size-1;A>=0;A--)actions.push({D:255,A,WE:0,RESET:0});
+ actions.push({D:204,A:size-1,WE:1,RESET:0},{D:0,A:0,WE:0,RESET:0},{D:0,A:size-1,WE:0,RESET:0});
+ return cycles(actions,{});
+}
+function memoryExpected(frames,size,includeBanks=false) {
+ return edgeExpected(frames,Array(size).fill(0),(mem,f)=>{if(f.RESET)mem.fill(0);else if(f.WE)mem[f.A&(size-1)]=f.D;return mem;},(mem,f)=>({Q:mem[f.A&(size-1)],...(includeBanks?{Q0:mem[0],Q1:mem[1]}:{})}));
+}
+{
+ const ins=[...P('D A',8),...P('WE CLK RESET')],outs=P('Q Q0 Q1',8),frames=memorySamples(2);
+ publish('双寄存器银行',ins,outs,bankGraph(ins,outs,true),frames,memoryExpected(frames,2,true),'A 的最低位选择写入哪一个寄存器。Q 是选中值，Q0、Q1 同时公开，必须互不串扰。',{symbol:'BANK₂'});
+}
+function counterGraph(inputs,outputs,width,enabled) {
+ const b=new Circuit(inputs,outputs),r=b.gate(27,{WE:enabled?b.i.EN:b.c(1),CLK:b.i.CLK,RESET:b.i.RESET},4),a=add8(b,ref(r,'Q'),b.byte(1),b.c(0),2),next=width===4?low4(b,ref(a),3):ref(a);b.wire(next,r,'D');return b.out({Q:ref(r,'Q')});
+}
+for(const [name,width,enabled] of [['四位环形计数',4,false],['八位连续计数',8,false],['带使能的计数器',8,true]]) {
+ const ins=P(enabled?'EN CLK RESET':'CLK RESET'),outs=P('Q',8);
+ const actions=[{RESET:1,EN:0},...Array.from({length:width===4?18:12},(_,i)=>({RESET:0,EN:enabled&&i%3===1?0:1})),{RESET:1,EN:0},{RESET:0,EN:1}];
+ const frames=cycles(actions,{}).map(f=>Object.fromEntries(ins.map(p=>[p.name,f[p.name]])));
+ publish(name,ins,outs,counterGraph(ins,outs,width,enabled),frames,edgeExpected(frames,0,(q,f)=>f.RESET?0:(!enabled||f.EN)?(q+1)&((1<<width)-1):q,q=>({Q:q})),width===4?'用加法器与寄存器反馈计数，低四位在 15 后回到 0。Q 是八位接线，其中高四位必须为 0。':enabled?'EN=0 时即使有时钟也保持；EN=1 时每个上升沿加一，RESET 优先。':'每个上升沿加一，RESET 清零；八位结果按 256 回绕。',{symbol:width===4?'CNT₄':enabled?'CNTᴱ':'CNT₈'});
+}
+{
+ const ins=[...P('D A',8),...P('WE CLK RESET')],outs=P('Q',8),frames=memorySamples(2);
+ publish('两字节 RAM',ins,outs,bankGraph(ins,outs),frames,memoryExpected(frames,2),'以双寄存器为起点，做成地址读取、上升沿写入的两字节 RAM。读取不等待时钟。',{symbol:'RAM₂'});
+}
+{
+ const ins=[...P('D A',8),...P('WE CLK RESET')],outs=P('Q',8),b=new Circuit(ins,outs),s=b.bit(b.i.A,1),ns=not(b,s,1),w0=and(b,b.i.WE,ns),w1=and(b,b.i.WE,s),m0=b.gate(33,{D:b.i.D,A:b.i.A,WE:w0,CLK:b.i.CLK,RESET:b.i.RESET},3),m1=b.gate(33,{D:b.i.D,A:b.i.A,WE:w1,CLK:b.i.CLK,RESET:b.i.RESET},3),Q=mux8(b,ref(m0,'Q'),ref(m1,'Q'),s,5),frames=memorySamples(4);
+ publish('四字节 RAM',ins,outs,b.out({Q}),frames,memoryExpected(frames,4),'地址低位在子 RAM 内选择，高一位选择上下两组。写使能也要分组，不能把两个子 RAM 一起改写。',{symbol:'RAM₄'});
+}
+{
+ const ins=[...P('D A',8),...P('WE CLK RESET')],outs=P('Q',8),b=new Circuit(ins,outs),sel=pack(b,[b.bit(b.i.A,2),b.bit(b.i.A,3)],8,1),dec=b.gate(12,{A:sel},2),qs=[];
+ for(let i=0;i<4;i++){const we=and(b,b.i.WE,ref(dec,'d'+i),3),m=b.gate(34,{D:b.i.D,A:b.i.A,WE:we,CLK:b.i.CLK,RESET:b.i.RESET},4);qs.push(ref(m,'Q'));}
+ const m=b.gate(11,{a:qs[0],b:qs[1],c:qs[2],d:qs[3],sel},6),frames=memorySamples(16);
+ publish('十六字节 RAM',ins,outs,b.out({Q:ref(m)}),frames,memoryExpected(frames,16),'四个四字节 RAM 加上二位译码器与四路选择器，构成完整十六字节存储。全部十六个地址都写入并读回。',{symbol:'RAM₁₆'});
+}
+{
+ const ins=P('a b',8),outs=P('y',8),b=new Circuit(ins,outs),ua=b.use('unpack8',{x:b.i.a},1),ub=b.use('unpack8',{x:b.i.b},1),bits=Array.from({length:8},(_,i)=>and(b,ref(ua,'b'+i),ref(ub,'b'+i),3));
+ const frames=[{a:0,b:255},{a:255,b:170},{a:85,b:170},{a:129,b:195},{a:15,b:240},{a:221,b:123}];
+ publish('逐位 AND',ins,outs,b.out({y:pack(b,bits)}),frames,frames.map(f=>({y:f.a&f.b})),'八条线分别执行 AND。不能把数值大小比较当作逐位逻辑。',{symbol:'AND₈'});
+}
+{
+ const ins=P('x',8),outs=P('zero'),b=new Circuit(ins,outs),u=b.use('unpack8',{x:b.i.x},1),any=reduceOr(b,Array.from({length:8},(_,i)=>ref(u,'b'+i)),2),zero=not(b,any,5),frames=[0,1,2,4,8,16,32,64,128,255,0].map(x=>({x}));
+ publish('八位零检测',ins,outs,b.out({zero}),frames,frames.map(f=>({zero:f.x===0?1:0})),'只有八条线全部为 0 时 zero=1。每一条单独置位的样例都公开，不能遗漏高位。',{symbol:'Z₈'});
+}
+{
+ const ins=[...P('a b',8),port('MODE')],outs=[port('y',8),...P('zero carry')],b=new Circuit(ins,outs),sum=add8(b,b.i.a,b.i.b,b.c(0),2),logic=b.gate(36,{a:b.i.a,b:b.i.b},2),y=mux8(b,ref(sum),ref(logic),b.i.MODE,4),z=b.gate(37,{x:y},5),carry=and(b,ref(sum,'carry'),not(b,b.i.MODE),4);
+ const frames=[{a:0,b:0,MODE:0},{a:255,b:1,MODE:0},{a:127,b:1,MODE:0},{a:170,b:85,MODE:1},{a:255,b:128,MODE:1},{a:255,b:255,MODE:1},{a:20,b:22,MODE:0},{a:0,b:255,MODE:1}];
+ publish('双功能八位 ALU',ins,outs,b.out({y,zero:ref(z,'zero'),carry}),frames,frames.map(f=>{const y=f.MODE?f.a&f.b:(f.a+f.b)&255;return {y,zero:y===0?1:0,carry:f.MODE?0:(f.a+f.b)>>>8};}),'MODE=0 做八位加法，MODE=1 做逐位 AND；zero 必须检测最终所选结果，carry 在 AND 模式下为 0。',{symbol:'ALU₈'});
+}
+const programInputs8=[...P('LOADADDR BYTE PC',8),...P('LOAD CLK RESET')];
+const programInputs16=[port('LOADADDR',8),port('WORD',16),port('PC',8),...P('LOAD CLK RESET')];
+function programFrames(width, preserve) {
+ const dataName=width===8?'BYTE':'WORD',actions=[{LOADADDR:0,[dataName]:0,PC:0,LOAD:1,RESET:1}];
+ for(let A=0;A<16;A++)actions.push({LOADADDR:A,[dataName]:width===8?(A*13+5)&255:word(A,(A*17+3)&255),PC:0,LOAD:1,RESET:0});
+ for(const PC of [0,7,15,2,12,1])actions.push({LOADADDR:15,[dataName]:0,PC,LOAD:0,RESET:0});
+ if(preserve)actions.push({LOADADDR:0,[dataName]:0,PC:7,LOAD:0,RESET:1},{LOADADDR:0,[dataName]:0,PC:15,LOAD:0,RESET:0});
+ return cycles(actions,{});
+}
+function programExpected(frames,width,outputName,preserve) {
+ return edgeExpected(frames,Array(16).fill(0),(mem,f)=>{if(f.RESET&&(!preserve||f.LOAD))mem.fill(0);else if(f.LOAD)mem[f.LOADADDR&15]=f[width===8?'BYTE':'WORD'];return mem;},(mem,f)=>({[outputName]:mem[(f.LOAD?f.LOADADDR:f.PC)&15]}));
+}
+{
+ const ins=programInputs8,outs=P('BYTE',8),b=new Circuit(ins,outs),A=mux8(b,b.i.PC,b.i.LOADADDR,b.i.LOAD,2),m=b.gate(35,{D:b.i.BYTE,A,WE:b.i.LOAD,CLK:b.i.CLK,RESET:b.i.RESET},4),frames=programFrames(8,false);
+ publish('单字节程序存储',ins,outs,b.out({BYTE:ref(m,'Q')}),frames,programExpected(frames,8,'BYTE',false),'LOAD=1 通过 LOADADDR 写入 BYTE；LOAD=0 由 PC 异步读取。程序存储仍由之前的真实 RAM 构成。RESET 同步清空。',{symbol:'ROM₈'});
+}
+{
+ const ins=programInputs16,outs=P('WORD',16),b=new Circuit(ins,outs),s=b.use('split16',{x:b.i.WORD},1),lo=b.gate(39,{LOADADDR:b.i.LOADADDR,BYTE:ref(s,'lo'),PC:b.i.PC,LOAD:b.i.LOAD,CLK:b.i.CLK,RESET:b.i.RESET},3),hi=b.gate(39,{LOADADDR:b.i.LOADADDR,BYTE:ref(s,'hi'),PC:b.i.PC,LOAD:b.i.LOAD,CLK:b.i.CLK,RESET:b.i.RESET},3),j=b.use('join16',{lo:ref(lo,'BYTE'),hi:ref(hi,'BYTE')},5),frames=programFrames(16,false);
+ publish('十六位指令仓库',ins,outs,b.out({WORD:ref(j)}),frames,programExpected(frames,16,'WORD',false),'低字节存操作数，高字节存操作码。两个单字节程序存储共用地址和写时钟，完整读回十六位字。',{symbol:'ROM₁₆'});
+}
+{
+ const ins=programInputs16,outs=P('INS',16),b=new Circuit(ins,outs),reset=and(b,b.i.RESET,b.i.LOAD,1),m=b.gate(40,{LOADADDR:b.i.LOADADDR,WORD:b.i.WORD,PC:b.i.PC,LOAD:b.i.LOAD,CLK:b.i.CLK,RESET:reset},3),frames=programFrames(16,true);
+ publish('不会忘记程序的存储',ins,outs,b.out({INS:ref(m,'WORD')}),frames,programExpected(frames,16,'INS',true),'只有 LOAD 与 RESET 同时为 1 才清空程序。执行阶段 LOAD=0 的 RESET 不能抹掉指令；这保证 CPU 重启时保留已装入的程序。',{symbol:'PROG₁₆'});
+}
+{
+ const ins=P('OP',8),outs=P('MASK',16),b=new Circuit(ins,outs),d=b.gate(14,{A:b.i.OP},1),hi=b.bit(b.i.OP,3),nh=not(b,hi,2),bits=[];
+ for(let i=0;i<16;i++)bits.push(and(b,ref(d,'d'+(i&7)),i&8?hi:nh,3));
+ const frames=Array.from({length:16},(_,OP)=>({OP}));
+ publish('十六种操作码译码',ins,outs,b.out({MASK:pack(b,bits,16,5)}),frames,frames.map(f=>({MASK:2**(f.OP&15)})),'OP 的低四位译码为十六条独热线，再打包为 MASK。程序只能用真正的门译码，不能由程序解释器替电路决定。',{symbol:'DEC₁₆'});
+}
+{
+ const ins=P('INS',16),outs=P('ARG OP',8),b=new Circuit(ins,outs),s=b.use('split16',{x:b.i.INS},2),frames=[word(0,7),word(1,255),word(2,128),word(3,0),word(5,12),word(15,0),0xffff].map(INS=>({INS}));
+ publish('拆开一张指令卡',ins,outs,b.out({ARG:ref(s,'lo'),OP:ref(s,'hi')}),frames,frames.map(f=>({ARG:f.INS&255,OP:(f.INS>>>8)&255})),'十六位指令是两组八条线。低字节 ARG、高字节 OP 都要原样引出；这道接线题不需要任何算术。',{symbol:'INS↔'});
+}
+{
+ const ins=P('INS',16),outs=[port('ARG',8),port('MASK',16)],b=new Circuit(ins,outs),s=b.gate(43,{INS:b.i.INS},1),d=b.gate(42,{OP:ref(s,'OP')},3),frames=Array.from({length:16},(_,op)=>({INS:word(op,(op*19+7)&255)}));
+ publish('完整指令译码器',ins,outs,b.out({ARG:ref(s,'ARG'),MASK:ref(d,'MASK')}),frames,frames.map(f=>({ARG:f.INS&255,MASK:2**((f.INS>>>8)&15)})),'将拆字与操作码独热译码组合，输出 ARG 与 MASK。后面的执行控制只读取这些真实电线。',{symbol:'DECODE'});
+}
+function pcAssembly(b, signals, mode) {
+ const r=b.gate(27,{CLK:signals.CLK,RESET:signals.RESET},5),plus=add8(b,ref(r,'Q'),b.byte(1),b.c(0),1),increment=low4(b,ref(plus),2);
+ let next=increment,we=b.c(1);
+ if(mode>=1) {
+  const target=low4(b,signals.TARGET,2);
+  const taken=mode===2?or(b,signals.JUMP,and(b,signals.COND,signals.ZERO,2),3):signals.JUMP;
+  next=mux8(b,increment,target,taken,4);
+ }
+ if(mode===2)we=and(b,signals.EN,not(b,signals.HALT,2),4);
+ b.wire(next,r,'D');b.wire(we,r,'WE');return ref(r,'Q');
+}
+for(let mode=0;mode<3;mode++) {
+ const ins=mode===0?P('CLK RESET'):mode===1?[port('TARGET',8),...P('JUMP CLK RESET')]:[port('TARGET',8),...P('JUMP COND ZERO EN HALT CLK RESET')],outs=P('PC',8),b=new Circuit(ins,outs),pc=pcAssembly(b,b.i,mode);
+ let actions;
+ if(mode===0)actions=[{RESET:1},...Array.from({length:18},()=>({RESET:0}))];
+ else if(mode===1)actions=[{RESET:1,JUMP:0,TARGET:0},{RESET:0,JUMP:0,TARGET:0},{RESET:0,JUMP:1,TARGET:14},{RESET:0,JUMP:0,TARGET:0},{RESET:0,JUMP:0,TARGET:0},{RESET:0,JUMP:1,TARGET:35},{RESET:0,JUMP:0,TARGET:0}];
+ else actions=[{RESET:1},{RESET:0},{COND:1,ZERO:0,TARGET:9},{COND:1,ZERO:1,TARGET:9},{EN:0,JUMP:1,TARGET:2},{HALT:1,JUMP:1,TARGET:2},{JUMP:1,TARGET:255},{RESET:1,EN:0,HALT:1},{RESET:0}];
+ const frames=cycles(actions,{RESET:0,TARGET:0,JUMP:0,COND:0,ZERO:0,EN:1,HALT:0}).map(f=>Object.fromEntries(ins.map(p=>[p.name,f[p.name]])));
+ const expected=edgeExpected(frames,0,(pc,f)=>{if(f.RESET)return 0;if(mode===2&&(!f.EN||f.HALT))return pc;return mode>=1&&(f.JUMP||(mode===2&&f.COND&&f.ZERO))?f.TARGET&15:(pc+1)&15;},pc=>({PC:pc}));
+ publish(['十六步程序计数','带跳转的程序计数','条件跳转与暂停'][mode],ins,outs,b.out({PC:pc}),frames,expected,['PC 每个上升沿加一，15 后回到 0。高四条线必须固定为 0，地址只允许 0～15。','JUMP=1 时在上升沿装入 TARGET 的低四位，否则 PC 加一。RESET 优先于跳转。','JUMP 无条件跳转；COND 且 ZERO 时条件跳转。EN=0 或 HALT=1 时保持 PC，RESET 仍可清零。'][mode],{symbol:['PC₄','PCᴶ','PCᶜ'][mode]});
+}
+const controlOutputs=P('WRITE READ EMIT STORE MEM IMM ADD JUMP HALT');
+function controlSignals(b,MASK,ZERO,EN) {
+ const d=Array.from({length:16},(_,i)=>b.bit(MASK,i,1));
+ const signals={WRITE:and(b,reduceOr(b,[d[0],d[1],d[2],d[7]],2),EN,5),READ:and(b,d[0],EN,3),EMIT:and(b,d[3],EN,3),STORE:and(b,d[6],EN,3),MEM:d[7],IMM:d[1],ADD:d[2],JUMP:and(b,or(b,d[4],and(b,d[5],ZERO,2),3),EN,4),HALT:and(b,d[15],EN,3)};
+ return signals;
+}
+{
+ const ins=[port('MASK',16),...P('ZERO EN')],outs=controlOutputs,b=new Circuit(ins,outs),signals=controlSignals(b,b.i.MASK,b.i.ZERO,b.i.EN),frames=[];
+ for(let op=0;op<16;op++)for(const ZERO of [0,1])for(const EN of [0,1])frames.push({MASK:2**op,ZERO,EN});
+ const expected=frames.map(f=>{const op=Math.log2(f.MASK);return {WRITE:[0,1,2,7].includes(op)?f.EN:0,READ:op===0?f.EN:0,EMIT:op===3?f.EN:0,STORE:op===6?f.EN:0,MEM:op===7?1:0,IMM:op===1?1:0,ADD:op===2?1:0,JUMP:(op===4||(op===5&&f.ZERO))?f.EN:0,HALT:op===15?f.EN:0};});
+ publish('执行控制线',ins,outs,b.out(signals),frames,expected,'ISA：0 IN、1 LDI、2 ADD、3 OUT、4 JMP、5 JZ、6 STORE、7 LOAD、15 HALT。WRITE/READ/EMIT/STORE/JUMP/HALT 受 EN 门控；MEM/IMM/ADD 是数据选择线。保留操作码无动作。',{symbol:'CTRL'});
+}
+const datapathInputs=[...P('DATA ARG',8),...P('WRITE IMM ADD MEM STORE CLK RESET')];
+function datapathAssembly(b,s) {
+ const acc=b.gate(27,{WE:s.WRITE,CLK:s.CLK,RESET:s.RESET},5),q=ref(acc,'Q'),ram=b.gate(35,{D:q,A:s.ARG,WE:s.STORE,CLK:s.CLK,RESET:s.RESET},3),alu=b.gate(38,{a:q,b:s.ARG,MODE:b.c(0)},2);
+ const immediate=mux8(b,s.DATA,s.ARG,s.IMM,2),sum=mux8(b,immediate,ref(alu),s.ADD,3),next=mux8(b,sum,ref(ram,'Q'),s.MEM,4);b.wire(next,acc,'D');
+ const z=b.gate(37,{x:q},6);return {ACC:q,ZERO:ref(z,'zero')};
+}
+{
+ const ins=datapathInputs,outs=[port('ACC',8),port('ZERO')],b=new Circuit(ins,outs),d=datapathAssembly(b,b.i);
+ const actions=[{RESET:1},{DATA:7,WRITE:1},{ARG:2,STORE:1},{ARG:3,WRITE:1,ADD:1},{ARG:0,WRITE:1,IMM:1},{ARG:2,WRITE:1,MEM:1},{ARG:255,WRITE:1,ADD:1},{ARG:5,WRITE:0,IMM:1},{ARG:2,STORE:1},{DATA:11,WRITE:1},{ARG:2,WRITE:1,MEM:1},{RESET:1}];
+ const frames=cycles(actions,{DATA:0,ARG:0,WRITE:0,IMM:0,ADD:0,MEM:0,STORE:0,RESET:0});
+ const expected=edgeExpected(frames,{acc:0,mem:Array(16).fill(0)},(s,f)=>{if(f.RESET){s.acc=0;s.mem.fill(0);return s;}const old=s.acc,read=s.mem[f.ARG&15];if(f.STORE)s.mem[f.ARG&15]=old;if(f.WRITE)s.acc=f.MEM?read:f.ADD?(old+f.ARG)&255:f.IMM?f.ARG:f.DATA;return s;},s=>({ACC:s.acc,ZERO:s.acc===0?1:0}));
+ publish('累加器与数据 RAM',ins,outs,b.out(d),frames,expected,'由 ALU、数据选择器、可写累加器与十六字节 RAM 组成数据通路。WRITE 时来源优先级 MEM > ADD > IMM > DATA；STORE 写入上升沿之前的 ACC。',{symbol:'DATA₈'});
+}
+const executionInputs=[port('INS',16),port('DATA',8),...P('EN CLK RESET')];
+const executionOutputs=[...P('PC ACC VALUE',8),...P('EMIT READ HALT')];
+function executionAssembly(b,s) {
+ const haltFF=b.gate(24,{CLK:s.CLK},5),halt=ref(haltFF,'Q'),notReset=not(b,s.RESET,1),active=and(b,and(b,s.EN,not(b,halt,1),2),notReset,3);
+ const dec=b.gate(44,{INS:s.INS},1),path=b.gate(49,{DATA:s.DATA,ARG:ref(dec,'ARG'),CLK:s.CLK,RESET:s.RESET},4),ctrl=b.gate(48,{MASK:ref(dec,'MASK'),ZERO:ref(path,'ZERO'),EN:active},2);
+ for(const name of ['WRITE','IMM','ADD','MEM','STORE'])b.wire(ref(ctrl,name),path,name);
+ const pc=b.gate(47,{TARGET:ref(dec,'ARG'),JUMP:ref(ctrl,'JUMP'),COND:b.c(0),ZERO:ref(path,'ZERO'),EN:active,HALT:b.c(0),CLK:s.CLK,RESET:s.RESET},4);
+ const hnext=and(b,or(b,halt,ref(ctrl,'HALT'),3),notReset,4);b.wire(hnext,haltFF,'D');
+ const emit=b.gate(24,{D:and(b,ref(ctrl,'EMIT'),notReset,3),CLK:s.CLK},5),read=b.gate(24,{D:and(b,ref(ctrl,'READ'),notReset,3),CLK:s.CLK},5);
+ const value=b.gate(27,{D:ref(path,'ACC'),WE:ref(ctrl,'EMIT'),CLK:s.CLK,RESET:s.RESET},5);
+ return {PC:ref(pc,'PC'),ACC:ref(path,'ACC'),VALUE:ref(value,'Q'),EMIT:ref(emit,'Q'),READ:ref(read,'Q'),HALT:halt};
+}
+{
+ const ins=executionInputs,outs=executionOutputs,b=new Circuit(ins,outs),signals=executionAssembly(b,b.i);
+ const cards=[{op:0,arg:0,DATA:7},{op:6,arg:2},{op:1,arg:0},{op:7,arg:2},{op:2,arg:5},{op:3,arg:0},{op:4,arg:1},{op:1,arg:0},{op:5,arg:4},{op:15,arg:0},{op:3,arg:0}];
+ const frames=cycles([{INS:word(15),RESET:1},...cards.map(c=>({INS:word(c.op,c.arg),DATA:c.DATA||0,RESET:0}))],{DATA:0,EN:1,RESET:0});
+ const expected=edgeExpected(frames,{pc:0,acc:0,value:0,emit:0,read:0,halt:0,mem:Array(16).fill(0)},(s,f)=>{
+  if(f.RESET)return {pc:0,acc:0,value:0,emit:0,read:0,halt:0,mem:Array(16).fill(0)};
+  s.emit=0;s.read=0;if(!f.EN||s.halt)return s;
+  const op=(f.INS>>>8)&15,arg=f.INS&255,old=s.acc;let next=(s.pc+1)&15;
+  if(op===0){s.acc=f.DATA;s.read=1;}else if(op===1)s.acc=arg;else if(op===2)s.acc=(old+arg)&255;
+  else if(op===3){s.value=old;s.emit=1;}else if(op===4)next=arg&15;else if(op===5&&old===0)next=arg&15;
+  else if(op===6)s.mem[arg&15]=old;else if(op===7)s.acc=s.mem[arg&15];else if(op===15)s.halt=1;
+  s.pc=next;return s;
+ },s=>({PC:s.pc,ACC:s.acc,VALUE:s.value,EMIT:s.emit,READ:s.read,HALT:s.halt}));
+ publish('真正执行一张指令',ins,outs,b.out(signals),frames,expected,'外部 INS 提供当前指令，电路自行译码、读写 ACC/RAM、更新 PC。VALUE、EMIT、READ、HALT 必须锁存刚执行的指令，不能在 PC 改变后丢失 OUT；HALT 保持到 RESET。全部时钟与目标均公开。',{symbol:'EXEC'});
+}
+const cpuInputs=[...P('CLK RESET LOAD'),port('ADDR',8),port('WORD',16),port('DATA',8)];
+const cpuOutputs=[port('VALUE',8),...P('EMIT READ HALT'),...P('PC ACC',8)];
+function cpuGraph(variant) {
+ const b=new Circuit(cpuInputs,cpuOutputs),enable=not(b,b.i.LOAD,1);
+ let exec,pc,signals,program;
+ if(variant===0) {
+  exec=b.gate(50,{DATA:b.i.DATA,EN:enable,CLK:b.i.CLK,RESET:b.i.RESET},4);pc=ref(exec,'PC');
+  program=b.gate(41,{LOADADDR:b.i.ADDR,WORD:b.i.WORD,PC:pc,LOAD:b.i.LOAD,CLK:b.i.CLK,RESET:b.i.RESET},2);
+  b.wire(ref(program,'INS'),exec,'INS');signals=Object.fromEntries(cpuOutputs.map(p=>[p.name,ref(exec,p.name)]));
+ } else {
+  // Allocate the real program graph, then close its PC feedback connection.
+  if(variant===1) {
+   program=b.gate(41,{LOADADDR:b.i.ADDR,WORD:b.i.WORD,LOAD:b.i.LOAD,CLK:b.i.CLK,RESET:b.i.RESET},1);
+   signals=executionAssembly(b,{INS:ref(program,'INS'),DATA:b.i.DATA,EN:enable,CLK:b.i.CLK,RESET:b.i.RESET});b.wire(signals.PC,program,'PC');
+  } else {
+   // Expand the program store into separate byte banks, exposing its real wiring.
+   const split=b.use('split16',{x:b.i.WORD},1),r=and(b,b.i.LOAD,b.i.RESET,1);
+   const lo=b.gate(39,{LOADADDR:b.i.ADDR,BYTE:ref(split,'lo'),LOAD:b.i.LOAD,CLK:b.i.CLK,RESET:r},2),hi=b.gate(39,{LOADADDR:b.i.ADDR,BYTE:ref(split,'hi'),LOAD:b.i.LOAD,CLK:b.i.CLK,RESET:r},2),join=b.use('join16',{lo:ref(lo,'BYTE'),hi:ref(hi,'BYTE')},3);
+   signals=executionAssembly(b,{INS:ref(join),DATA:b.i.DATA,EN:enable,CLK:b.i.CLK,RESET:b.i.RESET});b.wire(signals.PC,lo,'PC');b.wire(signals.PC,hi,'PC');
+  }
+ }
+ return b.out(signals);
+}
+const cpuPrograms=[
+ [{op:0,arg:0},{op:2,arg:5},{op:3,arg:0},{op:15,arg:0}],
+ [{op:1,arg:3},{op:3,arg:0},{op:2,arg:255},{op:5,arg:6},{op:4,arg:1},{op:15,arg:0},{op:15,arg:0}],
+ [{op:0,arg:0},{op:6,arg:0},{op:0,arg:0},{op:6,arg:1},{op:7,arg:0},{op:3,arg:0},{op:7,arg:1},{op:3,arg:0},{op:1,arg:0},{op:5,arg:12},{op:1,arg:99},{op:3,arg:0},{op:15,arg:0}]
+];
+const cpuGoals=[[8],[3,2,1],[7,11]],cpuData=[[3],[],[7,11]];
+for(let variant=0;variant<3;variant++) {
+ const expected=cpuGoals[variant].map(VALUE=>({VALUE})),graph=cpuGraph(variant);
+ publish(['第一台八位 CPU','让程序控制循环','存储、分支与完整 CPU'][variant],cpuInputs,cpuOutputs,graph,[],expected,
+  ['将程序存储、执行器与 PC 反馈装成真实 CPU。公开程序 IN → ADD 5 → OUT → HALT，公开输入 3，目标出货 8。指令卡可编辑，目标不会随编辑重算。',
+   '公开程序 LDI 3 → OUT → ADD 255 → JZ 6 → JMP 1 → HALT → HALT；目标按顺序出货 3、2、1，无外部输入。展开执行器接线，条件跳转必须由 ACC 的真实零检测驱动。',
+   '公开输入 7、11。程序 IN/STORE 0、IN/STORE 1、LOAD 0/OUT、LOAD 1/OUT、LDI 0、JZ 12，跳过 LDI 99/OUT 后 HALT；目标仅 7、11。用两组字节程序存储与自由接线的执行架构完成。'][variant]+' 统一装入 16 个指令槽（未用槽为 HALT），LOAD+RESET 清程序，执行 RESET 只复位 CPU。每轮 CLK=0/1，最多 128 轮；只比较真实 EMIT 的出货序列，不要求固定周期数。',
+  {symbol:['CPU','CPU↻','CPU₈'][variant],program:cpuPrograms[variant],inputValues:cpuData[variant],executionLimit:128,...(variant?{special:{description:`顶层最多 ${graph.nodes.length-1} 个部件，且不使用此前封装的整机 CPU 蓝图；基础模块可自由使用`,forbid:levels.slice(51).map(l=>l.unlock)}}:{})});
+}
+if(levels.length!==54)throw new Error('Campaign 必须有 54 个关卡');
+
+// The fixture drives pins only; the player's circuit executes instructions.
+function matches(output, expected) {
+ if(!output||!expected)return false;
+ return Object.entries(expected).every(([name,value])=>typeof output[name]==='number' && Number.isFinite(output[name]) && Math.abs(output[name]-value)<=1e-6);
+}
+function run(level,graph,playerLibrary={},options={}) {
+ const E=window.Engine,rows=[];let cost=0,ticks=0;
+ const result=(pass,error)=>({rows,pass:Boolean(pass&&rows.length),...(error?{error}:{}),cost,ticks});
+ if(!E)return result(false,'电路引擎尚未就绪');
+ try {
+  cost=E.cost(graph,playerLibrary);
+  const issues=E.checkGraph(graph,playerLibrary);
+  if(issues?.length)return result(false,Array.isArray(issues)?issues.join('；'):String(issues));
+  const simulator=E.createSimulator(graph,playerLibrary);simulator.reset();
+  function step(input) {
+   const frame=simulator.step(input);ticks+=Number(frame.ticks)||0;
+   if(frame.error)throw new Error(frame.error);
+   return frame;
+  }
+  if(!level.program) {
+   if(!level.frames.length||level.frames.length!==level.expected.length)return result(false,'公开样例为空或目标数量不同');
+   for(let i=0;i<level.frames.length;i++) {
+    const input=clone(level.frames[i]),frame=step(input),expected=clone(level.expected[i]);
+    rows.push({input,output:clone(frame.output||{}),expected,match:matches(frame.output,expected),values:frame.values,inputIndex:i});
+   }
+   return result(rows.every(r=>r.match));
+  }
+  const program=options.program===undefined?level.program:options.program;
+  const allowed=new Set([0,1,2,3,4,5,6,7,15]);
+  if(!Array.isArray(program)||!program.length||program.length>16||program.some(c=>!c||!allowed.has(c.op)||!Number.isInteger(c.arg)||c.arg<0||c.arg>255))return result(false,'指令卡须为 1～16 条；操作码须属于公开 ISA，操作数为 0～255 的整数');
+  const inputValues=level.inputValues||[];let cursor=0,halted=false,overflow=false;
+  const fixture={CLK:0,RESET:1,LOAD:1,ADDR:0,WORD:0,DATA:inputValues[0]??0};
+  step(fixture);step({...fixture,CLK:1});
+  for(let address=0;address<16;address++) {
+   const card=program[address]||{op:15,arg:0};
+   const load={...fixture,RESET:0,LOAD:1,ADDR:address,WORD:word(card.op,card.arg)};
+   step({...load,CLK:0});step({...load,CLK:1});
+  }
+  const reset={...fixture,LOAD:0,RESET:1,ADDR:0,WORD:0};step({...reset,CLK:0});step({...reset,CLK:1});
+  for(let cycle=0;cycle<(level.executionLimit||128);cycle++) {
+   const input={CLK:0,RESET:0,LOAD:0,ADDR:0,WORD:0,DATA:inputValues[cursor]??0},inputIndex=cursor;
+   step(input);const frame=step({...input,CLK:1}),output=frame.output||{};
+   for(const name of ['VALUE','EMIT','READ','HALT'])if(typeof output[name]!=='number'||!Number.isFinite(output[name]))throw new Error('CPU 缺少有效输出 '+name);
+   if(Math.abs(output.READ-1)<=1e-6)cursor++;
+   if(Math.abs(output.EMIT-1)<=1e-6) {
+    const index=rows.length,expected=level.expected[index]?clone(level.expected[index]):{};
+    const actual={VALUE:output.VALUE};
+    rows.push({input:{DATA:input.DATA,CLK:1,RESET:0,LOAD:0,ADDR:0,WORD:0,_cycle:cycle+1},output:actual,expected,match:Boolean(level.expected[index])&&matches(actual,expected),values:frame.values,inputIndex});
+    if(index>=level.expected.length){overflow=true;break;}
+   }
+   if(Math.abs(output.HALT-1)<=1e-6){halted=true;break;}
+  }
+  // Missing emissions fail by length; rows remain actual circuit emissions only.
+  const pass=!overflow&&halted&&rows.length===level.expected.length&&rows.every(r=>r.match);
+  return result(pass,overflow?'CPU 多出货了一项；目标序列之外的输出不能通过':!halted?'CPU 未在公开的 128 轮时钟上限内停止':undefined);
+ }catch(error){return result(false,error.message||String(error));}
+}
+return {levels,referenceLibrary,solution(index){const level=levels[index];if(!level)throw new Error('未知关卡');return clone(referenceLibrary[level.unlock].graph);},run,topics,isa:[{op:0,name:'IN'},{op:1,name:'LDI'},{op:2,name:'ADD'},{op:3,name:'OUT'},{op:4,name:'JMP'},{op:5,name:'JZ'},{op:6,name:'STORE'},{op:7,name:'LOAD'},{op:15,name:'HALT'}]};
+})();
+</script>
+<script>
+'use strict';
+(() => {
+const $ = id => document.getElementById(id);
+const clone = value => structuredClone(value);
+const esc = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const chapters = ['小小信号','分岔路口','记住这一刻','抽屉收纳','卡片工厂','小机器开工'];
+const stages = ['简单题','应用题','挑战题'];
+const key = 'bit-workshop-save-v1';
+const E = window.Engine, C = window.Campaign;
+if (!E || !C) { $('goalText').textContent = '游戏内核尚未完成初始化。'; return; }
+let state = {version:1,current:0,progress:{},graphs:{},library:{},programs:{},drafts:{}};
+let storageAvailable = true;
+try { const raw = localStorage.getItem(key); if (raw) state = validateSave(JSON.parse(raw)); } catch (error) { storageAvailable = false; }
+let currentLevel, graph, context = [], history = [], selected = null, selectedWire = -1, pending = null;
+let zoom = 1, worldWidth = 980, worldHeight = 680;
+let run = null, timer = null, calculation = null, runIndex = -1, playing = false, finished = false, toastTimer, saveTimer;
+const workerSource='const window=self;\n'+document.scripts[0].textContent+'\n'+document.scripts[1].textContent+'\nself.onmessage=({data})=>{postMessage(window.Campaign.run(window.Campaign.levels[data.level],data.graph,data.library,{program:data.program}));};';
+const workerURL=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'}));
+function calculate(level,g,library,program){return new Promise(resolve=>{const worker=new Worker(workerURL);calculation={worker,resolve};worker.onmessage=e=>{if(calculation?.worker!==worker)return;calculation=null;worker.terminate();resolve(e.data);};worker.onerror=e=>{if(calculation?.worker!==worker)return;calculation=null;worker.terminate();resolve({rows:[],pass:false,cost:0,ticks:0,error:e.message||'电路计算失败'});};worker.postMessage({level:level.id,graph:g,library,program});});}
+let programDraft = [], dragged = null;
+const levelNames = ['小影子','门槛守卫','反着来','双钥匙','随便一把','反向钥匙','独一份','好搭档','单数派对','二选一','整队换道','四岔路口','点名四人','分送包裹','点名八人','小算盘','接力算盘','长长算盘','记忆扣','橡皮扣','上锁的扣','小信箱','整排信箱','一键清空','踩点记住','全队踩点','踩点清空','写字匣','双层写字匣','双人储物柜','绕圈圈','大圈圈','走走停停','双抽屉','四格抽屉','十六格抽屉','整队配对','空空探测','两用算盘','卡片盒','双页卡片盒','锁好的卡片盒','卡片点名','拆开卡片','卡片分拣员','一步一格','跨格跳','停停跳跳','小指挥','数字管家','开工一小步','小机器开工','绕圈的机器','全能小机器'];
+const topicNames = ['影子与守卫','钥匙游戏','伙伴配对','换道游戏','分送包裹','算盘接力','记忆扣','信箱收件','踩准节拍','写字匣','绕圈计步','抽屉收纳','两用算盘','卡片收纳','卡片分拣','走格子','开工搭档','小机器'];
+const svgIcon = content => `<svg class="part-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${content}</svg>`;
+const path = d => `<path d="${d}"/>`, circle = (x,y,r=5) => `<circle cx="${x}" cy="${y}" r="${r}"/>`, box = (x,y,w,h,r=4) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`;
+const plus = path('M24 32h16M32 24v16'), clock = circle(32,32,21)+path('M32 18v14l10 6');
+const iconDrawings = [
+ [path('M9 23h39l-9-9M48 23l-9 9M9 44h39l-9-9M48 44l-9 9'),path('M10 45h44M15 45V20h17v25M32 32h17V14M43 20l6-6 6 6'),path('M12 15v32l-7-7M12 47l7-7M50 49V17l-7 7M50 17l7 7')],
+ [circle(17,19,8)+circle(47,19,8)+path('M17 27v12h30V27M32 39v15'),path('M10 14v20q0 10 22 10q22 0 22-10V14M32 44v10'),circle(17,17,7)+circle(47,17,7)+path('M17 24v13h30V24M32 37v7')+circle(32,51,6)],
+ [path('M11 14l42 36M53 14L11 50M25 32h14')+circle(11,14,5)+circle(53,14,5),circle(17,32,11)+circle(47,32,11)+path('M27 27h10M27 37h10'),circle(12,15,5)+circle(32,15,5)+circle(52,15,5)+path('M12 20v15h40V20M32 35v18M24 46l8 8 8-8')],
+ [path('M10 14h14l17 18H54M10 50h14l10-11')+circle(23,14,5),path('M8 12h13l22 20h12M8 24h12M8 40h12M8 52h13l12-13')+circle(22,12,5)+path('M48 26l6 6-6 6'),path('M8 10h13l22 22h12M8 24h12M8 40h13l12-8M8 54h13l12-11')+circle(21,10,5)],
+ [box(7,24,14,16)+path('M21 32h11M32 12v40M32 12h18M32 25h18M32 39h18M32 52h18'),circle(12,32,8)+path('M20 32h12M32 12v40M32 12h18M32 25h18M32 39h18M32 52h18')+circle(53,25,5),circle(32,32,11)+Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return path(`M${32+Math.cos(a)*12} ${32+Math.sin(a)*12}l${Math.cos(a)*12} ${Math.sin(a)*12}`);}).join('')],
+ [plus+circle(12,32,5)+circle(52,32,5)+path('M32 44v11'),plus+circle(12,18,5)+circle(12,46,5)+circle(52,32,5)+path('M17 18l5 5M17 46l5-5M32 44v11'),plus+box(7,8,50,48)+path('M13 13v5M23 13v5M41 13v5M51 13v5M13 47v4M23 47v4M41 47v4M51 47v4')],
+ [circle(24,32,15)+circle(41,32,15),circle(25,34,16)+circle(42,34,12)+path('M8 12h17l-6-6M25 12l-6 6'),circle(23,37,13)+circle(42,37,13)+box(22,9,20,17)+path('M27 9V6h10v3')],
+ [box(10,21,44,33)+path('M10 22l22 17 22-17M21 10h22'),box(7,24,50,30)+path('M7 24l25 16 25-16M13 17h38M19 10h26'),box(10,24,44,30)+path('M10 24l22 16 22-16M12 10h18l-6-6M30 10l-6 6')],
+ [clock,clock+path('M8 9h9M47 9h9M8 55h9M47 55h9'),clock+path('M5 17V6h11M5 6l9 9')],
+ [box(13,13,38,42)+path('M21 29h22M21 41h10M39 9l7 7-15 15-8 1 1-8Z'),box(8,14,36,40)+box(20,8,36,40)+path('M29 22h17M29 33h17'),box(6,14,52,40)+path('M32 14v40M13 27h12M39 27h12M13 41h12M39 41h12')],
+ [path('M16 13a23 23 0 1 1-6 28M16 13H5V3')+circle(32,32,5),path('M16 13a23 23 0 1 1-6 28M16 13H5V3')+circle(25,32,4)+circle(39,32,4),path('M16 13a23 23 0 1 1-6 28M16 13H5V3M24 23v18l17-9Z')],
+ [box(10,10,44,44)+path('M10 32h44M26 21h12M26 43h12'),box(10,10,44,44)+path('M10 32h44M32 10v44M17 21h8M39 21h8M17 43h8M39 43h8'),box(8,8,48,48)+path('M20 8v48M32 8v48M44 8v48M8 20h48M8 32h48M8 44h48')],
+ [path('M12 21h15v22H12M52 21H37v22h15M27 32h10'),circle(32,32,22)+circle(32,32,7),box(7,10,50,44)+path('M32 10v44M15 32h11M21 26v12M41 27l9 10M50 27l-9 10')],
+ [box(14,8,36,48)+path('M23 20h18M23 30h18M23 42h10'),box(8,15,33,41)+box(23,8,33,41)+path('M31 21h16M31 32h16'),box(10,12,37,44)+path('M19 24h17M19 34h9')+box(33,33,23,23)+path('M38 33v-7a7 7 0 0 1 14 0v7')],
+ [box(22,19,20,26)+path('M32 5v8M32 51v8M5 32h10M49 32h10M12 12l6 6M46 46l6 6M12 52l6-6M46 18l6-6'),box(12,8,39,47)+path('M13 31h37M25 14v10M33 14v10M25 39v10M33 39v10'),box(17,9,30,39)+path('M25 19h14M25 29h14M9 55h46M18 48v7M32 48v7M46 48v7')],
+ [box(7,38,14,16)+box(25,25,14,16)+box(43,12,14,16)+path('M10 20l35-9M38 5l8 6-4 9'),box(7,37,14,17)+box(25,37,14,17)+box(43,37,14,17)+path('M13 26Q32-3 51 26M44 23l7 3 3-7'),box(7,37,14,17)+box(25,37,14,17)+box(43,37,14,17)+path('M13 27Q30 4 43 17M38 17h8V9M49 8v15M57 8v15')],
+ [path('M13 51l33-33M40 9l15 14M10 17h16M18 9v16M42 41h13M48 35v12'),box(9,11,46,42)+path('M9 33h46M23 22h18M17 45h30')+circle(32,22,3),circle(32,32,23)+path('M26 20v24l18-12ZM11 32H3M53 32h8')],
+ [box(10,15,44,39,11)+circle(22,31,3)+circle(42,31,3)+path('M23 43q9 8 18 0M32 15V7')+circle(32,5,3),box(13,20,38,34,9)+circle(23,34,3)+circle(41,34,3)+path('M25 44h14M10 13Q32-1 54 15M48 9l6 6 3-7'),box(10,16,44,31,9)+circle(22,29,3)+circle(42,29,3)+path('M23 39q9 6 18 0M17 47v10h13V47M35 47v10h13V47M32 16V7M23 7h18')]
+];
+const partTints = ['#ffe29c','#bde6ca','#ebd0f0','#b8e3f1','#ffd2b1','#f9e5a0','#cbd9fa','#c6ead6','#b8e3ed','#e7d3ed','#ffe09c','#c5e1cf','#f6c4ac','#d2def8','#ead0e5','#c1e7df','#f6dda9','#b7e2c9'];
+const basicLooks = {
+ input:{name:'入口',help:'从这里拿到本关的数字。',icon:path('M8 14h48v40H8ZM8 34h15M29 21l13 13-13 13M19 34h23'),tint:'#bde6f4'},
+ output:{name:'出口',help:'把做好的数字交到这里。',icon:path('M8 14h48v40H8ZM14 34h22M29 23l12 11-12 11M41 34h15'),tint:'#ffd7ba'},
+ opamp:{name:'小哨兵',help:'蓝口＋比蓝口−大时，橙口送出1；否则送出0。接成回环时，也能原样跟随。',icon:path('M9 48h46M32 48V16M12 27l40-7M12 27l-6 13h12ZM52 20l-6 13h12Z')+circle(32,10,4),tint:'#ffe29c'},
+ mix:{name:'平衡器',help:'把两个蓝口的数取平均，从橙口送出。',icon:path('M10 13v17q0 12 22 12q22 0 22-12V13M32 42v13')+circle(10,13,4)+circle(54,13,4),tint:'#f5c7b1'},
+ ref:{name:'数字罐',help:'一直送出同一个数。选中积木可以调整这个数。',icon:box(15,17,34,38,9)+path('M12 10h40M23 28h18M32 21v14')+circle(32,44,4),tint:'#e4ccf0'},
+ resistor:{name:'直达桥',help:'不改数字，直接送到另一边。',icon:path('M6 46h52M12 46V31q20-29 40 0v15M12 31h40M25 22v24M39 22v24'),tint:'#d7e7c4'},
+ bit:{name:'小镊子',help:'从一束数字里挑出指定的一条。选中积木可以调整位置。',icon:path('M13 11l19 28 19-28M21 10l11 14 11-14M32 39v13')+circle(32,55,3),tint:'#f7d99e'}
+};
+for(const width of [8,16])for(const unpack of [false,true]){const type=(unpack?'unpack':'pack')+width;const dots=Array.from({length:width},(_,i)=>circle(8+(i%4)*6,9+Math.floor(i/4)*6,1.2)).join('');basicLooks[type]={name:(unpack?'散开':'收拢')+width,help:unpack?`把一束数字散成${width}条单独的线，编号从0开始。`:`把${width}条单独的线收成一束数字，编号从0开始。`,icon:dots+box(42,20,16,26)+path(unpack?'M41 32H19M25 26l-6 6 6 6':'M19 32h22M35 26l6 6-6 6'),tint:unpack?'#f8cdaf':'#bcdfe9'};}
+basicLooks.join16={name:'双束合拢',help:'把两束数字并成一束；上口放前半，下面放后半。',icon:box(6,9,14,17)+box(6,38,14,17)+box(43,17,15,30)+path('M20 18l15 14-15 14M35 32h8'),tint:'#c4deef'};
+basicLooks.split16={name:'双束拆开',help:'把一束数字分成两束；上口是前半，下面是后半。',icon:box(6,17,15,30)+box(44,9,14,17)+box(44,38,14,17)+path('M21 32h8M29 32l15-14M29 32l15 14'),tint:'#f5d0ba'};
+const basicShapes = {
+ opamp:['triangle','<path d="M14 7Q4 2 4 16V160Q4 174 16 168L150 95Q163 88 150 81Z"/>'],
+ mix:['hexagon','<path d="M35 4H125Q133 4 138 13L154 39Q156 43 156 50V126Q156 133 151 140L135 165Q130 172 122 172H38Q30 172 25 165L9 140Q4 133 4 126V50Q4 43 9 36L25 13Q30 4 35 4Z"/>'],
+ ref:['circle','<ellipse cx="80" cy="88" rx="76" ry="84"/>'],
+ resistor:['capsule','<rect x="4" y="4" width="152" height="168" rx="76"/>'],
+ bit:['diamond','<path d="M88 8Q80 0 72 8L8 80Q0 88 8 96L72 168Q80 176 88 168L152 96Q160 88 152 80Z"/>'],
+ pack8:['gather','<path d="M16 4H140Q156 4 156 20V156Q156 172 140 172H16Q4 172 4 158L25 94Q27 88 25 82L4 18Q4 4 16 4Z"/>'],
+ unpack8:['spread','<path d="M20 4H144Q156 4 156 18L135 82Q133 88 135 94L156 158Q156 172 144 172H20Q4 172 4 156V20Q4 4 20 4Z"/>'],
+ join16:['merge','<path d="M20 4H117Q126 4 132 13L153 77Q159 88 153 99L132 163Q126 172 117 172H20Q4 172 4 156V20Q4 4 20 4Z"/>'],
+ split16:['fork','<path d="M43 4H140Q156 4 156 20V156Q156 172 140 172H43Q34 172 28 163L7 99Q1 88 7 77L28 13Q34 4 43 4Z"/>']
+};
+basicShapes.pack16=basicShapes.pack8;basicShapes.unpack16=basicShapes.unpack8;
+function shapeMarkup(type){const shape=basicShapes[type];return shape?`<svg class="node-shape" data-shape="${shape[0]}" viewBox="0 0 160 176" preserveAspectRatio="none" aria-hidden="true">${shape[1]}</svg>`:'';}
+function basicPortText(n,p,dir,i){
+ if(n.type==='opamp')return dir==='out'?'结果':p.name==='a'?'输入＋':'输入−';
+ if(n.type==='mix')return dir==='out'?'平均值':`数字${i+1}`;
+ if(n.type==='ref')return '固定数';
+ if(n.type==='resistor')return dir==='out'?'原样送出':'收到数字';
+ if(n.type==='bit')return dir==='out'?`第${n.params?.index??0}位`:'整束数字';
+ if(/^(?:unpack|pack)(8|16)$/.test(n.type)){const width=Number(n.type.match(/\d+$/)[0]);return p.width>1?`${width}位数字`:`第${i}位`;}
+ return p.name==='lo'?'前8位':p.name==='hi'?'后8位':'16位数字';
+}
+function basicIOMarkup(n){
+ if(!basicShapes[n.type])return '';const d=def(n);return `<div class="basic-io">${[['inputs','输入','in'],['outputs','输出','out']].map(([key,label,dir])=>{const ports=d[key];return `<div class="io-row"><strong>${label}</strong><div class="io-values">${ports.length>4?`<span class="io-port">${portBadge(ports[0],0,dir,n.type)}第0～第${ports.length-1}位，0/1，从上往下</span>`:ports.map((p,i)=>`<span class="io-port">${portBadge(p,i,dir,n.type)}${esc(basicPortText(n,p,dir,i))}${p.acceptWidths||p.width>1?`（${p.acceptWidths?.join('或')||p.width}条线）`:''}</span>`).join('')||'<span>不需要输入</span>'}</div></div>`;}).join('')}</div>`;
+}
+const partLevels = new Map(C.levels.map(level=>[level.unlock,level.id]));
+function look(type){if(basicLooks[type])return {...basicLooks[type],icon:svgIcon(basicLooks[type].icon)};const id=partLevels.get(type);return id===undefined?{name:'陌生积木',help:'这块积木暂时不可用。',icon:svgIcon(box(12,12,40,40)+path('M24 25q8-10 16 0q0 7-8 10M32 44h.1')),tint:'#e6e5d5'}:{name:levelNames[id],help:`你在第${id+1}关拼出的积木。打开它可以继续优化。`,icon:svgIcon(iconDrawings[Math.floor(id/3)][id%3]),tint:partTints[Math.floor(id/3)]};}
+const wordPairs = [...C.levels.map((level,i)=>[level.title,levelNames[i]]),['D 锁存器','小信箱'],['主从触发器','踩点信箱'],['全加器','接力算盘'],['半加器','小算盘'],['运放','小哨兵'],['比较器','小哨兵'],['电阻直通','直达桥'],['等值电阻网络','平衡器'],['参考电平','固定数字'],['电平','数字'],['锁存器','记忆盒'],['寄存器','写字匣'],['触发器','踩点盒'],['选择器','换道器'],['译码器','分拣器'],['加法器','算盘'],['逻辑门','钥匙积木'],['二进制','0和1'],['负反馈','回环'],['反馈','回环'],['虚短','原样跟随'],['饱和比较','只给出0或1'],['上升沿','节拍从0变1'],['时钟','节拍'],['使能','开关'],['位宽','线束大小'],['八位总线','八条线的数字束'],['数字总线','数字束'],['总线','线束'],['低字节','前半束'],['高字节','后半束'],['字节','格'],['进位','多出来的1'],['置位','记住1'],['清零','擦成0'],['门控','开关'],['NAND','反向钥匙'],['XNOR','好搭档'],['XOR','独一份'],['NOT','反着来'],['AND','双钥匙'],['OR','随便一把'],['RAM','抽屉'],['ALU','两用算盘'],['CPU','小机器'],['SR','记忆扣'],['IN','拿一个数'],['LDI','放入数字'],['ADD','加一加'],['OUT','交出数字'],['JMP','跳到卡片'],['JZ','为零就跳'],['STORE','存到抽屉'],['LOAD','从抽屉拿'],['HALT','收工']].sort((a,b)=>b[0].length-a[0].length);
+function friendly(text){return wordPairs.reduce((value,[from,to])=>/^[A-Z]+$/.test(from)?value.replace(new RegExp(`(?<![A-Za-z0-9_])${from}(?![A-Za-z0-9_])`,'g'),()=>to):value.replaceAll(from,to),String(text));}
+function portMark(p,index,type){if(type==='opamp'&&['a','b'].includes(p.name))return p.name==='a'?'＋':'−';const marks={CLK:circle(12,12,8)+path('M12 7v5l4 2'),RESET:path('M5 8a8 8 0 1 1-1 8M5 8H1V3'),E:path('M7 4v16l13-8Z'),EN:path('M7 4v16l13-8Z'),WE:path('M4 17l1-5L16 1l6 6-11 11-7 1ZM13 4l6 6'),LOAD:path('M4 16v5h16v-5M12 2v13M7 10l5 5 5-5'),READ:path('M4 16v5h16v-5M12 2v13M7 7l5-5 5 5'),EMIT:path('M3 12h17M14 6l6 6-6 6'),HALT:box(5,5,14,14,2)};if(marks[p.name])return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${marks[p.name]}</svg>`;const numbered=p.name.match(/^(?:b|d)(\d+)$/);return numbered?numbered[1]:String(index+1);}
+function portBadge(p,index,direction,type=''){return `<span class="port-face ${direction==='out'?'send':'receive'} ${(p.width||1)>1?'bundle':''}" aria-hidden="true"><span class="port-glyph">${portMark(p,index,type)}</span></span>`;}
+function portName(p,index,type=''){if(type==='opamp'&&p.name==='a')return '＋';if(type==='opamp'&&p.name==='b')return '−';return ({CLK:'节拍',RESET:'擦除',E:'开关',EN:'开关',WE:'写入',LOAD:'放入',READ:'拿取',EMIT:'出货',HALT:'收工'})[p.name]||String(index+1);}
+function goalMarkup(level){const names=[...level.inputs.map((p,i)=>({p,i,dir:'out'})),...level.outputs.map((p,i)=>({p,i,dir:'in'}))];const unique=[...new Map(names.map(item=>[item.p.name,item])).values()];const pattern=unique.map(({p})=>p.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).sort((a,b)=>b.length-a.length).join('|');const text=level.description;if(!pattern)return esc(friendly(text));const re=new RegExp(`(?<![A-Za-z0-9_])(${pattern})(?![A-Za-z0-9_])`,'g');let offset=0,html='';for(const match of text.matchAll(re)){const item=unique.find(({p})=>p.name===match[0]);html+=esc(friendly(text.slice(offset,match.index)))+`<span class="goal-port" role="img" aria-label="${item.dir==='out'?'入口':'出口'} ${esc(portName(item.p,item.i))}">${portBadge(item.p,item.i,item.dir)}</span>`;offset=match.index+match[0].length;}return html+esc(friendly(text.slice(offset)));}
+function validateSave(data) {
+ if (!data || data.version !== 1 || !Number.isInteger(data.current) || data.current < 0 || data.current >= C.levels.length) throw new Error('存档版本或关卡编号不正确');
+ for (const field of ['progress','graphs','library','programs']) if (!data[field] || typeof data[field] !== 'object' || Array.isArray(data[field])) throw new Error('存档结构不完整');
+ const forbidden = new Set(['__proto__','prototype','constructor']);
+ function inspect(value, depth=0) { if (depth > 40) throw new Error('存档嵌套过深'); if (value && typeof value === 'object') { for (const [name,child] of Object.entries(value)) { if (forbidden.has(name)) throw new Error('存档包含非法字段'); inspect(child,depth+1); } } }
+ inspect(data);
+ for (const [id,g] of Object.entries(data.graphs)) { if (!/^\d+$/.test(id) || Number(id)>=C.levels.length) throw new Error('未知关卡'); validateGraphData(g); }
+ for (const [id,b] of Object.entries(data.library)) { const level=C.levels.find(level=>level.unlock===id);if (!level || !b || b.levelId!==level.id || typeof b.name!=='string' || b.name.length>120) throw new Error('未知蓝图');const samePorts=(actual,expected)=>Array.isArray(actual)&&actual.length===expected.length&&actual.every((p,i)=>p&&p.name===expected[i].name&&(p.width??1)===(expected[i].width??1));if(!samePorts(b.inputs,level.inputs)||!samePorts(b.outputs,level.outputs))throw new Error('蓝图端口与原关卡不一致');validateGraphData(b.graph); }
+ for (const [id,p] of Object.entries(data.progress)) if (!/^\d+$/.test(id) || Number(id)>=C.levels.length || !Array.isArray(p.stars) || p.stars.length!==3 || p.stars.some(v=>typeof v!=='boolean')) throw new Error('星级数据不正确');
+ for (const [id,p] of Object.entries(data.programs)) if (!/^\d+$/.test(id) || !C.levels[Number(id)]?.program || !Array.isArray(p) || p.length<1 || p.length>16 || p.some(card=>!card || !C.isa.some(o=>o.op===card.op) || !Number.isInteger(card.arg) || card.arg<0 || card.arg>255)) throw new Error('指令卡不正确');
+ if(data.drafts){if(typeof data.drafts!=='object'||Array.isArray(data.drafts))throw new Error('蓝图草稿不正确');for(const [id,g] of Object.entries(data.drafts)){if(!Object.hasOwn(data.library,id))throw new Error('草稿缺少原始蓝图');validateGraphData(g);}}
+ return {version:1,current:data.current,progress:data.progress,graphs:data.graphs,library:data.library,programs:data.programs,drafts:data.drafts||{}};
+}
+function validateGraphData(g) { if (!g || !Array.isArray(g.nodes) || !Array.isArray(g.wires) || g.nodes.length>500 || g.wires.length>4000) throw new Error('电路数据不正确或过大'); const ids=new Set(),unsafe=new Set(['__proto__','prototype','constructor']);const safeName=v=>typeof v==='string'&&v.length>0&&v.length<=80&&!unsafe.has(v); for (const n of g.nodes) { if (!n || !safeName(n.id) || !safeName(n.type) || !Number.isFinite(n.x) || !Number.isFinite(n.y) || Math.abs(n.x)>100000 || Math.abs(n.y)>100000 || ids.has(n.id)) throw new Error('部件数据不正确'); if(n.params?.ports&&(!Array.isArray(n.params.ports)||n.params.ports.length>32||n.params.ports.some(p=>!p||!safeName(p.name)||!Number.isInteger(p.width)||p.width<1||p.width>16)))throw new Error('端口数据不正确'); ids.add(n.id); } for (const w of g.wires) if (!w?.from || !w?.to || !safeName(w.from.port) || !safeName(w.to.port) || !ids.has(w.from.node) || !ids.has(w.to.node)) throw new Error('连接数据不正确'); }
+function notify(text) { $('toast').textContent=friendly(text); $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3500); }
+function save() { clearTimeout(saveTimer); saveTimer=setTimeout(()=>{ try { localStorage.setItem(key,JSON.stringify(state)); storageAvailable=true; } catch(error) { storageAvailable=false; notify('浏览器无法保存，请通过存档菜单导出备份。'); } },150); }
+function def(node) { if(node.type==='input') return {name:'输入',inputs:[],outputs:node.params?.ports||currentLevel.inputs,symbol:'→',cost:0}; if(node.type==='output') return {name:'输出',inputs:node.params?.ports||currentLevel.outputs,outputs:[],symbol:'→',cost:0}; return E.def(node.type,state.library); }
+function baseGraph(level) { return {nodes:[{id:'in',type:'input',x:0,y:0,params:{ports:clone(level.inputs)}},{id:'out',type:'output',x:0,y:0,params:{ports:clone(level.outputs)}}],wires:[]}; }
+function isUnlocked(id){return id===0||C.levels.slice(0,id).every(l=>state.progress[l.id]?.stars?.[0]);}
+function loadLevel(id) { stop(); if (!C.levels[id]) return;selectTab('canvas'); if(!isUnlocked(id)) { notify('先按顺序通过前面的关卡，获得功能星即可继续。'); return; } currentLevel=C.levels[id]; state.current=id; context=[]; graph=clone(state.graphs[id]||baseGraph(currentLevel)); history=[]; selected=null; selectedWire=-1; pending=null; run=null; runIndex=-1; finished=false; zoom=1; persistGraph(); renderAll(); $('viewport').scrollTo(0,0); save(); }
+function persistGraph() { if(context.length) state.drafts[context.at(-1).key]=clone(graph); else state.graphs[state.current]=clone(graph); }
+function checkpoint() { history.push(clone(graph)); if(history.length>50)history.shift(); }
+function changed() { stop(); run=null;runIndex=-1;finished=false;persistGraph();save();renderBoard();renderResults();renderAchievements();$('resultStatus').textContent='等待运行'; }
+function portDef(node,port,direction) { return (def(node)?.[direction==='out'?'outputs':'inputs']||[]).find(p=>p.name===port); }
+function renderAll() { $('levelNumber').textContent=String(currentLevel.id+1).padStart(2,'0'); $('levelTitle').textContent=levelNames[currentLevel.id]; $('levelChapter').textContent=`第 ${Math.floor(currentLevel.id/9)+1} 章 / ${chapters[Math.floor(currentLevel.id/9)]} · ${topicNames[Math.floor(currentLevel.id/3)]}`; $('stageLabel').textContent=stages[currentLevel.id%3]; $('goalText').innerHTML=goalMarkup(currentLevel); $('programButton').hidden=!currentLevel.program; const completed=Object.values(state.progress).filter(p=>p.stars?.[0]).length; $('progressLabel').textContent=`${completed} / ${C.levels.length}`; $('progressFill').style.width=`${completed/C.levels.length*100}%`; if(!run)$('resultStatus').textContent='等待运行';renderStars();renderInput();renderBoard();renderPalette();renderResults();renderAchievements();renderBreadcrumbs(); }
+function renderStars() { const stars=state.progress[currentLevel.id]?.stars||[false,false,false]; $('levelStars').innerHTML=stars.map(s=>s?'<span class="earned">★</span>':'☆').join('');$('levelStars').setAttribute('aria-label',`已获得 ${stars.filter(Boolean).length} 颗星`); }
+function frameEntries() { if (currentLevel.program) return (currentLevel.inputValues||[]).map(DATA=>({DATA})); return currentLevel.frames||[]; }
+function renderInput() { const frames=frameEntries(); $('inputCount').textContent=`${frames.length} 项公开输入`; $('inputList').innerHTML=frames.map((f,i)=>`<div class="sample-row" data-sample="${i}"><span class="sample-index">${String(i+1).padStart(2,'0')}</span>${Object.entries(f).filter(([name])=>name!=='_phase').map(([name,v])=>{const index=Math.max(0,currentLevel.inputs.findIndex(p=>p.name===name)),p=currentLevel.inputs[index]||{name,width:8};return `<div class="sample-value" role="group" aria-label="入口 ${esc(portName(p,index))}">${portBadge(p,index,'out')}<span class="value-tile" style="--blk:${blockColor(v,p.width||1)}">${esc(format(v))}</span></div>`;}).join('')}</div>`).join('') || '<p class="empty-state">这组卡片自带数字，不需要从入口拿取。</p>'; if(currentLevel.program){$('inputFoot').innerHTML='<span class="clk-lamp" id="clkLamp"><i></i>节拍 CLK</span> 点击「指令卡」查看全部卡片。你的小机器负责拿取数字，按出货顺序验收。';}else{$('inputFoot').textContent='这里只检查公开的样例。节拍标记从0变1时，部分积木会记住新的数字。';} }
+function expectedRows() { const expect=currentLevel.expected||[]; return expect.map(e=>typeof e==='object'&&e!==null?e:{VALUE:e}); }
+function format(value) { if(value===undefined || value===null || Number.isNaN(value))return '—'; if(Array.isArray(value))return value.join(' '); return typeof value==='number'?(Number.isInteger(value)?String(value):Number(value.toFixed(3)).toString()):String(value); }
+function outputMarkup(obj) { if(!obj)return '—';const entries=Object.entries(obj).filter(([k])=>!k.startsWith('_'));return entries.length===1?esc(format(entries[0][1])):entries.map(([name,value])=>{const index=Math.max(0,currentLevel.outputs.findIndex(p=>p.name===name)),p=currentLevel.outputs[index]||{name};return `<span class="result-value" role="group" aria-label="出口 ${esc(portName(p,index))}">${portBadge(p,index,'in')}<span>${esc(format(value))}</span></span>`;}).join(''); }
+function renderResults() { const expected=expectedRows(); const rows=run?.rows||[]; const max=Math.max(expected.length,rows.length); $('resultList').innerHTML=Array.from({length:max},(_,i)=>{const row=rows[i],missing=finished&&!!run&&!row&&i<expected.length,visible=i<=runIndex||missing;return `<div class="result-row ${visible?(row?.match?'ok':'bad'):''} ${i===runIndex?'active':''} ${playing&&i===runIndex?'shipping':''}" data-result="${i}"><span class="sample-index">${String(i+1).padStart(2,'0')}</span><span class="actual">${missing?'未出货':visible?outputMarkup(row?.output):'—'}</span><span class="expected">${outputMarkup(row?.expected||expected[i])}</span></div>`;}).join(''); }
+function renderAchievements() { const stars=state.progress[currentLevel.id]?.stars||[false,false,false]; const special=currentLevel.special||{maxParts:12}; const desc=special.description||(special.forbid?.length?`不使用 ${special.forbid.map(t=>look(t).name).join('、')}`:`顶层最多 ${special.maxParts??12} 个部件`); $('achievementList').innerHTML=[['功能星','当前公开输出全部正确'],['成本星',`基础成本 ≤ ${currentLevel.costLimit??'—'}`],['巧思星',desc]].map(([name,detail],i)=>`<div class="achievement ${stars[i]?'earned':''}"><span class="achievement-mark">${stars[i]?'★':'☆'}</span><div><strong>${name}</strong>${esc(friendly(detail))}</div></div>`).join(''); }
+function portMarkup(n,p,dir,i) {
+ if(!p)return '';const v=look(n.type),widthText=p.acceptWidths?.join('或')||p.width||1,connected=graph.wires.some(w=>dir==='out'?w.from.node===n.id&&w.from.port===p.name:w.to.node===n.id&&w.to.port===p.name);
+ return `<button class="port ${dir==='out'?'output':'input'} ${(p.width||1)>1?'bus-port':''} ${connected?'connected':''} ${pending?.node===n.id&&pending?.port===p.name&&pending?.direction===dir?'pending':''}" data-node="${esc(n.id)}" data-port="${esc(p.name)}" data-direction="${dir}" ${basicShapes[n.type]?`aria-describedby="part-port-${esc(n.id)}-${dir}-${i}"`:''} aria-label="${esc(v.name)} ${dir==='out'?'送出':'接收'} ${esc(portName(p,i,n.type))}，${widthText}条线" title="${dir==='out'?'橙菱送出':'蓝圆接收'} · ${esc(portName(p,i,n.type))} · ${widthText}条线">${portBadge(p,i,dir,n.type)}</button>`;
+}
+function renderDocks() {
+ for(const [type,id,dir] of [['input','inputDock','out'],['output','outputDock','in']]){const dock=$(id),top=dock.scrollTop;dock.innerHTML=`<div class="dock-pins">${graph.nodes.filter(n=>n.type===type).flatMap(n=>(def(n)[dir==='out'?'outputs':'inputs']||[]).map((p,i)=>portMarkup(n,p,dir,i))).join('')}</div>`;dock.scrollTop=top;}
+}
+function nodeMarkup(n) {
+ if(['input','output'].includes(n.type))return '';const d=def(n),v=look(n.type);if(!d)return '';const ins=d.inputs||[],outs=d.outputs||[],count=Math.max(ins.length,outs.length);
+ const value=run?.rows?.[runIndex]?.values?.[n.id],cost=E.cost({nodes:[n],wires:[]},state.library),shape=shapeMarkup(n.type);
+ const label=(p,dir,i)=>shape&&p?`<span class="basic-port-label ${dir}" id="part-port-${esc(n.id)}-${dir}-${i}">${esc(basicPortText(n,p,dir,i))}</span>`:'';
+ return `<article class="node ${shape?'basic-part':''} ${selected===n.id?'selected':''} ${state.library[n.type]?'blueprint':''} ${runIndex>=0?'running':''}" data-node-id="${esc(n.id)}" data-type="${esc(n.type)}" style="--part-fill:${v.tint};left:${n.x}px;top:${n.y}px">${shape}<svg class="mill-arc" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19"/></svg><div class="node-header"><button class="node-handle" data-handle="${esc(n.id)}" aria-label="移动 ${esc(v.name)}，也可使用方向键" title="${esc(v.name+' · '+v.help)}">${v.icon}</button><span class="node-cost" aria-label="成本 ${cost}">${cost}</span>${state.library[n.type]?`<button class="node-edit" data-open="${esc(n.type)}" aria-label="打开 ${esc(v.name)} 蓝图">↗</button>`:''}</div><div class="node-body">${n.type==='ref'||n.type==='bit'?`<span class="node-setting">${esc(format(n.type==='ref'?n.params?.value??.5:n.params?.index??0))}</span>`:''}${Array.from({length:count},(_,i)=>`<div class="pin-row">${portMarkup(n,ins[i],'in',i)}${label(ins[i],'in',i)}<span class="live-value">${value&&outs[i]?esc(format(value[outs[i].name])):''}</span>${label(outs[i],'out',i)}${portMarkup(n,outs[i],'out',i)}</div>`).join('')}</div></article>`;
+}
+function renderBoard() { const parts=graph.nodes.filter(n=>!['input','output'].includes(n.type));$('nodes').innerHTML=parts.map(nodeMarkup).join('');renderDocks();worldWidth=Math.max(980,...parts.map(n=>n.x+190));worldHeight=Math.max(680,...parts.map(n=>n.y+($('nodes').querySelector(`[data-node-id="${CSS.escape(n.id)}"]`)?.offsetHeight||120+Math.max(def(n)?.inputs?.length||0,def(n)?.outputs?.length||0)*40)+40));$('world').style.width=`${worldWidth}px`;$('world').style.height=`${worldHeight}px`;setZoom(zoom);let cost=0;try{cost=E.cost(graph,state.library)}catch{} $('costValue').textContent=format(cost);$('deleteButton').disabled=!(selected || selectedWire>=0);$('undoButton').disabled=!history.length;renderInspector(); }
+function setZoom(value,center) { const viewport=$('viewport'); const old=zoom; zoom=Math.max(.35,Math.min(1.7,value));$('world').style.transform=`scale(${zoom})`;$('canvasSize').style.width=`${worldWidth*zoom}px`;$('canvasSize').style.height=`${worldHeight*zoom}px`;if(center){viewport.scrollLeft=(viewport.scrollLeft+center.x)*zoom/old-center.x;viewport.scrollTop=(viewport.scrollTop+center.y)*zoom/old-center.y;}renderWires(); }
+function portPosition(end,direction,space='world') { const node=graph.nodes.find(n=>n.id===end.node);if(!node)return {x:0,y:0};const pin=$('workbench').querySelector(`.port[data-node="${CSS.escape(end.node)}"][data-port="${CSS.escape(end.port)}"][data-direction="${direction}"]`);if(!pin)return {x:node.x,y:node.y};const rect=pin.getBoundingClientRect(),surface=$(space),origin=surface.getBoundingClientRect(),scale=space==='world'?zoom:1;return {x:(rect.left+rect.width/2-origin.left-surface.clientLeft)/scale,y:(rect.top+rect.height/2-origin.top-surface.clientTop)/scale}; }
+function wirePath(a,b) {const bend=Math.max(35,Math.abs(b.x-a.x)*.45);return `M ${a.x} ${a.y} C ${a.x+bend} ${a.y}, ${b.x-bend} ${b.y}, ${b.x} ${b.y}`;}
+function renderWires() {
+ const internal=[],edges=[],endpoints=new Set(graph?.nodes.filter(n=>['input','output'].includes(n.type)).map(n=>n.id));
+ for(const [i,w] of (graph?.wires||[]).entries()){const edge=endpoints.has(w.from.node)||endpoints.has(w.to.node),space=edge?'workbench':'world',a=portPosition(w.from,'out',space),b=portPosition(w.to,'in',space),path=wirePath(a,b),hit=edge?wirePath({x:a.x+22,y:a.y},{x:b.x-22,y:b.y}):path;(edge?edges:internal).push(`<path class="wire ${i===selectedWire?'selected':''} ${playing?'live':''}" d="${path}" data-wire="${i}"/><path class="wire-hit" d="${hit}" data-wire="${i}" tabindex="0" role="button" aria-label="连接 ${esc(w.from.port)} 到 ${esc(w.to.port)}，点击选中后删除"/>`);}
+ $('wires').innerHTML=internal.join('');$('dockWires').innerHTML=edges.join('');
+ if(flow&&playing)buildWireBlocks();
+}
+function renderSelection(){document.querySelectorAll('.node').forEach(el=>el.classList.toggle('selected',el.dataset.nodeId===selected));document.querySelectorAll('.port').forEach(el=>el.classList.toggle('pending',pending?.node===el.dataset.node&&pending?.port===el.dataset.port&&pending?.direction===el.dataset.direction));$('deleteButton').disabled=!(selected||selectedWire>=0);renderWires();renderInspector();}
+function renderInspector() { const node=graph.nodes.find(n=>n.id===selected);if(!node){$('selectionInfo').textContent=selectedWire>=0?'已选中连接 · 点击 × 删除':'点选图标查看用途 · 双击积木打开内部';return;}const d=look(node.type);$('selectionInfo').innerHTML=`<div class="inspector"><span title="${esc(d.help)}">${d.icon}${esc(d.name)}</span>${node.type==='ref'?`<label>数字 <select class="field" id="refValue">${[0,.25,.5,.75,1].map(v=>`<option value="${v}" ${v===(node.params?.value??.5)?'selected':''}>${v}</option>`).join('')}</select></label>`:''}${node.type==='bit'?`<label>位置 <select class="field" id="bitIndex">${Array.from({length:16},(_,i)=>`<option ${i===(node.params?.index??0)?'selected':''}>${i}</option>`).join('')}</select></label>`:''}${state.library[node.type]?`<button class="field" data-open="${esc(node.type)}">编辑内部 ↗</button>`:''}<span class="sr-only">已选中，可以点击空白网格移动</span></div>${basicIOMarkup(node)}<p class="part-help">${state.library[node.type]?goalMarkup(C.levels[partLevels.get(node.type)]):esc(d.help)}</p>`; $('refValue')?.addEventListener('change',e=>{checkpoint();node.params={...node.params,value:Number(e.target.value)};changed();});$('bitIndex')?.addEventListener('change',e=>{checkpoint();node.params={...node.params,index:Number(e.target.value)};changed();}); }
+function availableTypes() { const basics=['opamp','mix','ref']; if(E.def('resistor',state.library))basics.push('resistor'); const advanced=currentLevel.inputs.some(p=>(p.width||1)>1)||currentLevel.outputs.some(p=>(p.width||1)>1)||currentLevel.id>=10; if(advanced)for(const t of ['pack8','unpack8','join16','split16','pack16','unpack16','bit'])if(E.def(t,state.library))basics.push(t); const exclude=new Set(context.map(c=>c.key));return [...basics,...Object.keys(state.library).filter(t=>!exclude.has(t)&&state.library[t].levelId<currentLevel.id)]; }
+function renderPalette() { const types=availableTypes();const display=types.length>12?[...types.filter(t=>!state.library[t]).slice(0,5),...types.filter(t=>state.library[t]).slice(-6)]:types; $('palette').innerHTML=display.map(type=>{const d=E.def(type,state.library);if(!d)return '';let cost=0;try{cost=E.cost({nodes:[{id:'p',type}],wires:[]},state.library)}catch{} const v=look(type);return `<button class="palette-card ${basicShapes[type]?'basic-part':''} ${state.library[type]?'blueprint':''}" data-type="${esc(type)}" style="--part-fill:${v.tint}" aria-label="添加 ${esc(v.name)}，成本${cost}" title="${esc(v.name+' · '+v.help)}">${shapeMarkup(type)}<span class="palette-symbol">${v.icon}</span><span class="palette-cost" aria-hidden="true">${cost}</span></button>`;}).join(''); $('palette').insertAdjacentHTML('beforeend',`<button class="palette-card" data-all-components aria-label="查看全部可用积木" title="全部积木"><span class="palette-symbol">${svgIcon(box(8,8,18,18)+box(38,8,18,18)+box(8,38,18,18)+box(38,38,18,18))}</span><span class="palette-cost" aria-hidden="true">${types.length}</span></button>`); $('paletteNote').textContent=`${types.length} 种积木 · 指向图标查看用途 · 角标是成本`; }
+function showComponents(){const query=$('componentSearch').value.trim().toLowerCase();$('componentList').innerHTML=availableTypes().filter(t=>{const d=E.def(t,state.library);return (look(t).name+' '+d.name+' '+t).toLowerCase().includes(query);}).map(t=>{const d=E.def(t,state.library);let cost=0;try{cost=E.cost({nodes:[{id:'p',type:t}],wires:[]},state.library)}catch{}const v=look(t);return `<button class="library-item ${basicShapes[t]?'basic-part':''}" data-add-component="${esc(t)}" data-type="${esc(t)}" style="--part-fill:${v.tint}" aria-label="添加 ${esc(v.name)}，成本${cost}" title="${esc(v.name+' · '+v.help)}">${shapeMarkup(t)}${v.icon}<span class="part-stamp" aria-hidden="true">${cost}</span></button>`;}).join('')||'<p class="empty-state">没有匹配的部件。</p>';}
+$('componentSearch').oninput=showComponents;$('componentList').onclick=e=>{const b=e.target.closest('[data-add-component]');if(b){$('componentDialog').close();selectTab('canvas');addNode(b.dataset.addComponent);}};
+function addNode(type,pos) { if(!availableTypes().includes(type))return;checkpoint(); const id=`n${Date.now().toString(36)}${Math.random().toString(36).slice(2,5)}`;const viewport=$('viewport');const offset=graph.nodes.filter(n=>!['input','output'].includes(n.type)).length;const mobile=matchMedia('(max-width:760px)').matches;const compact=viewport.clientWidth<560;const previous=graph.nodes.filter(n=>!['input','output'].includes(n.type)).slice(-2);const p=pos||(compact?{x:30+(offset%2)*170,y:offset<2?60:Math.max(...previous.map(n=>n.y+($('nodes').querySelector(`[data-node-id="${CSS.escape(n.id)}"]`)?.offsetHeight||180)))+40}:{x:280+(offset%2)*190,y:100+Math.floor(offset/2)*210});graph.nodes.push({id,type,x:Math.max(30,Math.round(p.x/20)*20),y:Math.max(20,Math.round(p.y/20)*20),params:type==='ref'?{value:.5}:type==='bit'?{index:0}:{}});selected=id;pending=null;changed();const placed=graph.nodes.at(-1);const element=$('nodes').querySelector(`[data-node-id="${CSS.escape(placed.id)}"]`);const right=(placed.x+136)*zoom,bottom=(placed.y+(element?.offsetHeight||180))*zoom;if(placed.x*zoom<viewport.scrollLeft)viewport.scrollLeft=placed.x*zoom-20;else if(right>viewport.scrollLeft+viewport.clientWidth)viewport.scrollLeft=right-viewport.clientWidth+20;if(placed.y*zoom<viewport.scrollTop)viewport.scrollTop=placed.y*zoom-20;else if(bottom>viewport.scrollTop+viewport.clientHeight)viewport.scrollTop=bottom-viewport.clientHeight+20;notify(`已添加 ${look(type).name}。选中积木可查看用途。`); }
+function connect(a,b) { if(a.direction===b.direction) {pending=b;renderSelection();notify('请选择一个输出端口和一个输入端口。');return;}const from=a.direction==='out'?a:b,to=a.direction==='in'?a:b;const fromNode=graph.nodes.find(n=>n.id===from.node),toNode=graph.nodes.find(n=>n.id===to.node);const f=portDef(fromNode,from.port,'out'),t=portDef(toNode,to.port,'in');if(!f||!t)return; if((f.width||1)!==(t.width||1) && !(toNode.type==='bit'&&[8,16].includes(f.width))){pending=null;renderBoard();notify('位宽不同，请使用拆位、组字或高低字节连接器。');return;}checkpoint();graph.wires=graph.wires.filter(w=>!(w.to.node===to.node&&w.to.port===to.port));graph.wires.push({from:{node:from.node,port:from.port},to:{node:to.node,port:to.port}});pending=null;selectedWire=-1;changed(); }
+function handlePort(target) {const p={node:target.dataset.node,port:target.dataset.port,direction:target.dataset.direction};if(pending && !(pending.node===p.node&&pending.port===p.port&&pending.direction===p.direction))connect(pending,p);else{pending=pending?null:p;selected=null;selectedWire=-1;renderSelection();} }
+function deleteSelection() {if(selectedWire>=0){checkpoint();graph.wires.splice(selectedWire,1);selectedWire=-1;changed();return;}const node=graph.nodes.find(n=>n.id===selected);if(!node)return;if(['input','output'].includes(node.type)){notify('入口和出口固定在工作台两侧。');return;}checkpoint();graph.nodes=graph.nodes.filter(n=>n.id!==selected);graph.wires=graph.wires.filter(w=>w.from.node!==selected&&w.to.node!==selected);selected=null;changed();}
+function undo(){if(!history.length)return;graph=history.pop();selected=null;pending=null;selectedWire=-1;changed();}
+function fit(){const box=$('viewport'),parts=graph.nodes.filter(n=>!['input','output'].includes(n.type));if(!parts.length){setZoom(1);box.scrollTo(0,0);return;}const minX=Math.max(0,Math.min(...parts.map(n=>n.x))-40),minY=Math.max(0,Math.min(...parts.map(n=>n.y))-35);const maxX=Math.max(...parts.map(n=>n.x+176)),maxY=Math.max(...parts.map(n=>n.y+($('nodes').querySelector(`[data-node-id="${CSS.escape(n.id)}"]`)?.offsetHeight||110+Math.max(def(n)?.inputs?.length||0,def(n)?.outputs?.length||0)*40)+40));setZoom(Math.min(1.1,box.clientWidth/(maxX-minX),box.clientHeight/(maxY-minY)));box.scrollTo(minX*zoom,minY*zoom);}
+function renderBreadcrumbs(){const root='<button class="crumb '+(!context.length?'current':'')+'" data-back="0">工作台</button>'; $('breadcrumbs').innerHTML=root+context.map((c,i)=>`<span>›</span><button class="crumb ${i===context.length-1?'current':''}" data-back="${i+1}">${esc(c.name)}</button>`).join('');$('blueprintBanner').classList.toggle('hidden',!context.length);$('blueprintBanner').textContent=context.length?'正在编辑蓝图草稿。点击运行，通过它的原关卡后更新正式版本；所有引用自动更新。':'';}
+function openBlueprint(type){const b=state.library[type];if(!b)return;if(context.some(c=>c.key===type)){notify('不能将蓝图递归包含自身。');return;}stop();selectTab('canvas');persistGraph();context.push({key:type,name:look(type).name,parentGraph:clone(graph),parentLevel:currentLevel});currentLevel=C.levels[b.levelId];graph=clone(state.drafts[type]||b.graph);history=[];selected=null;selectedWire=-1;pending=null;run=null;runIndex=-1;finished=false;renderAll();fit();notify(`正在编辑 ${look(type).name}，运行原关卡可验证更新。`);}
+function backTo(depth){if(depth>=context.length)return;stop();persistGraph();const entry=context[depth];graph=clone(entry.parentGraph);currentLevel=entry.parentLevel;context=context.slice(0,depth);history=[];selected=null;selectedWire=-1;pending=null;run=null;runIndex=-1;finished=false;renderAll();}
+function stop(){clearTimeout(timer);timer=null;clearFlow();if(calculation){calculation.worker.terminate();calculation.resolve(null);calculation=null;$('resultStatus').textContent='已取消计算';}playing=false;$('runLabel').textContent='运行';$('runButton').setAttribute('aria-label','运行');renderWires();}
+function getProgram(){return clone(state.programs[currentLevel.id]||currentLevel.program||[]);}
+async function prepareRun(){try { const allowed=new Set(availableTypes());const unavailable=graph.nodes.find(n=>!['input','output'].includes(n.type)&&!allowed.has(n.type));if(unavailable){notify('本关只能使用之前关卡解锁的部件。');return false;}$('runLabel').textContent='取消';$('runButton').setAttribute('aria-label','取消计算');$('resultStatus').textContent='计算中…'; const result=await calculate(currentLevel,graph,state.library,getProgram());if(!result)return false;if(result.error&&!result.rows.length&&!currentLevel.program){notify(result.error);$('resultStatus').textContent='检查连接';return false;}run=result;runIndex=-1;finished=false;renderResults();return true;}catch(error){notify(`无法运行：${error.message}`);$('resultStatus').textContent='检查连接';return false;}finally{if(!playing&&!calculation){$('runLabel').textContent='运行';$('runButton').setAttribute('aria-label','运行');}}}
+// ===== 电平流呈现层：仅动画外壳，验收仍由 Worker 预计算的 rows/pass 决定 =====
+function blockColor(v,width){if((width||1)>1)return '#cfe0ee';const t=Math.max(0,Math.min(1,Number(v)||0));const a=[185,197,209],b=[217,226,140];return 'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*t)).join(',')+')';}
+function topoLayers(){const parts=graph.nodes.filter(n=>!['input','output'].includes(n.type));const ids=new Set(parts.map(n=>n.id));const indeg=new Map(parts.map(n=>[n.id,0]));const adj=new Map(parts.map(n=>[n.id,[]]));for(const w of graph.wires){if(ids.has(w.from.node)&&ids.has(w.to.node)){adj.get(w.from.node).push(w.to.node);indeg.set(w.to.node,indeg.get(w.to.node)+1);}}const layers=[],seen=new Set();let cur=parts.filter(n=>indeg.get(n.id)===0).map(n=>n.id);while(cur.length){layers.push(cur);const next=[];for(const id of cur){seen.add(id);for(const m of adj.get(id)){indeg.set(m,indeg.get(m)-1);if(indeg.get(m)===0&&!seen.has(m))next.push(m);}}cur=next;}const rest=parts.filter(n=>!seen.has(n.id)).map(n=>n.id);if(rest.length)layers.push(rest);return layers.length?layers:[[]];}
+let flow=null;
+function clearFlow(){if(flow){cancelAnimationFrame(flow.rafId);flow=null;}document.querySelectorAll('.node.processing').forEach(el=>el.classList.remove('processing'));document.querySelectorAll('.flow-block').forEach(el=>el.remove());$('inputList')?.classList.remove('flowing','compressed');$('resultList')?.classList.remove('flowing');document.querySelectorAll('.sample-row.entering,.sample-row.queued').forEach(el=>el.classList.remove('entering','queued'));$('clkLamp')?.classList.remove('on');}
+function wireBlockColor(wi){const w=graph.wires[wi],row=run?.rows?.[runIndex];if(!w||!row)return '#cfe08a';const src=row.values?.[w.from.node],v=src?src[w.from.port]:undefined;const pd=portDef(graph.nodes.find(nn=>nn.id===w.from.node),w.from.port,'out');return blockColor(v,pd?.width||1);}
+function buildWireBlocks(){document.querySelectorAll('.flow-block').forEach(el=>el.remove());if(!flow)return;const all=[...document.querySelectorAll('#wires .wire.live'),...document.querySelectorAll('#dockWires .wire.live')];flow.wireBlocks=[];if(all.length>60)return;for(const pathEl of all){let len;try{len=pathEl.getTotalLength();}catch{continue;}if(!len||len<14)continue;const n=Math.max(1,Math.min(4,Math.floor(len/46))),wi=Number(pathEl.dataset.wire),color=wireBlockColor(wi);for(let k=0;k<n;k++){const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','flow-block');const r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.setAttribute('x','-5');r.setAttribute('y','-5');r.setAttribute('width','10');r.setAttribute('height','10');r.setAttribute('rx','2');r.setAttribute('fill',color);g.appendChild(r);pathEl.parentNode.appendChild(g);flow.wireBlocks.push({pathEl,g,len,offset:len*k/n,speed:0.09,wi});}}}
+function recolorWireBlocks(){if(!flow?.wireBlocks)return;for(const b of flow.wireBlocks)b.g.firstChild.setAttribute('fill',wireBlockColor(b.wi));}
+function updateWireBlocks(ts){if(!flow?.wireBlocks)return;for(const b of flow.wireBlocks){const d=(b.offset+ts*b.speed)%b.len;let pt;try{pt=b.pathEl.getPointAtLength(d);}catch{continue;}b.g.setAttribute('transform','translate('+pt.x+','+pt.y+')');}}
+function injectRow(i,ts){if(i>=run.rows.length)return;runIndex=i;renderResults();highlightRun();if(flow)flow.lastProc=null;$('resultStatus').textContent='已出货 '+(i+1)+' / '+run.rows.length;const row=run.rows[i],si=row?.inputIndex??i,srow=$('inputList').querySelector('.sample-row[data-sample="'+si+'"]');if(srow){srow.classList.add('entering');const j=flow?flow.journey:300;setTimeout(()=>{srow.classList.remove('entering');srow.classList.add('fed');},j*0.22);}flow.items.push({rowIndex:i,start:ts,shipped:false});recolorWireBlocks();}
+function flowFrame(ts){if(!flow||!playing)return;const elapsed=ts-flow.t0;if(flow.single){if(!flow.items.length&&flow.injected<run.rows.length){injectRow(flow.injected,ts);flow.injected++;}}else{while(flow.injected<run.rows.length&&elapsed>=(flow.injected-flow.initial)*flow.interval){injectRow(flow.injected,ts);flow.injected++;}}
+const proc=new Set();let allDone=flow.injected>=run.rows.length,shipping=false;const layers=flow.topo;for(const it of flow.items){const p=(ts-it.start)/it.journey;if(p<1)allDone=false;if(p>=0.22&&p<0.72){const li=Math.min(layers.length-1,Math.floor((p-0.22)/0.5*layers.length));for(const id of layers[li])proc.add(id);}if(p>=0.72&&p<1)shipping=true;}
+const sig=[...proc].sort().join(',');if(sig!==flow.lastProc){flow.lastProc=sig;document.querySelectorAll('.node').forEach(el=>el.classList.toggle('processing',proc.has(el.dataset.nodeId)));}
+const compressed=shipping&&flow.injected<run.rows.length;$('inputList').classList.toggle('compressed',compressed);if(compressed!==flow.lastComp){flow.lastComp=compressed;document.querySelectorAll('.sample-row').forEach(el=>el.classList.toggle('queued',compressed&&Number(el.dataset.sample)>runIndex));}
+updateWireBlocks(ts);if(currentLevel.program){const lamp=$('clkLamp');if(lamp)lamp.classList.toggle('on',flow.items.some(it=>{const p=(ts-it.start)/it.journey;return p>=0.22&&p<0.72;}));}
+if(allDone){finishPipeline();return;}flow.rafId=requestAnimationFrame(flowFrame);}
+function startPipeline(mode){const interval=Number($('speedSelect').value);if(interval===0){instantFinish();return;}const journey=Math.max(280,interval*1.6),initial=Math.max(0,runIndex+1);flow={mode,interval,journey,items:[],injected:initial,initial,t0:performance.now(),rafId:0,topo:topoLayers(),wireBlocks:[],single:mode==='step',lastProc:null,lastComp:null};playing=true;$('runLabel').textContent='暂停';$('runButton').setAttribute('aria-label','暂停');$('inputList').classList.add('flowing');$('resultList').classList.add('flowing');renderWires();flow.rafId=requestAnimationFrame(flowFrame);}
+function finishPipeline(){clearFlow();playing=false;$('runLabel').textContent='运行';$('runButton').setAttribute('aria-label','运行');renderWires();if(run&&runIndex>=run.rows.length-1)completeRun();}
+function instantFinish(){runIndex=run.rows.length-1;renderResults();highlightRun();$('resultStatus').textContent='已出货 '+run.rows.length+' / '+run.rows.length;completeRun();}
+async function stepRun(){if(!run||finished){if(!await prepareRun())return;}if(runIndex+1<run.rows.length){stop();startPipeline('step');}else completeRun();}
+async function playRun(){if(playing||calculation){stop();return;}if(!run||finished){if(!await prepareRun())return;}startPipeline('play');}
+function highlightRun(){const row=run?.rows?.[runIndex];document.querySelectorAll('.sample-row').forEach((el,i)=>el.classList.toggle('active',i===(row?.inputIndex??runIndex)));$('resultList').querySelector('.result-row.active')?.scrollIntoView({block:'nearest'});$('inputList').querySelector('.sample-row.active')?.scrollIntoView({block:'nearest'});renderBoard();}
+function earnedFor(result,level,g){const pass=Boolean(result.pass);const special=level.special||{maxParts:12};const partCount=g.nodes.filter(n=>!['input','output'].includes(n.type)).length;const specialPass=(special.maxParts===undefined||partCount<=special.maxParts)&&(!special.required||special.required.every(type=>g.nodes.some(n=>n.type===type)))&&(!special.forbid||!g.nodes.some(n=>special.forbid.includes(n.type)));return [pass,pass&&result.cost<=(level.costLimit??Infinity),pass&&specialPass];}
+function completeRun(){stop();finished=true;const pass=Boolean(run?.pass);const difference=run?.rows?.findIndex(r=>!r.match)??-1,missing=expectedRows().length-(run?.rows?.length||0);$('resultStatus').textContent=pass?'完全一致！':difference>=0?`第 ${difference+1} 项不同`:missing>0?`少出货 ${missing} 项`:run?.error?'运行未完成':'输出不一致';renderResults();if(!pass){notify(run?.error||(missing>0?`还缺少 ${missing} 项输出，红色位置是尚未出货的目标。`:'输出还没有完全一致。红色位置是差异，修改后可以重新运行。'));return;}const gained=earnedFor(run,currentLevel,graph);if(context.length){const id=context.at(-1).key;const blueprint=state.library[id];const candidate={...blueprint,graph:clone(graph)};const candidateLib={...state.library,[id]:candidate};const problems=E.checkGraph(graph,candidateLib);if(problems.length){notify(problems[0]);return;}state.library[id]=candidate;delete state.drafts[id];const ownProgress=state.progress[currentLevel.id];if(ownProgress){ownProgress.currentStars=gained;ownProgress.verified=true;ownProgress.stars=ownProgress.stars.map((old,i)=>old||gained[i]);}revalidateDependents(id);save();notify('蓝图已更新，依赖它的机器已重新验收，成本同步重算。');renderAll();return;}
+ const before=state.progress[currentLevel.id]?.stars||[false,false,false];const cumulative=before.map((s,i)=>s||gained[i]);state.progress[currentLevel.id]={stars:cumulative,currentStars:gained,verified:true};state.graphs[currentLevel.id]=clone(graph); if(currentLevel.unlock){state.library[currentLevel.unlock]={name:levelNames[currentLevel.id],symbol:currentLevel.symbol||'▣',inputs:clone(currentLevel.inputs),outputs:clone(currentLevel.outputs),graph:clone(graph),levelId:currentLevel.id};revalidateDependents(currentLevel.unlock,currentLevel.id);}save();renderStars();renderAchievements();const count=Object.values(state.progress).filter(p=>p.stars[0]).length;$('progressLabel').textContent=`${count} / ${C.levels.length}`;$('progressFill').style.width=`${count/C.levels.length*100}%`;renderPalette();$('victoryTitle').textContent=currentLevel.id===53?'你的小机器，开工了！':'信号接通了！';$('victoryStars').textContent=cumulative.map(s=>s?'★':'☆').join('');$('victoryText').textContent=currentLevel.unlock?`「${levelNames[currentLevel.id]}」已收入蓝图库。基础成本 ${run.cost}，所有内部连接都保留在你的作品里。`:`基础成本 ${run.cost}。功能星已经拿到，随时可以回来挑战另外两颗星。`;$('nextButton').textContent=currentLevel.id===53?'查看全部关卡':'下一关 →';$('victoryDialog').showModal();}
+function revalidateDependents(type,exclude=-1){function depends(g,target,seen=new Set()){for(const n of g.nodes){if(n.type===target)return true;if(state.library[n.type]&&!seen.has(n.type)){seen.add(n.type);if(depends(state.library[n.type].graph,target,seen))return true;}}return false;}for(const level of C.levels){const id=level.id,g=state.library[level.unlock]?.graph||state.graphs[id];if(id===exclude||!g||!state.progress[id]||!depends(g,type))continue;try{const result=C.run(C.levels[id],g,state.library,{program:state.programs[id]||C.levels[id].program});const stars=earnedFor(result,C.levels[id],g);state.progress[id].currentStars=stars;state.progress[id].verified=result.pass;state.progress[id].stars=state.progress[id].stars.map((old,i)=>i===0?Boolean(result.pass):old||stars[i]);}catch{state.progress[id].stars[0]=false;state.progress[id].verified=false;}}}
+function showMap(){$('mapContent').innerHTML=chapters.map((name,ch)=>`<section class="chapter"><h3 class="chapter-heading"><i>${ch+1}</i>${esc(name)}</h3><div class="level-grid">${C.levels.slice(ch*9,ch*9+9).map(l=>{const p=state.progress[l.id];const unlocked=isUnlocked(l.id);return `${l.id%3===0?`<div class="topic-group-label">${esc(topicNames[Math.floor(l.id/3)])}</div>`:''}<button class="level-tile ${l.id===state.current?'current':''} ${p?.stars?.[0]?'done':''}" data-level="${l.id}" ${unlocked?'':'disabled'} title="${esc(levelNames[l.id])}"><b>${String(l.id+1).padStart(2,'0')}</b><small>${stages[l.id%3]}</small><span class="mini-stars">${(p?.stars||[false,false,false]).map(s=>s?'★':'·').join('')}</span></button>`;}).join('')}</div><div class="topic-titles">${[0,1,2].map(t=>`<span>${esc(topicNames[ch*3+t])}</span>`).join('')}</div></section>`).join('');$('mapDialog').showModal();}
+function showLibrary(){$('libraryList').innerHTML=Object.entries(state.library).map(([type,b])=>{let cost=0;try{cost=E.cost(b.graph,state.library)}catch{}const v=look(type);return `<button class="library-item" data-library="${esc(type)}" style="--part-fill:${v.tint}" aria-label="打开 ${esc(v.name)}，第${b.levelId+1}关，成本${cost}" title="${esc(v.name)} · 第${b.levelId+1}关 · 成本${cost}">${v.icon}<span class="part-id" aria-hidden="true">${String(b.levelId+1).padStart(2,'0')}</span><span class="part-stamp" aria-hidden="true">${cost}</span></button>`;}).join('')||'<p class="empty-state">蓝图库还是空的。完成第一关，就会收获第一块属于你的部件。</p>';$('libraryDialog').showModal();}
+const operations=[{op:0,name:'拿一个数'},{op:1,name:'放入数字'},{op:2,name:'加一加'},{op:3,name:'交出数字'},{op:4,name:'跳到卡片'},{op:5,name:'为零就跳'},{op:6,name:'存到抽屉'},{op:7,name:'从抽屉拿'},{op:15,name:'收工'}];
+function renderProgram(){$('programList').innerHTML=programDraft.map((card,i)=>`<div class="instruction"><button class="instruction-index" data-move-card="${i}" aria-label="移动第 ${i} 条指令，可拖动或使用上下方向键">${i}</button><select class="field" data-op="${i}" aria-label="第 ${i} 条指令">${operations.map(o=>`<option value="${o.op}" ${o.op===card.op?'selected':''}>${o.name}</option>`).join('')}</select><input class="field" type="number" min="0" max="255" value="${card.arg}" data-arg="${i}" aria-label="第 ${i} 条操作数"><button data-up="${i}" aria-label="上移第 ${i} 条指令" ${i===0?'disabled':''}>↑</button><button data-remove="${i}" aria-label="删除第 ${i} 条指令">×</button></div>`).join('');$('addInstructionButton').disabled=programDraft.length>=16;}
+function showProgram(){programDraft=getProgram();renderProgram();$('programDialog').showModal();}
+function selectTab(tab){$('playArea').dataset.tab=tab;document.querySelectorAll('.mobile-tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));if(tab==='canvas')requestAnimationFrame(renderWires);}
+$('mapButton').onclick=showMap;$('helpButton').onclick=()=>$('helpDialog').showModal();$('libraryButton').onclick=showLibrary;$('saveButton').onclick=()=>{$('saveStatus').textContent=storageAvailable?'进度已自动保存在当前浏览器。':'当前浏览器不允许本地保存，请导出存档备份。';$('saveDialog').showModal();};$('programButton').onclick=showProgram;
+$('mapContent').onclick=e=>{const b=e.target.closest('[data-level]');if(b&&!b.disabled){$('mapDialog').close();loadLevel(Number(b.dataset.level));}};$('libraryList').onclick=e=>{const b=e.target.closest('[data-library]');if(b){$('libraryDialog').close();openBlueprint(b.dataset.library);}};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}}));
+$('runButton').onclick=playRun;$('stepButton').onclick=()=>{stop();stepRun();};$('undoButton').onclick=undo;$('deleteButton').onclick=deleteSelection;$('zoomOutButton').onclick=()=>setZoom(zoom-.15,{x:$('viewport').clientWidth/2,y:$('viewport').clientHeight/2});$('zoomInButton').onclick=()=>setZoom(zoom+.15,{x:$('viewport').clientWidth/2,y:$('viewport').clientHeight/2});$('fitButton').onclick=fit;$('resetButton').onclick=()=>{if(confirm('清空当前画布？已解锁蓝图和星级会保留。')){checkpoint();graph=baseGraph(currentLevel);selected=null;selectedWire=-1;pending=null;changed();}};
+$('nextButton').onclick=()=>{$('victoryDialog').close();if(state.current===53)showMap();else loadLevel(state.current+1);};document.querySelectorAll('.mobile-tab').forEach(b=>b.onclick=()=>selectTab(b.dataset.tab));
+$('breadcrumbs').onclick=e=>{const b=e.target.closest('[data-back]');if(b)backTo(Number(b.dataset.back));};
+$('palette').addEventListener('pointerdown',e=>{const card=e.target.closest('[data-type]');if(!card||e.button!==0)return;const origin={x:e.clientX,y:e.clientY};let ghost=null,moved=false;card.setPointerCapture(e.pointerId);const move=ev=>{if(Math.hypot(ev.clientX-origin.x,ev.clientY-origin.y)>7){moved=true;if(!ghost){ghost=document.createElement('div');ghost.className='drag-ghost';ghost.innerHTML=look(card.dataset.type).icon;document.body.append(ghost);}ghost.style.left=`${ev.clientX}px`;ghost.style.top=`${ev.clientY}px`;}};const end=ev=>{card.removeEventListener('pointermove',move);card.removeEventListener('pointerup',end);card.removeEventListener('pointercancel',cancel);ghost?.remove();if(moved){const r=$('viewport').getBoundingClientRect();if(ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom){const wr=$('world').getBoundingClientRect();addNode(card.dataset.type,{x:(ev.clientX-wr.left)/zoom-68,y:(ev.clientY-wr.top)/zoom-20});}card.dataset.suppress='1';setTimeout(()=>delete card.dataset.suppress,100);} };const cancel=()=>{ghost?.remove();card.removeEventListener('pointermove',move);card.removeEventListener('pointerup',end);card.removeEventListener('pointercancel',cancel);};card.addEventListener('pointermove',move);card.addEventListener('pointerup',end);card.addEventListener('pointercancel',cancel);});
+$('palette').onclick=e=>{if(e.target.closest('[data-all-components]')){$('componentSearch').value='';showComponents();$('componentDialog').showModal();return;}const b=e.target.closest('[data-type]');if(b&&!b.dataset.suppress){selectTab('canvas');addNode(b.dataset.type);}};
+$('workbench').onclick=e=>{const open=e.target.closest('[data-open]');if(open){openBlueprint(open.dataset.open);return;}const p=e.target.closest('.port');if(p){if(!p.dataset.suppress)handlePort(p);return;}const n=e.target.closest('[data-node-id]');if(n){selected=n.dataset.nodeId;selectedWire=-1;pending=null;renderSelection();}};
+$('selectionInfo').onclick=e=>{const b=e.target.closest('[data-open]');if(b)openBlueprint(b.dataset.open);};$('nodes').ondblclick=e=>{const n=e.target.closest('[data-node-id]');if(n){const node=graph.nodes.find(v=>v.id===n.dataset.nodeId);if(state.library[node.type])openBlueprint(node.type);}};
+$('workbench').addEventListener('pointerdown',e=>{const h=e.target.closest('[data-handle]');const port=e.target.closest('.port');if(e.button!==0)return;if(port){const origin={x:e.clientX,y:e.clientY};let moved=false;const p={node:port.dataset.node,port:port.dataset.port,direction:port.dataset.direction};port.setPointerCapture(e.pointerId);const move=ev=>{if(Math.hypot(ev.clientX-origin.x,ev.clientY-origin.y)>6)moved=true;};const end=ev=>{port.removeEventListener('pointermove',move);port.removeEventListener('pointerup',end);port.removeEventListener('pointercancel',cancel);if(moved){const other=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.port');if(other&&other!==port)connect(p,{node:other.dataset.node,port:other.dataset.port,direction:other.dataset.direction});port.dataset.suppress='1';setTimeout(()=>delete port.dataset.suppress,100);}};const cancel=()=>{port.removeEventListener('pointermove',move);port.removeEventListener('pointerup',end);port.removeEventListener('pointercancel',cancel);};port.addEventListener('pointermove',move);port.addEventListener('pointerup',end);port.addEventListener('pointercancel',cancel);return;}if(!h)return;const node=graph.nodes.find(n=>n.id===h.dataset.handle);const start={x:e.clientX,y:e.clientY,nx:node.x,ny:node.y};const element=h.closest('.node');let moved=false;h.setPointerCapture(e.pointerId);const move=ev=>{if(Math.hypot(ev.clientX-start.x,ev.clientY-start.y)>4){if(!moved)checkpoint();moved=true;node.x=Math.max(30,Math.min(worldWidth-170,start.nx+(ev.clientX-start.x)/zoom));node.y=Math.max(15,Math.min(worldHeight-110,start.ny+(ev.clientY-start.y)/zoom));element.style.left=`${node.x}px`;element.style.top=`${node.y}px`;renderWires();}};const end=()=>{h.removeEventListener('pointermove',move);h.removeEventListener('pointerup',end);h.removeEventListener('lostpointercapture',end);if(moved){node.x=Math.round(node.x/10)*10;node.y=Math.round(node.y/10)*10;selected=node.id;changed();$('moveAnnouncement').textContent=`${look(node.type).name} 已移动`;}};h.addEventListener('pointermove',move);h.addEventListener('pointerup',end);h.addEventListener('lostpointercapture',end);});
+$('nodes').addEventListener('keydown',e=>{const h=e.target.closest('[data-handle]');if(!h||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();const n=graph.nodes.find(n=>n.id===h.dataset.handle);checkpoint();const amount=e.shiftKey?40:10;n.x=Math.max(30,Math.min(worldWidth-170,n.x+(e.key==='ArrowRight'?amount:e.key==='ArrowLeft'?-amount:0)));n.y=Math.max(15,Math.min(worldHeight-110,n.y+(e.key==='ArrowDown'?amount:e.key==='ArrowUp'?-amount:0)));selected=n.id;changed();$('nodes').querySelector(`[data-handle="${CSS.escape(n.id)}"]`)?.focus();$('moveAnnouncement').textContent=`${look(n.type).name} 已移动`;});
+for(const id of ['wires','dockWires']){$(id).onclick=e=>{if(e.target.dataset.wire!==undefined){selectedWire=Number(e.target.dataset.wire);selected=null;pending=null;renderBoard();}};$(id).addEventListener('keydown',e=>{if(e.target.dataset.wire!==undefined&&['Enter',' '].includes(e.key)){e.preventDefault();selectedWire=Number(e.target.dataset.wire);selected=null;renderBoard();}});}for(const id of ['viewport','inputDock','outputDock'])$(id).addEventListener('scroll',renderWires);
+$('viewport').addEventListener('click',e=>{if(e.target.closest('.node')||e.target.closest('[data-wire]'))return;if(selected){const n=graph.nodes.find(v=>v.id===selected);const r=$('world').getBoundingClientRect();checkpoint();n.x=Math.max(30,Math.round(((e.clientX-r.left)/zoom-68)/10)*10);n.y=Math.max(15,Math.round(((e.clientY-r.top)/zoom-25)/10)*10);selected=null;changed();}else if(pending){pending=null;renderBoard();}});
+let pan=null,pointers=new Map(),pinch=null,suppressCanvasClick=false;
+const viewport=$('viewport');
+const pinchGeometry=()=>{const points=[...pointers.values()],r=viewport.getBoundingClientRect();return {distance:Math.max(1,Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y)),center:{x:(points[0].x+points[1].x)/2-r.left,y:(points[0].y+points[1].y)/2-r.top}};};
+viewport.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('.node')||e.target.closest('[data-wire]'))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1)pan={id:e.pointerId,x:e.clientX,y:e.clientY,left:viewport.scrollLeft,top:viewport.scrollTop};else if(pointers.size===2){pinch=pinchGeometry();pan=null;suppressCanvasClick=true;}});
+viewport.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pinch&&pointers.size===2){const next=pinchGeometry();setZoom(zoom*next.distance/pinch.distance,pinch.center);viewport.scrollLeft-=next.center.x-pinch.center.x;viewport.scrollTop-=next.center.y-pinch.center.y;pinch=next;suppressCanvasClick=true;}else if(pan&&pan.id===e.pointerId&&Math.hypot(e.clientX-pan.x,e.clientY-pan.y)>5){suppressCanvasClick=true;if(!viewport.hasPointerCapture(e.pointerId))viewport.setPointerCapture(e.pointerId);viewport.scrollLeft=pan.left-(e.clientX-pan.x);viewport.scrollTop=pan.top-(e.clientY-pan.y);}});
+const endPan=e=>{if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);pinch=null;pan=null;if(pointers.size===1){const [id,p]=[...pointers][0];pan={id,x:p.x,y:p.y,left:viewport.scrollLeft,top:viewport.scrollTop};}if(!pointers.size&&suppressCanvasClick)setTimeout(()=>suppressCanvasClick=false,50);};viewport.addEventListener('pointerup',endPan);viewport.addEventListener('pointercancel',endPan);viewport.addEventListener('lostpointercapture',endPan);viewport.addEventListener('click',e=>{if(suppressCanvasClick){e.preventDefault();e.stopPropagation();}},true);
+document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea')||document.querySelector('dialog[open]'))return;if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();playRun();}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();}if(['Delete','Backspace'].includes(e.key)&&(selected||selectedWire>=0)){e.preventDefault();deleteSelection();}if(e.key==='Escape'){pending=null;selected=null;selectedWire=-1;renderSelection();}});
+$('exportButton').onclick=()=>{persistGraph();const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`bit-workshop-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);notify('存档已导出，包含全部蓝图与关卡作品。');};$('importButton').onclick=()=>{if(confirm('导入将替换当前进度。请确认已导出备份。'))$('importInput').click();};$('importInput').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>15*1024*1024)throw new Error('存档不能超过 15MB');const imported=validateSave(JSON.parse(await file.text()));for(const b of Object.values(imported.library)){const issues=E.checkGraph(b.graph,imported.library);if(issues.length)throw new Error(issues[0]);}state=imported;save();$('saveDialog').close();let resume=state.current;while(resume>0&&!isUnlocked(resume))resume--;loadLevel(resume);notify('存档已载入，欢迎回到工坊。');}catch(error){notify(`导入失败：${error.message}`);}e.target.value='';};
+$('programList').onchange=e=>{if(e.target.dataset.op!==undefined)programDraft[Number(e.target.dataset.op)].op=Number(e.target.value);if(e.target.dataset.arg!==undefined){const index=Number(e.target.dataset.arg);programDraft[index].arg=Math.max(0,Math.min(255,Math.round(Number(e.target.value)||0)));e.target.value=programDraft[index].arg;}};$('programList').onclick=e=>{const up=e.target.closest('[data-up]'),remove=e.target.closest('[data-remove]');if(up){const i=Number(up.dataset.up);if(i>0)[programDraft[i-1],programDraft[i]]=[programDraft[i],programDraft[i-1]];renderProgram();}if(remove){programDraft.splice(Number(remove.dataset.remove),1);renderProgram();}};$('addInstructionButton').onclick=()=>{if(programDraft.length<16){programDraft.push({op:15,arg:0});renderProgram();}};$('applyProgramButton').onclick=()=>{if(!programDraft.length){notify('至少需要一条指令。');return;}state.programs[currentLevel.id]=clone(programDraft);$('programDialog').close();changed();notify('指令卡已保存。');};
+function moveInstruction(from,to){if(to<0||to>=programDraft.length||from===to)return;const [card]=programDraft.splice(from,1);programDraft.splice(to,0,card);renderProgram();$('programList').querySelector(`[data-move-card="${to}"]`)?.focus();$('moveAnnouncement').textContent=`指令已移动到第 ${to} 位`;}
+$('programList').addEventListener('keydown',e=>{const handle=e.target.closest('[data-move-card]');if(handle&&['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();const from=Number(handle.dataset.moveCard);moveInstruction(from,from+(e.key==='ArrowUp'?-1:1));}});
+$('programList').addEventListener('pointerdown',e=>{const handle=e.target.closest('[data-move-card]');if(!handle||e.button!==0)return;const from=Number(handle.dataset.moveCard),origin={x:e.clientX,y:e.clientY};let to=from,ghost=null;handle.setPointerCapture(e.pointerId);const move=ev=>{if(!ghost&&Math.hypot(ev.clientX-origin.x,ev.clientY-origin.y)>6){ghost=document.createElement('div');ghost.className='drag-ghost';ghost.textContent=operations.find(o=>o.op===programDraft[from].op)?.name||'指令卡';document.body.append(ghost);}if(!ghost)return;ghost.style.left=`${ev.clientX}px`;ghost.style.top=`${ev.clientY}px`;const content=$('programDialog').querySelector('.dialog-content'),r=content.getBoundingClientRect();if(ev.clientY>r.bottom-35)content.scrollTop+=12;else if(ev.clientY<r.top+35)content.scrollTop-=12;const rows=[...$('programList').children];to=rows.reduce((nearest,row,i)=>Math.abs(ev.clientY-row.getBoundingClientRect().top-row.offsetHeight/2)<Math.abs(ev.clientY-rows[nearest].getBoundingClientRect().top-rows[nearest].offsetHeight/2)?i:nearest,0);rows.forEach((row,i)=>row.classList.toggle('drag-target',i===to));};const end=ev=>{handle.removeEventListener('pointermove',move);handle.removeEventListener('pointerup',end);handle.removeEventListener('pointercancel',end);handle.removeEventListener('lostpointercapture',end);ghost?.remove();$('programList').querySelectorAll('.drag-target').forEach(row=>row.classList.remove('drag-target'));if(ev.type==='pointerup')moveInstruction(from,to);};handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',end);handle.addEventListener('pointercancel',end);handle.addEventListener('lostpointercapture',end);});
+new ResizeObserver(()=>{renderWires();}).observe($('viewport'));
+window.addEventListener('pagehide',()=>{stop();persistGraph();try{localStorage.setItem(key,JSON.stringify(state));}catch{}});
+let resume=state.current;while(resume>0&&!isUnlocked(resume))resume--;loadLevel(resume);
+})();
+</script>
+</body>
+</html>
