@@ -365,3 +365,10 @@
 - renderRom 在 renderMachine/renderProgramEditor 调用，写指令/单步都刷新。
 - 验证：rom 5/5（行数=指令数、8位比特、ROM字=8DFF值=编码、PC高亮跟随）、campaign 193/0、reveal16/req12 9/uilayout10/interactive7/drill8/prog2 8/cpu10、线上 9/9。
 - Phase 2 至此：acc/mem/PC=真实寄存器/计数器芯片、程序存 ROM、ALU 门电路、单步执行，全部可下钻到锁存器/门。剩 Phase 3：整台计算机自主电路 tick（取指-译码-执行循环由真实控制逻辑驱动，而非 hrmStep 逻辑 sequencing）。
+
+## 轮次 62 · 自主硬件计算机：执行=电路tick（2026-12-11，重大里程碑）
+- buildMachine(prog,input,memSize)：用玩家学过的 DEFS 原语(dff锁存器/门/dec38)搭出完整存储程序计算机——时钟源+halt门控、相位FSM(toggle dff, FETCH/EXEC)、PC/IR/acc/mem×4/inPtr 全是8位同步寄存器(mux反馈使能)、ROM(PC→指令字,独热译码OR)、opcode译码、8位ALU(加法器链,减法=取反加一)、增量器、零标志NOR/符号位、分支 mux。955节点=65锁存器+847门。
+- 关键时序修正：①同步设计(共同时钟+mux使能)取代门控时钟避免错位沿 ②mux2(sel,a,b) sel=0→a ③分支只在EXEC生效(effBranch=EXEC∧branch)否则FETCH误载跳转目标 ④halt按相位门控。Node 先对 hrmRun 验证17/17再集成。
+- 集成：编程工作台「⚡硬件运行」(hwRunFull电路跑到停机判序列)、「硬件单步」(hwStepOne每步8拍=1指令)、硬件状态面板(相位/PC/IR/acc/格/输入指针/输出,数值可透视reg8)。renderProgramEditor重置hwMachine,renderMachine刷新renderHwState。
+- 验证：hw 6/6(全17关硬件通关、955节点真实、单步推进、acc透视8DFF、按钮面板)、Node hwall 17/17、campaign 193/0、reveal16/req12 9/uilayout10/interactive7/drill8/prog2 8/cpu10/rom5、线上9/9。截图 tools/lab-hardware.png。
+- Phase2 完成(执行=电路tick真实化)。Phase3 核心达成(图灵完备机自主运行+可下钻)。剩：把"逐层亲手拼出计算机"做成关卡弧(玩家用芯片搭CPU)。

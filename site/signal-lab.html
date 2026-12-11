@@ -84,6 +84,17 @@ button,select,input{font-family:inherit}
 .rom-addr{font-family:monospace;color:var(--ink2);min-width:16px}
 .rom-op{font-weight:700;color:var(--ink);flex:1}
 .rom-bits{font-family:monospace;color:var(--green);letter-spacing:.5px}
+.hw-btn{background:#e7f0e9;border-color:var(--green);color:var(--green);font-weight:700}
+.hw-btn:hover{background:var(--green);color:#fff}
+.hw-state{display:flex;flex-direction:column;gap:5px;font-size:12px}
+.hw-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hw-row span{color:var(--ink2);font-size:11px}
+.hw-row b{font-family:monospace;background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px 7px;color:var(--ink)}
+.hw-row b.hw-fetch{background:#e3eef1;color:var(--blue);border-color:var(--blue)}
+.hw-row b.hw-exec{background:#f4cf7344;color:var(--ink);border-color:var(--yellow)}
+.hw-row b.hw-out{background:#e7f0e9;color:var(--green);border-color:var(--green)}
+.hw-row b.hrm-drill{cursor:pointer}
+.hw-row b.hrm-drill:hover{border-color:var(--green);background:#e7f0e9}
 .drill-overlay{position:fixed;inset:0;background:#333c39aa;display:none;align-items:center;justify-content:center;z-index:60;backdrop-filter:blur(2px)}
 .drill-overlay.show{display:flex}
 .drill-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;width:min(860px,94vw);max-height:92vh;overflow:auto;padding:16px 18px;box-shadow:0 18px 50px #0004}
@@ -315,7 +326,7 @@ button,select,input{font-family:inherit}
       <div class="zoom-hud"><button id="zoomOut">−</button><span id="zoomVal">100%</span><button id="zoomIn">+</button><button id="zoomReset" title="复位">⟳</button></div>
       <div class="inspector-float" id="inspector"><div class="empty">点选元件查看 / 调整参数。<br>从输出端口（右）点一下，再点输入端口（左）即可连线。<br>滚轮缩放 · 空白处拖动平移。</div></div>
       <div class="prog-workbench" id="progWorkbench" style="display:none">
-        <div class="pw-left"><div class="pw-title">编程工作台 <small>写指令 → 运行 → 对上期望输出</small></div><div id="progEditor"></div></div>
+        <div class="pw-left"><div class="pw-title">编程工作台 <small>写指令 → 运行 → 对上期望输出</small></div><div id="progEditor"></div><div class="pw-title">硬件状态 <small>真实电路 tick · 点数值透视锁存器</small></div><div id="hwPanel"></div></div>
         <div class="pw-right"><div class="pw-title">指令速查</div><div class="pw-ops" id="pwOps"></div><div class="pw-title">程序 ROM <small>指令以比特存在锁存器里 · 点地址透视</small></div><div id="romPanel"></div></div>
       </div>
     </section>
@@ -1664,14 +1675,14 @@ function hrmRun(prog,input,memSize,limit){
 let hrmProg=[],hrmResult=null;
 function hrmAllowed(){const lv=LEVELS[curLevel];return (lv.program&&lv.program.ops)||[];}
 function renderProgramEditor(){
- const wb=$('#progEditor');if(!wb)return;const ops=hrmAllowed();
+ const wb=$('#progEditor');if(!wb)return;const ops=hrmAllowed();hwMachine=null;hwOut=[];hwPrevOut=false;
  let h='<div class="pe-head">程序 <span class="pe-hint">跳转目标=行号(从1起) · 存储格从0起</span></div><div class="pe-rows">';
  hrmProg.forEach((ins,i)=>{const needArg=HRM_OPS[ins.op]&&HRM_OPS[ins.op].arg;
   h+='<div class="pe-row"><span class="pe-ln">'+(i+1)+'</span><select class="pe-op" data-i="'+i+'">'
    +ops.map(o=>'<option value="'+o+'"'+(o===ins.op?' selected':'')+'>'+o+' · '+HRM_OPS[o].name+'</option>').join('')+'</select>'
    +(needArg?'<input class="pe-arg" type="number" data-i="'+i+'" value="'+(ins.arg??0)+'" min="0">':'<span class="pe-noarg">—</span>')
    +'<button class="pe-del" data-i="'+i+'">×</button></div>';});
- h+='</div><div class="pe-actions"><button class="btn small" id="peAdd">＋ 添加指令</button><button class="btn small primary" id="peRun">▶ 运行程序</button><button class="btn small" id="peStep">⏭ 单步</button><button class="btn small" id="peStepReset">↺ 重置</button><button class="btn small" id="peClear">清空</button></div>';
+ h+='</div><div class="pe-actions"><button class="btn small" id="peAdd">＋ 添加指令</button><button class="btn small primary" id="peRun">▶ 运行程序</button><button class="btn small" id="peStep">⏭ 单步</button><button class="btn small" id="peStepReset">↺ 重置</button><button class="btn small" id="peClear">清空</button><button class="btn small hw-btn" id="peHwRun">⚡ 硬件运行</button><button class="btn small hw-btn" id="peHwStep">硬件单步</button></div>';
  wb.innerHTML=h;
  wb.querySelectorAll('.pe-op').forEach(s=>s.addEventListener('change',e=>{const i=+e.target.dataset.i;hrmProg[i].op=e.target.value;if(!HRM_OPS[hrmProg[i].op].arg)delete hrmProg[i].arg;renderProgramEditor();}));
  wb.querySelectorAll('.pe-arg').forEach(s=>s.addEventListener('change',e=>{const i=+e.target.dataset.i;hrmProg[i].arg=parseInt(e.target.value)||0;}));
@@ -1680,6 +1691,8 @@ function renderProgramEditor(){
  $('#peRun').addEventListener('click',hrmExecute);
  $('#peStep').addEventListener('click',hrmStep);
  $('#peStepReset').addEventListener('click',()=>{hrmExec=null;hrmResult=null;renderMachine();const st=$('#matchStatus');if(st){st.className='match-status wait';st.textContent='点「单步」逐行执行，盯 acc/地板格变化';}const bar=$('#matchBar');if(bar)bar.style.width='0%';});
+ $('#peHwRun').addEventListener('click',hwRunFull);
+ $('#peHwStep').addEventListener('click',hwStepOne);
  $('#peClear').addEventListener('click',()=>{hrmProg=[];hrmResult=null;hrmExec=null;renderProgramEditor();renderMachine();const st=$('#matchStatus');if(st){st.className='match-status wait';st.textContent='写好程序后点「运行程序」';}});renderRom();}
 let hrmExec=null;
 function hrmStepInit(){const P=LEVELS[curLevel].program;hrmExec={pc:0,acc:0,mem:new Array(P.mem).fill(0),inPtr:0,out:[],steps:0,halted:false,err:null,done:false};}
@@ -1722,7 +1735,7 @@ function renderMachine(){
  const pcEl=st.querySelector('#dpPc');if(pcEl)pcEl.addEventListener('click',()=>openPcDrill(hrmExec?hrmExec.pc:0));
  const aluEl=st.querySelector('#dpAlu');if(aluEl)aluEl.addEventListener('click',()=>openAluDrill(acc,mem[0]||0,0));
  const accEl=st.querySelector('#dpAcc');if(accEl)accEl.addEventListener('click',()=>openRegDrill(acc,'acc'));
- highlightPc();renderRom();}
+ highlightPc();renderRom();renderHwState();}
 function hrmExecute(){
  const lv=LEVELS[curLevel];if(!lv.program)return;const P=lv.program;hrmExec=null;
  hrmResult=hrmRun(hrmProg,P.input,P.mem,P.maxSteps);renderMachine();
@@ -1842,7 +1855,107 @@ function updateDrillValues(){const top=drillStack[drillStack.length-1];if(!top)r
 $('#drillClose').addEventListener('click',closeDrill);
 $('#drillBtn').addEventListener('click',()=>{const n=graph.nodes.find(x=>x.id===selectedNode);if(n&&CHIPS[n.type]){openDrill(n.id);}else{toast('先点选一个部件（门/锁存器/触发器），再点「下钻透视」；也可以直接双击部件');}});
 document.addEventListener('dblclick',e=>{const el=e.target.closest('.node[data-node]');if(el&&!e.target.closest('.drill-overlay')){openDrill(el.dataset.node);}});
-window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;},CHIPS,openDrill,drillInto,drillTo,closeDrill,get drillStack(){return drillStack;},hrmStep,openRegDrill,openPcDrill,openAluDrill,get hrmExec(){return hrmExec;},renderMachine};
+/* ===== 硬件计算机：取指-译码-执行 全由真实门/锁存器电路 tick 驱动 ===== */
+function buildMachine(prog,input,memSize){
+ const nodes=[],wires=[];let uid=0;const NB=8;
+ const nd=(type,params)=>{const i=type+'_'+(uid++);nodes.push(N(i,type,0,0,params||{}));return i;};
+ const wr=(f,fp,t,tp)=>wires.push(W(f,fp,t,tp));
+ const ref=v=>nd('ref',{value:v});
+ const ZERO=ref(0),ONE=ref(1),HALF=ref(0.5);
+ const not=x=>{const g=nd('opamp');wr(HALF,'y',g,'a');wr(x,'y',g,'b');return g;};
+ const and=(a,b)=>{const g=nd('and');wr(a,'y',g,'a');wr(b,'y',g,'b');return g;};
+ const or=(a,b)=>{const g=nd('or');wr(a,'y',g,'a');wr(b,'y',g,'b');return g;};
+ const xor=(a,b)=>{const g=nd('xor');wr(a,'y',g,'a');wr(b,'y',g,'b');return g;};
+ const orN=a=>a.reduce((x,y)=>or(x,y));const andN=a=>a.reduce((x,y)=>and(x,y));
+ const reg=clkSrc=>{const q=[],dnew=[];for(let i=0;i<NB;i++){const f=nd('dff');q.push(f);wr(clkSrc,'y',f,'clk');dnew.push(ZERO);}
+  return{q,setD:(i,s)=>{dnew[i]=s;},setEn:en=>{const ne=not(en);for(let i=0;i<NB;i++){wr(or(and(en,dnew[i]),and(ne,q[i])),'y',q[i],'d');}}};};
+ const adder=(a,b,cin)=>{const s=[];let c=cin;for(let i=0;i<NB;i++){const x1=xor(a[i],b[i]);s.push(xor(x1,c));c=or(and(a[i],b[i]),and(x1,c));}return{s,cout:c};};
+ const inc=a=>{const s=[];let c=ONE;for(let i=0;i<NB;i++){s.push(xor(a[i],c));c=and(a[i],c);}return s;};
+ const mux2=(sel,a,b)=>a.map((ai,i)=>or(and(ai,not(sel)),and(b[i],sel)));
+ const mux4=(s0,s1,a,b,c,d)=>mux2(s1,mux2(s0,a,b),mux2(s0,c,d));
+ const const8=v=>{const v8=v<0?256+v:v;const arr=[];for(let i=0;i<NB;i++)arr.push(ref((v8>>i)&1));return arr;};
+ const nor8=a=>not(orN(a));
+ const hot16=(b0,b1,b2,b3)=>{const lo=nd('dec38');wr(b0,'y',lo,'a');wr(b1,'y',lo,'b');wr(b2,'y',lo,'c');
+  const hi=nd('dec38');wr(b0,'y',hi,'a');wr(b1,'y',hi,'b');wr(b2,'y',hi,'c');const nb3=not(b3);const h=[];
+  for(let k=0;k<8;k++){const g=nd('and');wr(lo,'y'+k,g,'a');wr(nb3,'y',g,'b');h.push(g);}
+  for(let k=0;k<8;k++){const g=nd('and');wr(hi,'y'+k,g,'a');wr(b3,'y',g,'b');h.push(g);}return h;};
+ const romOf=(hot,vals)=>{const bus=[];for(let j=0;j<NB;j++){const t=[];for(let i=0;i<16;i++){const v=vals[i]||0;const v8=v<0?256+v:v;if((v8>>j)&1)t.push(hot[i]);}bus.push(t.length?orN(t):ZERO);}return bus;};
+ const clkRaw=nd('source',{wave:'square',period:4});
+ const haltF=nd('sr');wr(ZERO,'y',haltF,'r');
+ const clk=and(clkRaw,not(haltF));
+ const phaseF=nd('dff');wr(clk,'y',phaseF,'clk');wr(not(phaseF),'y',phaseF,'d');
+ const FETCH=not(phaseF),EXEC=phaseF;
+ const PC=reg(clk),IR=reg(clk),acc=reg(clk),inPtr=reg(clk);const mem=[];for(let k=0;k<4;k++)mem.push(reg(clk));
+ const pcInc=inc(PC.q);
+ const keys=Object.keys(HRM_OPS);
+ const words=prog.map(ins=>(keys.indexOf(ins.op)&15)|((ins.arg||0)<<4));
+ const pcHot=hot16(PC.q[0],PC.q[1],PC.q[2],PC.q[3]);
+ const romWord=romOf(pcHot,words);
+ for(let i=0;i<NB;i++)IR.setD(i,romWord[i]);IR.setEn(FETCH);
+ const opHot=hot16(IR.q[0],IR.q[1],IR.q[2],IR.q[3]);
+ const [OP_IN,OP_OUT,OP_CF,OP_CT,OP_ADD,OP_SUB,OP_BP,OP_BM,OP_JMP,OP_JZ,OP_JN]=opHot;
+ const isAlu=or(OP_ADD,OP_SUB),isBump=or(OP_BP,OP_BM);
+ const arg0=IR.q[4],arg1=IR.q[5];
+ const memRead=mux4(arg0,arg1,mem[0].q,mem[1].q,mem[2].q,mem[3].q);
+ const addRes=adder(acc.q,memRead,ZERO);
+ const subRes=adder(acc.q,memRead.map(b=>not(b)),ONE);
+ const aluOut=mux2(OP_SUB,addRes.s,subRes.s);
+ const memInc=inc(memRead);const memDec=adder(memRead,const8(-1),ZERO).s;
+ const bumpOut=mux2(OP_BM,memInc,memDec);
+ const ipHot=hot16(inPtr.q[0],inPtr.q[1],inPtr.q[2],inPtr.q[3]);
+ const inputVal=romOf(ipHot,input);
+ const accNext=[];for(let i=0;i<NB;i++)accNext.push(orN([and(OP_IN,inputVal[i]),and(OP_CF,memRead[i]),and(isAlu,aluOut[i]),and(isBump,bumpOut[i])]));
+ for(let i=0;i<NB;i++)acc.setD(i,accNext[i]);acc.setEn(and(EXEC,orN([OP_IN,OP_CF,OP_ADD,OP_SUB,OP_BP,OP_BM])));
+ const memWrData=mux2(isBump,acc.q,bumpOut);
+ const argEq=[];for(let k=0;k<4;k++)argEq.push(and(k&1?arg0:not(arg0),k&2?arg1:not(arg1)));
+ const memWrEn=and(EXEC,orN([OP_CT,OP_BP,OP_BM]));
+ for(let k=0;k<4;k++){for(let i=0;i<NB;i++)mem[k].setD(i,memWrData[i]);mem[k].setEn(and(memWrEn,argEq[k]));}
+ const ipInc=inc(inPtr.q);for(let i=0;i<NB;i++)inPtr.setD(i,ipInc[i]);inPtr.setEn(and(EXEC,OP_IN));
+ const zero=nor8(acc.q),sign=acc.q[7];
+ const argBus=[IR.q[4],IR.q[5],IR.q[6],IR.q[7],ZERO,ZERO,ZERO,ZERO];
+ const targetBus=adder(argBus,const8(-1),ZERO).s;
+ const branch=or(OP_JMP,or(and(OP_JZ,zero),and(OP_JN,sign)));
+ const effBranch=and(EXEC,branch);
+ const pcNext=mux2(effBranch,pcInc,targetBus);
+ for(let i=0;i<NB;i++)PC.setD(i,pcNext[i]);PC.setEn(or(FETCH,and(EXEC,branch)));
+ const inLen=const8(input.length),progLen=const8(prog.length);
+ const eqIn=andN(inPtr.q.map((b,i)=>not(xor(b,inLen[i]))));
+ const eqProg=andN(PC.q.map((b,i)=>not(xor(b,progLen[i]))));
+ wr(or(and(EXEC,and(OP_IN,eqIn)),and(FETCH,eqProg)),'y',haltF,'s');
+ const outValid=and(EXEC,OP_OUT);
+ const sim=createSim({nodes,wires});
+ const byId={};nodes.forEach(n=>byId[n.id]=n);
+ const rd=bus=>{let v=bus.reduce((a,n,i)=>a+((byId[n].out.y>=0.5?1:0)<<i),0);return v>=128?v-256:v;};
+ return{sim,nodes,byId,PC,IR,acc,mem,inPtr,haltF,outValid,phaseF,words,rd,
+  accVal:()=>rd(acc.q),pcVal:()=>rd(PC.q),irVal:()=>rd(IR.q),memVal:k=>rd(mem[k].q),inPtrVal:()=>rd(inPtr.q),
+  phase:()=>byId[phaseF].out.y>=0.5?'EXEC':'FETCH',
+  outValidVal:()=>byId[outValid].out.y>=0.5,halted:()=>byId[haltF].out.y>=0.5};
+}
+let hwMachine=null,hwOut=[],hwPrevOut=false;
+function hwBuild(){const lv=LEVELS[curLevel];if(!lv.program)return null;hwMachine=buildMachine(hrmProg,lv.program.input,lv.program.mem);hwOut=[];hwPrevOut=false;return hwMachine;}
+function hwTickN(n){if(!hwMachine)return;for(let i=0;i<n;i++){hwMachine.sim.tick();const ov=hwMachine.outValidVal();if(ov&&!hwPrevOut)hwOut.push(hwMachine.accVal());hwPrevOut=ov;if(hwMachine.halted())break;}}
+function hwRunFull(){const lv=LEVELS[curLevel];if(!lv.program)return;hwBuild();let guard=0;while(!hwMachine.halted()&&guard<20000){hwTickN(8);guard+=8;}
+ hrmResult={out:hwOut.slice(),mem:hwMachine.mem.slice(0,lv.program.mem).map((_,k)=>hwMachine.memVal(k)),acc:hwMachine.accVal(),halted:true,steps:guard/8};
+ renderMachine();renderHwState();
+ const st=$('#matchStatus');const ok=JSON.stringify(hrmResult.out)===JSON.stringify(lv.program.expect);
+ if(st){st.className='match-status '+(ok?'pass':'fail');st.textContent=ok?'硬件电路运行通过！输出 '+hrmResult.out.join(','):'硬件输出 ['+hrmResult.out.join(',')+'] ≠ 期望 ['+lv.program.expect.join(',')+']';}
+ if(ok&&!passed){passed=true;solved[curLevel]=true;onPass();}}
+function hwStepOne(){if(!hwMachine||hwMachine.halted())hwBuild();if(!hwMachine)return;hwTickN(8);renderHwState();renderMachine();}
+function renderHwState(){const el=$('#hwPanel');if(!el)return;const lv=LEVELS[curLevel];if(!lv.program){el.innerHTML='';return;}
+ if(!hwMachine){el.innerHTML='<div class="hrm-hint">点「⚡硬件运行」让真实电路跑起来，或「硬件单步」一拍一拍看</div>';return;}
+ const m=hwMachine;const keys=Object.keys(HRM_OPS);const op=m.irVal()&15;
+ let h='<div class="hw-state">';
+ h+='<div class="hw-row"><span>相位</span><b class="'+(m.phase()==='EXEC'?'hw-exec':'hw-fetch')+'">'+m.phase()+'</b><span>PC</span><b class="hrm-drill" id="hwPc">'+m.pcVal()+'</b><span>IR</span><b>'+(keys[op]||'?')+'</b></div>';
+ h+='<div class="hw-row"><span>acc</span><b class="hrm-drill" id="hwAcc">'+m.accVal()+'</b>';
+ for(let k=0;k<lv.program.mem;k++)h+='<span>格'+k+'</span><b class="hrm-drill" id="hwMem'+k+'">'+m.memVal(k)+'</b>';
+ h+='<span>输入指针</span><b>'+m.inPtrVal()+'</b></div>';
+ h+='<div class="hw-row"><span>输出</span><b class="hw-out">'+(hwOut.length?hwOut.join(','):'—')+'</b><span>'+(m.halted()?'已停机':'运行中')+'</span></div>';
+ h+='</div>';el.innerHTML=h;
+ const pcEl=el.querySelector('#hwPc');if(pcEl)pcEl.addEventListener('click',()=>openRegDrill(m.pcVal(),'PC'));
+ const accEl=el.querySelector('#hwAcc');if(accEl)accEl.addEventListener('click',()=>openRegDrill(m.accVal(),'acc'));
+ for(let k=0;k<lv.program.mem;k++){const e=el.querySelector('#hwMem'+k);if(e)e.addEventListener('click',()=>openRegDrill(m.memVal(k),'格'+k));}}
+
+window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;},CHIPS,openDrill,drillInto,drillTo,closeDrill,get drillStack(){return drillStack;},hrmStep,openRegDrill,openPcDrill,openAluDrill,get hrmExec(){return hrmExec;},renderMachine,buildMachine,hwRunFull,hwStepOne,get hwMachine(){return hwMachine;},get hwOut(){return hwOut;},renderHwState};
 })();
 </script>
 </body>
