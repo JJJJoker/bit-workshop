@@ -8,17 +8,19 @@ await page.selectOption('#speedSel','16');
 let pass=0,fail=0;const ok=(c,m)=>{c?(pass++,console.log('  ✓ '+m)):(fail++,console.log('  ✗ '+m));};
 const waitPass=async(ms=6000)=>{const t0=Date.now();while(Date.now()-t0<ms){if(await page.evaluate(()=>window.__lab.passed))return true;await page.waitForTimeout(80);}return false;};
 
-const meta=await page.evaluate(()=>({n:window.__lab.LEVELS.length,topics:window.__lab.TOPICS,names:window.__lab.LEVELS.map(l=>l.name),devices:window.__lab.LEVELS.map(l=>l.device)}));
+const meta=await page.evaluate(()=>({n:window.__lab.LEVELS.length,topics:window.__lab.TOPICS,names:window.__lab.LEVELS.map(l=>l.name),devices:window.__lab.LEVELS.map(l=>l.device),free:window.__lab.LEVELS.map(l=>!!l.free)}));
 console.log(`— ${meta.n} 关全可解验证 — 主题: ${meta.topics.join(' / ')}`);
 const results=[];
 for(let i=0;i<meta.n;i++){
+  if(meta.free[i]){console.log(`  - 关${String(i+1).padStart(2,'0')} [${meta.devices[i]}] ${meta.names[i]}（自由地图，跳过达标）`);continue;}
   await page.evaluate(k=>window.__lab.loadLevel(k),i);
   await page.evaluate(()=>window.__lab.buildSolution());
   const p=await waitPass();results.push(p);
   console.log(`  ${p?'✓':'✗'} 关${String(i+1).padStart(2,'0')} [${meta.devices[i]}] ${meta.names[i]}`);
   p?pass++:fail++;
 }
-ok(results.every(Boolean),`全部 ${meta.n} 关参考解法可达标`);
+const playable=meta.n-(meta.free.filter(Boolean).length);
+ok(results.every(Boolean),`全部 ${playable} 关参考解法可达标`);
 
 console.log('— 模拟章节设备响应 —');
 await page.evaluate(()=>window.__lab.loadLevel(window.__lab.LEVELS.findIndex(l=>l.name==='闪烁灯塔')));
@@ -57,7 +59,7 @@ await page.evaluate(()=>{window.__lab.renderMap();document.querySelector('#mapOv
 await page.waitForTimeout(200);
 const map=await page.evaluate(()=>({topics:document.querySelectorAll('.map-topic').length,tiles:document.querySelectorAll('.map-tile').length,done:document.querySelectorAll('.map-tile.done').length}));
 ok(map.topics===meta.topics.length&&map.tiles===meta.n,`地图 ${map.topics} 主题 ${map.tiles} 关`);
-ok(map.done===meta.n,`全部达标 (${map.done})`);
+ok(map.done===meta.n-(meta.free.filter(Boolean).length),`可玩关卡全部达标 (${map.done})`);
 await page.screenshot({path:'/Users/tongtianhao/Desktop/myfile/deepseek/developed/bit-workshop/tools/lab-map2.png'});
 
 ok(errors.length===0,'全程无错误'+(errors.length?': '+errors.slice(0,3).join('|'):''));

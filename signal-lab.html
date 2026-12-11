@@ -100,11 +100,14 @@ button,select,input{font-family:inherit}
 .btn.small{padding:5px 10px;font-size:12px}.btn.danger{background:#fff0ec;border-color:var(--coral);color:#b5563f}
 .hint{border-top:2px solid var(--line);padding:11px 14px;font-size:11px;color:var(--ink2);line-height:1.7}
 .canvas-wrap{flex:1;position:relative;overflow:hidden;background:radial-gradient(circle at 1px 1px,#cdc4b155 1px,transparent 0) 0 0/22px 22px,var(--paper)}
-#wires{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.world{position:absolute;left:0;top:0;width:2400px;height:1600px;transform-origin:0 0;will-change:transform}
+#wires{position:absolute;left:0;top:0;width:2400px;height:1600px;z-index:1}
 #wires path.wire{pointer-events:none}
 #wires path.wire-hit{pointer-events:stroke;cursor:pointer}
-#wireCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
-#nodes{position:absolute;inset:0;z-index:3;pointer-events:none}
+#wireCanvas{position:absolute;left:0;top:0;width:2400px;height:1600px;z-index:2;pointer-events:none}
+#nodes{position:absolute;left:0;top:0;width:2400px;height:1600px;z-index:3;pointer-events:none}
+.zoom-hud{position:absolute;right:12px;bottom:10px;z-index:26;display:flex;align-items:center;gap:6px;background:#fffdf4ee;border:2px solid var(--line);border-radius:9px;padding:4px 8px;font-size:11px;font-weight:700;color:var(--ink2)}
+.zoom-hud button{border:1px solid var(--line);background:#fffdf4;border-radius:5px;width:22px;height:20px;cursor:pointer;font-weight:800;color:var(--ink);font-size:12px;line-height:1}
 .node{position:absolute;width:132px;background:#fffdf4;border:2px solid var(--ink);border-radius:11px;box-shadow:var(--shadow);cursor:grab;user-select:none;pointer-events:auto}
 .node.fixed{cursor:default}
 .node.selected{box-shadow:0 0 0 3px var(--nc,var(--green)),var(--shadow)}
@@ -228,11 +231,14 @@ button,select,input{font-family:inherit}
       <div class="side-hint">蓝色圆点 = 信号源<br>点选查看波形 · 可拖动</div>
     </aside>
     <section class="canvas-wrap" id="canvasWrap">
-      <svg id="wires"></svg>
-      <canvas id="wireCanvas"></canvas>
-      <div id="nodes"></div>
+      <div class="world" id="world">
+        <svg id="wires"></svg>
+        <canvas id="wireCanvas"></canvas>
+        <div id="nodes"></div>
+      </div>
       <div class="win-banner" id="winBanner">✓ 目标达标！</div>
-      <div class="inspector-float" id="inspector"><div class="empty">点选元件查看 / 调整参数。<br>从输出端口（右）点一下，再点输入端口（左）即可连线。</div></div>
+      <div class="zoom-hud"><button id="zoomOut">−</button><span id="zoomVal">100%</span><button id="zoomIn">+</button><button id="zoomReset" title="复位">⟳</button></div>
+      <div class="inspector-float" id="inspector"><div class="empty">点选元件查看 / 调整参数。<br>从输出端口（右）点一下，再点输入端口（左）即可连线。<br>滚轮缩放 · 空白处拖动平移。</div></div>
     </section>
     <aside class="output-panel">
       <div class="panel-title">输出</div>
@@ -288,6 +294,10 @@ const $=s=>document.querySelector(s);
 const clamp=v=>Math.max(0,Math.min(1,Number.isFinite(v)?v:0));
 const TRACE_COLORS=['#7fe0b0','#f4cf73','#e99079','#86b9c4','#c9a7eb','#a8d08d','#f0a8c0','#9fd0e0'];
 const WINDOW=240,TPS=60,WIRE_W=72;
+const WORLD_W=2400,WORLD_H=1600;let worldK=1,worldX=0,worldY=0;
+function applyWorld(){const el=$('#world');if(el)el.style.transform='translate('+worldX+'px,'+worldY+'px) scale('+worldK+')';}
+function zoomAt(mx,my,factor){const k2=Math.max(0.15,Math.min(4,worldK*factor));if(k2===worldK)return;worldX=mx-(mx-worldX)*(k2/worldK);worldY=my-(my-worldY)*(k2/worldK);worldK=k2;applyWorld();renderWires();updateZoomHud();}
+function updateZoomHud(){const h=$('#zoomVal');if(h)h.textContent=Math.round(worldK*100)+'%';}
 
 /* ===== 交互状态（玩家点击的开关/触发器）+ 参考仿真（交互式关卡验收）===== */
 let interactiveState={},refSim=null,digitCount=0,prevDigitGoal=0;
@@ -527,7 +537,12 @@ const LEVELS=[
   desc:'左边是输入开关 x 和时钟触发（点一下打一拍）。节拍快门存当前总额，加法器把输入与当前总额相加，结果存回快门。每拍累加一次。这是 CPU 执行"求和程序"的硬件基础。',
   fixed:[SW('x',90,'输入 x'),TR('clk',220,'时钟'),G(160)],available:['dff','xor','and','or','probe'],
   solution:{nodes:[N('f1','dff',560,160),N('x1','xor',300,120),N('a1','and',300,260),N('a2','and',440,260),N('o1','or',560,300)],
-   wires:[W('x','y','x1','a'),W('f1','y','x1','b'),W('x','y','a1','a'),W('f1','y','a1','b'),W('x1','y','a2','a'),W('f1','y','a2','b'),W('a1','y','o1','a'),W('a2','y','o1','b'),W('x1','y','f1','d'),W('clk','y','f1','clk'),W('f1','y','goal','x')]},window:30}
+   wires:[W('x','y','x1','a'),W('f1','y','x1','b'),W('x','y','a1','a'),W('f1','y','a1','b'),W('x1','y','a2','a'),W('f1','y','a2','b'),W('a1','y','o1','a'),W('a2','y','o1','b'),W('x1','y','f1','d'),W('clk','y','f1','clk'),W('f1','y','goal','x')]},window:30},
+ // ═══ 自由地图（沙盒）═══
+ {name:'自由地图',topic:'自由地图',device:'scope',free:true,interactive:true,story:'自由搭建区：这里没有目标，随便用所有元件和蓝图搭你想搭的电路。',
+  desc:'自由模式自动全开所有元件与蓝图。拖入元件、连线、点开关/触发看效果；画布可滚轮缩放、空白处拖动平移。',
+  fixed:[S('src1','square',120,80,'方波'),S('src2','sine',120,200,'正弦'),SW('sw',90,'开关'),TR('tr',300,'触发'),G(160)],
+  solution:{nodes:[],wires:[]},window:30}
 ];
 const TOPICS=[...new Set(LEVELS.map(l=>l.topic))];
 function computeRequired(lv){const nodes=[...lv.fixed.map(f=>({...f,params:{...f.params}})),...(lv.solution.nodes||[]).map(n=>({...n,params:{...n.params}}))];
@@ -566,6 +581,7 @@ let matchStreak=0,passed=false,requiredHist=[],actualHist=[];
 const nid=()=>'n'+(++uid);
 const nodeById=id=>graph.nodes.find(n=>n.id===id);
 function loadLevel(i){curLevel=i;const lv=LEVELS[i];uid=100;
+ worldK=1;worldX=0;worldY=0;applyWorld();updateZoomHud();
  graph={nodes:lv.fixed.map(f=>({...f,params:{...f.params},fixed:true})),wires:[]};
  interactiveState={};digitCount=0;prevDigitGoal=0;
  for(const n of graph.nodes){if(isInteractiveNode(n.type)){n.params.sid=n.id;interactiveState[n.id]=n.type==='switch'?{on:false}:{pulse:0};}}
@@ -589,6 +605,7 @@ function recordTraces(snap){for(const n of graph.nodes){const tr=traces.get(n.id
 function acceptanceTick(snap){const lv=LEVELS[curLevel];
  const connected=graph.wires.some(w=>w.to.node==='goal');
  const act=connected?(snap.values.goal?.y??0):0;
+ if(lv.free){if(refSim)refSim.tick();requiredHist.push(0);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();}updateGoalPanelFree();return;}
  const tol=(goalBits()>1)?0.5:0.02;
  let req;
  if(lv.interactive){if(refSim){const rs=refSim.tick();req=rs.values.goal?.y??0;}else req=act;
@@ -608,6 +625,7 @@ function updateGoalPanel(connected){const lv=LEVELS[curLevel];const st=$('#match
  if(passed){st.className='match-status ok';st.textContent='✓ 达标！信号符合要求';}
  else if(!connected){st.className='match-status no';st.textContent='目标未连接';}
  else{st.className='match-status wait';st.textContent='匹配中 '+Math.min(matchStreak,lv.window)+' / '+lv.window+' tick';}}
+function updateGoalPanelFree(){const st=$('#matchStatus'),bar=$('#matchBar');if(st){st.className='match-status wait';st.textContent='自由搭建模式 · 随意组合';}if(bar)bar.style.width='0%';}
 function updateLevelInfo(){const lv=LEVELS[curLevel];
  $('#levelTag').innerHTML='<b>'+(curLevel+1)+'/'+LEVELS.length+'</b> · '+lv.name;}
 
@@ -633,15 +651,15 @@ function nodeMarkup(n){const d=DEFS[n.type];
   <div class="node-head"><span class="node-icon">${d.icon}</span><span class="node-name">${n.label||d.name}</span>${badge}</div>
   <div class="node-body">${ins}${outs}</div><div class="node-val" data-val="${n.id}">0.00</div></div>`;}
 function renderNodes(){nodesEl.innerHTML=graph.nodes.map(nodeMarkup).join('');}
-function portPos(id,port,dir){const el=nodesEl.querySelector(`.port[data-node="${id}"][data-port="${port}"][data-dir="${dir}"]`);if(!el)return null;const r=el.getBoundingClientRect(),w=wrap.getBoundingClientRect();return{x:r.left+r.width/2-w.left,y:r.top+r.height/2-w.top};}
-function renderWires(){const w=wrap.clientWidth,h=wrap.clientHeight;wiresEl.setAttribute('viewBox',`0 0 ${w} ${h}`);
+function portPos(id,port,dir){const el=nodesEl.querySelector(`.port[data-node="${id}"][data-port="${port}"][data-dir="${dir}"]`);if(!el)return null;const r=el.getBoundingClientRect(),w=wrap.getBoundingClientRect();return{x:(r.left+r.width/2-w.left-worldX)/worldK,y:(r.top+r.height/2-w.top-worldY)/worldK};}
+function renderWires(){wiresEl.setAttribute('viewBox',`0 0 ${WORLD_W} ${WORLD_H}`);
  wiresEl.innerHTML=graph.wires.map((wi,idx)=>{const a=portPos(wi.from.node,wi.from.port,'out'),b=portPos(wi.to.node,wi.to.port,'in');if(!a||!b)return '';const midX=Math.round((a.x+b.x)/2);const sel=selectedWire===idx?' stroke-width="4" stroke="#e99079"':' stroke-width="2" stroke="#cdc4b1"';const d=`M${a.x},${a.y} L${midX},${a.y} L${midX},${b.y} L${b.x},${b.y}`;return `<path class="wire-hit" data-wire="${idx}" d="${d}" fill="none" stroke="transparent" stroke-width="18" stroke-linecap="round"/><path class="wire" data-wire="${idx}" d="${d}" fill="none"${sel} stroke-linecap="round"/>`;}).join('');
  buildWireSamples();}
 function updateWireSel(){wiresEl.querySelectorAll('path.wire').forEach(p=>{const i=+p.dataset.wire;if(i===selectedWire){p.setAttribute('stroke-width','4');p.setAttribute('stroke','#e99079');}else{p.setAttribute('stroke-width','2');p.setAttribute('stroke','#cdc4b1');}});}
 function buildWireSamples(){wireSamples=[];wiresEl.querySelectorAll('path.wire').forEach(p=>{const idx=+p.dataset.wire,wi=graph.wires[idx];if(!wi)return;const len=p.getTotalLength(),M=48,samples=[];
  for(let i=0;i<M;i++){const L=len*i/(M-1);const pt=p.getPointAtLength(L);const p0=p.getPointAtLength(Math.max(0,L-2)),p1=p.getPointAtLength(Math.min(len,L+2));let tx=p1.x-p0.x,ty=p1.y-p0.y;const m=Math.hypot(tx,ty)||1;tx/=m;ty/=m;samples.push({x:pt.x,y:pt.y,nx:-ty,ny:tx});}
  const tr=traces.get(wi.from.node);wireSamples.push({idx,srcNode:wi.from.node,color:tr?tr.color:'#7fe0b0',samples});});}
-function drawWireWaves(){const w=wrap.clientWidth,h=wrap.clientHeight,dpr=window.devicePixelRatio||1;if(!w||!h)return;if(wireCanvas.width!==Math.round(w*dpr)||wireCanvas.height!==Math.round(h*dpr)){wireCanvas.width=Math.round(w*dpr);wireCanvas.height=Math.round(h*dpr);}wctx.setTransform(dpr,0,0,dpr,0,0);wctx.clearRect(0,0,w,h);
+function drawWireWaves(){const w=WORLD_W,h=WORLD_H;if(wireCanvas.width!==w||wireCanvas.height!==h){wireCanvas.width=w;wireCanvas.height=h;}wctx.setTransform(1,0,0,1,0,0);wctx.clearRect(0,0,w,h);
  for(const ws of wireSamples){const tr=traces.get(ws.srcNode);const hist=tr?tr.data:null;if(!hist||!hist.length)continue;const n=hist.length,M=ws.samples.length;
   wctx.strokeStyle=ws.color;wctx.lineWidth=2.2;wctx.lineJoin='round';wctx.beginPath();
   for(let i=0;i<M;i++){const f=i/(M-1);const idx=n-1-Math.round(f*WIRE_W);const v=clamp(idx>=0?hist[idx]:hist[0]);const s=ws.samples[i];const off=-v*22;const x=s.x+s.nx*off,y=s.y+s.ny*off;if(i===0)wctx.moveTo(x,y);else wctx.lineTo(x,y);}
@@ -666,7 +684,7 @@ function drawInputScope(){if(!setupScope(inputScope,ictx))return;const w=inputSc
  srcs.forEach((n,k)=>{const tr=traces.get(n.id);const data=tr?tr.data:[];const color=srcs.length===1?'#86b9c4':TRACE_COLORS[k%TRACE_COLORS.length];scopeLine(ictx,data,color,[],w,padL,padR,padT,padB,pw,ph);});}
 
 /* ===== 元件库 + 检查器 ===== */
-function renderPalette(){const avail=[...PRIMITIVES,...unlocked];
+function renderPalette(){const lv=LEVELS[curLevel];const freeAll=lv&&lv.free?[...new Set(LEVELS.filter(l=>l.builds).map(l=>l.builds))]:[];const avail=[...new Set([...PRIMITIVES,...unlocked,...freeAll])];
  $('#palette').innerHTML=CATS.map(cat=>{const items=Object.entries(DEFS).filter(([k])=>avail.includes(k)&&META[k].cat===cat);if(!items.length)return '';
   return `<div class="cat-group"><div class="cat-title">${cat}</div><div class="cat-tools">${items.map(([k,d])=>`<div class="tool${unlocked.has(k)?' blueprint':''}" data-add="${k}" style="--tc:${d.color}"><div class="ti">${d.icon}</div><div class="tn">${d.name}</div>${unlocked.has(k)?'<div class="bp-tag">蓝图</div>':''}</div>`).join('')}</div></div>`;}).join('');
  $('#palette').querySelectorAll('.tool').forEach(tool=>{tool.addEventListener('mouseenter',()=>showTip(tool));tool.addEventListener('mouseleave',hideTip);});}
@@ -715,14 +733,27 @@ nodesEl.addEventListener('pointerdown',e=>{
  const el2=nodesEl.querySelector(`.node[data-node="${id}"]`);
  drag={id,startX:e.clientX,startY:e.clientY,ox:n.x,oy:n.y,moved:false};
  if(el2){el2.classList.add('dragging');try{el2.setPointerCapture(e.pointerId);}catch(_){}}});
-nodesEl.addEventListener('pointermove',e=>{if(!drag)return;const n=nodeById(drag.id);if(!n)return;const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;if(!drag.moved&&Math.hypot(dx,dy)>3)drag.moved=true;let nx=drag.ox+dx,ny=drag.oy+dy;const cw=wrap.clientWidth,ch=wrap.clientHeight;
- if(n.type==='source'||isInteractiveNode(n.type)){nx=Math.max(8,Math.min(110,nx));}else if(n.type==='target'){const dg=(n.params.bits||1)>1;if(dg){nx=Math.max(cw-142,Math.min(cw-126,nx));}else nx=Math.max(cw-120,Math.min(cw-42,nx));}ny=Math.max(8,Math.min(ch-44,ny));n.x=nx;n.y=ny;const el=nodesEl.querySelector(`.node[data-node="${drag.id}"]`);if(el){el.style.left=n.x+'px';el.style.top=n.y+'px';}renderWires();});
+nodesEl.addEventListener('pointermove',e=>{if(!drag)return;const n=nodeById(drag.id);if(!n)return;const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;if(!drag.moved&&Math.hypot(dx,dy)>3)drag.moved=true;let nx=drag.ox+dx/worldK,ny=drag.oy+dy/worldK;const cw=WORLD_W,ch=WORLD_H;
+ if(n.type==='source'||isInteractiveNode(n.type)){nx=Math.max(8,Math.min(110,nx));}else if(n.type==='target'){const dg=(n.params.bits||1)>1;const w2=dg?126:46;nx=Math.max(400,Math.min(cw-w2-8,nx));}ny=Math.max(8,Math.min(ch-44,ny));n.x=nx;n.y=ny;const el=nodesEl.querySelector(`.node[data-node="${drag.id}"]`);if(el){el.style.left=n.x+'px';el.style.top=n.y+'px';}renderWires();});
 nodesEl.addEventListener('pointerup',()=>{if(!drag)return;const n=nodeById(drag.id),moved=drag.moved;nodesEl.querySelector(`.node[data-node="${drag.id}"]`)?.classList.remove('dragging');
  if(n&&!moved){if(n.type==='switch'){const s=interactiveState[n.id];if(s){s.on=!s.on;matchStreak=0;}}else if(n.type==='trigger'){const s=interactiveState[n.id];if(s){s.pulse=6;matchStreak=0;}}}
  drag=null;});
 wiresEl.addEventListener('click',e=>{const p=e.target.closest('[data-wire]');if(!p)return;selectedWire=+p.dataset.wire;selectedNode=null;renderNodes();updateWireSel();renderInspector();toast('已选中导线：右侧「删除导线」/ 双击 / Delete 键');});
 wiresEl.addEventListener('dblclick',e=>{const p=e.target.closest('[data-wire]');if(!p)return;deleteWire(+p.dataset.wire);toast('导线已删除');});
-wrap.addEventListener('pointerdown',e=>{if(e.target===wrap||e.target===wiresEl||e.target.id==='nodes'||e.target===wireCanvas){if(pendingWire){pendingWire=null;nodesEl.querySelectorAll('.port').forEach(p=>p.classList.remove('pending'));}selectedNode=selectedWire=null;renderNodes();renderWires();renderInspector();}});
+let pan=null;
+wrap.addEventListener('pointerdown',e=>{
+ if(e.target===wrap||e.target.id==='world'||e.target===wiresEl||e.target.id==='nodes'||e.target===wireCanvas){
+  if(pendingWire){pendingWire=null;nodesEl.querySelectorAll('.port').forEach(p=>p.classList.remove('pending'));}
+  pan={x:e.clientX,y:e.clientY,ox:worldX,oy:worldY,moved:false};
+ }
+});
+window.addEventListener('pointermove',e=>{if(!pan)return;const dx=e.clientX-pan.x,dy=e.clientY-pan.y;if(!pan.moved&&Math.hypot(dx,dy)>3)pan.moved=true;if(pan.moved){worldX=pan.ox+dx;worldY=pan.oy+dy;applyWorld();}});
+window.addEventListener('pointerup',()=>{if(!pan)return;const moved=pan.moved;pan=null;if(!moved){selectedNode=selectedWire=null;renderNodes();renderWires();renderInspector();}});
+wrap.addEventListener('wheel',e=>{e.preventDefault();const wr=wrap.getBoundingClientRect();zoomAt(e.clientX-wr.left,e.clientY-wr.top,e.deltaY<0?1.15:1/1.15);},{passive:false});
+$('#zoomIn').addEventListener('click',()=>{const wr=wrap.getBoundingClientRect();zoomAt(wr.width/2,wr.height/2,1.2);});
+$('#zoomOut').addEventListener('click',()=>{const wr=wrap.getBoundingClientRect();zoomAt(wr.width/2,wr.height/2,1/1.2);});
+$('#zoomReset').addEventListener('click',()=>{worldK=1;worldX=0;worldY=0;applyWorld();renderWires();updateZoomHud();});
+applyWorld();updateZoomHud();
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='Delete'||e.key==='Backspace'){if(selectedWire!=null)deleteWire(selectedWire);else if(selectedNode)deleteNode(selectedNode);}if(e.key===' '){e.preventDefault();toggleRun();}});
 $('#palette').addEventListener('click',e=>{const t=e.target.closest('[data-add]');if(t)addNode(t.dataset.add);});
 function toggleRun(){running=!running;const b=$('#runBtn');b.textContent=running?'暂停':'运行';b.classList.toggle('paused',!running);}
