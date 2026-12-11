@@ -114,13 +114,13 @@ button,select,input{font-family:inherit}
 .drill-crumb button.cur{background:var(--green);color:#fff;border-color:var(--green)}
 .drill-crumb .sep{color:var(--ink2)}
 .drill-desc{font-size:12px;color:var(--ink2);margin:8px 0;line-height:1.6}
-.drill-stage{position:relative;width:100%;height:420px;background:radial-gradient(circle at 1px 1px,#cdc4b155 1px,transparent 0) 0 0/22px 22px,var(--paper2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.drill-wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.drill-nodes{position:absolute;inset:0}
-.dnode{position:absolute;width:96px;background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:5px 7px;font-size:11px;box-shadow:0 2px 6px #0001}
-.dnode .dn-top{display:flex;align-items:center;gap:5px;font-weight:700;color:var(--ink)}
-.dnode .dn-icon{width:18px;height:18px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#22302b}
-.dnode .dn-val{margin-top:3px;font-family:monospace;font-size:12px;font-weight:800;color:var(--green)}
+.drill-stage{position:relative;width:100%;height:420px;background:radial-gradient(circle at 1px 1px,#cdc4b155 1px,transparent 0) 0 0/22px 22px,var(--paper2);border:1px solid var(--line);border-radius:10px;overflow:auto}
+.drill-wires{position:absolute;top:0;left:0;pointer-events:none}
+.drill-nodes{position:absolute;top:0;left:0}
+.dnode{position:absolute;background:#fff;border:1.5px solid var(--line);border-radius:7px;padding:4px 6px;font-size:10px;box-shadow:0 2px 6px #0001;box-sizing:border-box}
+.dnode .dn-top{display:flex;align-items:center;gap:4px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden}
+.dnode .dn-icon{width:15px;height:15px;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#22302b;flex:none}
+.dnode .dn-val{margin-top:2px;font-family:monospace;font-size:10px;font-weight:800;color:var(--green);white-space:nowrap;overflow:hidden}
 .dnode.drillable{cursor:pointer;border-color:var(--blue)}
 .dnode.drillable:hover{border-color:var(--green);box-shadow:0 3px 10px #416c5544}
 .dnode .dn-plus{position:absolute;top:-7px;right:-7px;width:16px;height:16px;border-radius:50%;background:var(--blue);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center}
@@ -1589,16 +1589,50 @@ function armSVG(v){const a=-80+clamp(v)*160;return `<svg class="dev-svg" viewBox
 function wheelSVG(v){const rpm=clamp(v);const ang=(performance.now()/1000*rpm*540)%360;return `<svg class="dev-svg" viewBox="0 0 120 120"><circle cx="60" cy="60" r="45" fill="#0f1714" stroke="#333c39" stroke-width="3"/><g transform="rotate(${ang.toFixed(0)} 60 60)"><circle cx="60" cy="60" r="38" fill="none" stroke="#86b9c4" stroke-width="5" stroke-dasharray="9 7"/><line x1="60" y1="60" x2="60" y2="24" stroke="#f4cf73" stroke-width="4"/><line x1="60" y1="60" x2="88" y2="78" stroke="#f4cf73" stroke-width="4"/><line x1="60" y1="60" x2="32" y2="78" stroke="#f4cf73" stroke-width="4"/></g><circle cx="60" cy="60" r="6" fill="#333c39"/></svg>`;}
 function fanSVG(v){const rpm=clamp(v);const ang=(performance.now()/1000*rpm*900)%360;let b='';for(let i=0;i<3;i++){b+=`<path d="M60 60 Q ${60+20} ${60-30} ${60} ${60-42} Q ${60-14} ${60-30} ${60} ${60}" fill="#86b9c4" stroke="#333c39" stroke-width="1.5" transform="rotate(${(ang+i*120).toFixed(1)} 60 60)"/>`;}return `<svg class="dev-svg" viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="#0f1714" stroke="#333c39" stroke-width="3"/>${b}<circle cx="60" cy="60" r="8" fill="#f4cf73" stroke="#333c39" stroke-width="2"/></svg>`;}
 function screenSVG(v){const n=10,lit=Math.round(clamp(v)*n);let bars='';for(let i=0;i<n;i++){const h=10+((i*17)%40);bars+=`<rect x="${10+i*10}" y="${100-h}" width="7" height="${h}" fill="${i<lit?'#7fe0b0':'#142019'}"/>`;}return `<svg class="dev-svg" viewBox="0 0 120 120"><rect x="6" y="10" width="108" height="100" rx="6" fill="#0f1714" stroke="#333c39" stroke-width="3"/>${bars}</svg>`;}
-function gameSVG(v){const y=100-clamp(v)*80;const t=performance.now()/1000;const px=(t*70)%170;return `<svg class="dev-svg" viewBox="0 0 160 120"><rect x="0" y="0" width="160" height="120" fill="#0b1410"/><rect x="${(160-px).toFixed(0)}" y="0" width="16" height="42" fill="#2f7d5b"/><rect x="${(160-px).toFixed(0)}" y="82" width="16" height="38" fill="#2f7d5b"/><circle cx="40" cy="${y.toFixed(0)}" r="7" fill="#f4cf73" stroke="#333c39" stroke-width="1.5"/></svg>`;}
+function gameSVG(v,name){const g=clamp(v),t=performance.now()/1000;
+ if(name==='打地鼠')return moleSVG(g,t);if(name==='波谱游戏')return spectrumSVG(g,t);if(name==='打砖块')return breakoutSVG(g,t);
+ if(name==='赛车')return raceSVG(g,t);if(name==='迷宫')return mazeSVG(g,t);if(name==='连连看')return matchSVG(g,t);return flappySVG(g,t);}
+function gameCap(name){return{'重力小鸟':'小鸟高度随拍翅信号','打地鼠':'鼓点高电平地鼠冒头','波谱游戏':'节奏电平驱动频谱','打砖块':'球速信号击碎砖块','赛车':'油门电平控制车速','迷宫':'方向信号移动小球','连连看':'配对信号点亮成对'}[name]||'游戏 · 画面随输出';}
+function gwrap(inner){return `<svg class="dev-svg" viewBox="0 0 160 120"><rect x="0" y="0" width="160" height="120" fill="#0b1410"/>${inner}</svg>`;}
+function flappySVG(g,t){const y=95-g*75,px=160-((t*70)%190);const wing=Math.sin(t*12)*3;
+ return gwrap(`<rect x="${px.toFixed(0)}" y="0" width="16" height="42" fill="#2f7d5b"/><rect x="${px.toFixed(0)}" y="82" width="16" height="38" fill="#2f7d5b"/><ellipse cx="40" cy="${(y+wing).toFixed(0)}" rx="9" ry="6" fill="#f4cf73" stroke="#333c39" stroke-width="1.5"/><circle cx="44" cy="${(y-2).toFixed(0)}" r="1.6" fill="#333c39"/><path d="M31 ${y.toFixed(0)} l-6 ${(wing-2).toFixed(0)} l7 3 z" fill="#e99079"/>`);}
+function moleSVG(g,t){const holes=[35,80,125],act=Math.floor(t*1.5)%3;let s='<rect x="0" y="88" width="160" height="32" fill="#14301f"/>';
+ holes.forEach((x,i)=>{s+=`<ellipse cx="${x}" cy="95" rx="17" ry="6" fill="#0a1a10"/>`;});
+ if(g>0.3){const x=holes[act],my=95-g*30;s+=`<circle cx="${x}" cy="${my.toFixed(0)}" r="12" fill="#8a5a3a"/><circle cx="${(x-4)}" cy="${(my-3).toFixed(0)}" r="1.8" fill="#22302b"/><circle cx="${(x+4)}" cy="${(my-3).toFixed(0)}" r="1.8" fill="#22302b"/><ellipse cx="${x}" cy="${(my+3).toFixed(0)}" rx="3" ry="2" fill="#e99079"/>`;}
+ return gwrap(s);}
+function spectrumSVG(g,t){let s='';for(let i=0;i<6;i++){const h=Math.max(4,g*(52+34*Math.sin(t*4+i*0.9)));const x=18+i*22;const col=i%2?'#7fe0b0':'#f4cf73';
+ s+=`<rect x="${x}" y="${(102-h).toFixed(0)}" width="15" height="${h.toFixed(0)}" rx="2" fill="${col}" opacity="0.9"/>`;}
+ return gwrap(s+'<line x1="10" y1="103" x2="150" y2="103" stroke="#2a3a33" stroke-width="2"/>');}
+function breakoutSVG(g,t){let s='';const broken=Math.floor(g*15);for(let r=0;r<3;r++)for(let c=0;c<5;c++){const idx=r*5+c,on=idx>=broken;const col=['#e99079','#f4cf73','#7fe0b0'][r];
+ s+=`<rect x="${12+c*28}" y="${12+r*12}" width="24" height="8" rx="2" fill="${on?col:'#1a2420'}" opacity="${on?0.95:0.4}"/>`;}
+ const bx=80+55*Math.sin(t*2.2),by=55+35*Math.abs(Math.sin(t*3.1));
+ s+=`<rect x="${(20+g*100).toFixed(0)}" y="104" width="36" height="6" rx="3" fill="#86b9c4"/><circle cx="${bx.toFixed(0)}" cy="${by.toFixed(0)}" r="5" fill="#f4cf73"/>`;
+ return gwrap(s);}
+function raceSVG(g,t){let s='<rect x="40" y="0" width="80" height="120" fill="#1a2420"/><line x1="40" y1="0" x2="40" y2="120" stroke="#3a4a43" stroke-width="2"/><line x1="120" y1="0" x2="120" y2="120" stroke="#3a4a43" stroke-width="2"/>';
+ for(let i=0;i<4;i++){const y=((t*(40+g*240))+i*40)%140-10;s+=`<rect x="78" y="${y.toFixed(0)}" width="4" height="18" fill="#f4cf73" opacity="0.7"/>`;}
+ s+=`<rect x="66" y="82" width="28" height="16" rx="4" fill="#e99079"/><rect x="70" y="78" width="20" height="8" rx="2" fill="#e99079"/><circle cx="72" cy="99" r="3.5" fill="#22302b"/><circle cx="88" cy="99" r="3.5" fill="#22302b"/>`;
+ if(g>0.5)s+=`<line x1="50" y1="${(60+Math.sin(t*8)*8).toFixed(0)}" x2="50" y2="100" stroke="#86b9c4" stroke-width="2" opacity="0.5"/><line x1="110" y1="${(60+Math.cos(t*8)*8).toFixed(0)}" x2="110" y2="100" stroke="#86b9c4" stroke-width="2" opacity="0.5"/>`;
+ return gwrap(s);}
+function mazeSVG(g,t){let s='<rect x="8" y="8" width="144" height="104" fill="none" stroke="#2f7d5b" stroke-width="3"/>';
+ s+=`<line x1="40" y1="8" x2="40" y2="70" stroke="#2f7d5b" stroke-width="3"/><line x1="80" y1="50" x2="80" y2="112" stroke="#2f7d5b" stroke-width="3"/><line x1="120" y1="8" x2="120" y2="70" stroke="#2f7d5b" stroke-width="3"/>`;
+ const bx=20+g*120,by=60+12*Math.sin(t*2);s+=`<circle cx="${bx.toFixed(0)}" cy="${by.toFixed(0)}" r="7" fill="#f4cf73" stroke="#333c39" stroke-width="1.5"/>`;
+ return gwrap(s);}
+function matchSVG(g,t){const pos=[[35,28],[80,28],[125,28],[35,62],[80,62],[125,62],[35,96],[80,96],[125,96]];const pair=Math.floor(t)%4;const pairs=[[0,8],[2,6],[1,7],[3,5]];const pr=pairs[pair];let s='';
+ pos.forEach((p,i)=>{const lit=g>0.4&&(i===pr[0]||i===pr[1]);s+=`<rect x="${p[0]-15}" y="${p[1]-13}" width="30" height="26" rx="5" fill="${lit?'#7fe0b0':'#1a2420'}" stroke="${lit?'#f4cf73':'#2a3a33'}" stroke-width="2"/>`;});
+ if(g>0.4){const a=pos[pr[0]],b=pos[pr[1]];s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#f4cf73" stroke-width="2" stroke-dasharray="4 3" opacity="0.8"/>`;}
+ return gwrap(s);}
 function matrixSVG(v){const N=16,lit=Math.round(clamp(v)*N);let d='';for(let r=0;r<4;r++)for(let c=0;c<4;c++){const i=r*4+c,on=i<lit;const x=26+c*23,y=26+r*23;d+=`<circle cx="${x}" cy="${y}" r="8.5" fill="${on?'#7fe0b0':'#142019'}" stroke="#2a3a33" stroke-width="1.4"/>`;}return `<svg class="dev-svg" viewBox="0 0 120 120"><rect x="8" y="8" width="104" height="104" rx="8" fill="#0f1714" stroke="#333c39" stroke-width="2"/>${d}</svg>`;}
 function cubeSVG(v){const lit=Math.round(clamp(v)*8);const P=[[30,32],[90,32],[90,92],[30,92],[50,48],[70,48],[70,76],[50,76]];const E=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];let e='';for(const[a,b]of E){e+=`<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="#2a3a33" stroke-width="2"/>`;}let d='';P.forEach((p,i)=>{const on=i<lit;d+=`<circle cx="${p[0]}" cy="${p[1]}" r="${on?7:5}" fill="${on?'#7fe0b0':'#142019'}" stroke="#2a3a33" stroke-width="1.4"/>`;});return `<svg class="dev-svg" viewBox="0 0 120 120">${e}${d}</svg>`;}
 function ledSVG(on){return `<svg class="dev-svg" viewBox="0 0 120 110"><circle cx="60" cy="52" r="${on?40:30}" fill="${on?'#7fe0b0':'#0f1714'}" stroke="#333c39" stroke-width="3"/><circle cx="44" cy="38" r="6" fill="#ffffff" opacity="${on?0.5:0.12}"/><circle cx="60" cy="52" r="${on?46:30}" fill="none" stroke="#7fe0b0" stroke-width="2" opacity="${on?0.55:0}"/></svg>`;}
 function digitSVG(n){const segs={a:'24,14,96,14',b:'96,18,96,52',c:'96,58,96,92',d:'24,96,96,96',e:'24,58,24,92',f:'24,18,24,52',g:'24,55,96,55'};
  const map={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgecd',7:'abc',8:'abcdefg',9:'abcdfg'};
- const str=String(Math.max(0,Math.round(n)));const nd=str.length;const w=120/nd;const sc=w/110;const ox=(w-110*sc)/2;let out='';
+ const str=String(Math.max(0,Math.round(n)));const nd=str.length;
+ const gx=18,gy=8,gw=84,gh=94;const cellW=116/nd;
+ const sc=Math.min((cellW-8)/gw,88/gh);const dw=gw*sc,dh=gh*sc;let out='';
  for(let i=0;i<nd;i++){const on=map[TEXT_DIGIT(str[i])]||'';let s='';
   for(const k in segs){const lit=on.includes(k);const c=segs[k].split(',');s+=`<line x1="${c[0]}" y1="${c[1]}" x2="${c[2]}" y2="${c[3]}" stroke="${lit?'#7fe0b0':'#26332c'}" stroke-width="9" stroke-linecap="round" opacity="${lit?1:0.3}"/>`;}
-  out+=`<g transform="translate(${i*w+ox},6) scale(${sc})">${s}</g>`;}
+  const tx=2+i*cellW+(cellW-dw)/2-gx*sc;const ty=4+(102-dh)/2-gy*sc;
+  out+=`<g transform="translate(${tx.toFixed(2)},${ty.toFixed(2)}) scale(${sc.toFixed(3)})">${s}</g>`;}
  return `<svg class="dev-svg" viewBox="0 0 120 110"><rect x="2" y="4" width="116" height="102" rx="8" fill="#0f1714" stroke="#333c39" stroke-width="2"/>${out}</svg>`;}
 function TEXT_DIGIT(ch){const k='0123456789'.indexOf(ch);return k<0?0:k;}
 function updateDevice(){const lv=LEVELS[curLevel];if(lv.program)return;const dev=lv.device||'scope';const stage=$('#deviceStage');const gn=nodeById('goal');const v=gn?(gn.out.y??0):0;
@@ -1611,7 +1645,7 @@ function updateDevice(){const lv=LEVELS[curLevel];if(lv.program)return;const dev
  else if(dev==='wheel'){const r=Math.round(clamp(v)*100);stage.innerHTML='<div>'+wheelSVG(v)+'<div class="dev-cap">轮子 · 转速 '+r+'%</div></div>';}
  else if(dev==='fan'){const r=Math.round(clamp(v)*100);stage.innerHTML='<div>'+fanSVG(v)+'<div class="dev-cap">风扇 · 转速 '+r+'%</div></div>';}
  else if(dev==='screen'){const p=Math.round(clamp(v)*100);stage.innerHTML='<div>'+screenSVG(v)+'<div class="dev-cap">屏幕 · 画面 '+p+'%</div></div>';}
- else if(dev==='game'){stage.innerHTML='<div>'+gameSVG(v)+'<div class="dev-cap">游戏 · 角色高度随输出</div></div>';}
+ else if(dev==='game'){stage.innerHTML='<div>'+gameSVG(v,lv.name)+'<div class="dev-cap">'+gameCap(lv.name)+'</div></div>';}
  else if(dev==='bell'){const ring=v>=0.5&&prevGoal<0.5;if(ring&&bellCool<=0){ding();bellCool=12;}if(bellCool>0)bellCool--;stage.innerHTML='<div>'+bellSVG(ring||bellCool>6)+'<div class="dev-cap">门铃 · 上升沿叮咚</div></div>';}
  else if(dev==='speaker'){setSpeaker(v);stage.innerHTML='<div>'+spkSVG(v)+'<div class="dev-cap">喇叭 · 电平变音调</div></div>';}
  else{stage.innerHTML='';if(spkGain)spkGain.gain.value=0;}
@@ -1880,15 +1914,23 @@ function renderDrill(){const top=drillStack[drillStack.length-1];if(!top)return;
  $('#drillDesc').textContent=c.desc;
  const stage=$('#drillStage');const W=stage.clientWidth||820,H=stage.clientHeight||420;
  let maxX=0,maxY=0;top.nodes.forEach(n=>{maxX=Math.max(maxX,n.x);maxY=Math.max(maxY,n.y);});
- const sx=(W-140)/Math.max(1,maxX),sy=(H-90)/Math.max(1,maxY),s=Math.min(sx,sy,1.15);
- const px=n=>18+n.x*s,py=n=>16+n.y*s;
- const nw=96,nh=46;
- const wiresEl=$('#drillWires');wiresEl.setAttribute('viewBox','0 0 '+W+' '+H);
+ const nw=76,nh=40,gap=12;
+ let minGX=1e9,minGY=1e9;
+ for(let i=0;i<top.nodes.length;i++)for(let j=i+1;j<top.nodes.length;j++){const a=top.nodes[i],b=top.nodes[j];const dx=Math.abs(a.x-b.x),dy=Math.abs(a.y-b.y);
+  if(dy<70&&dx>1)minGX=Math.min(minGX,dx);if(dx<70&&dy>1)minGY=Math.min(minGY,dy);}
+ if(minGX>1e8)minGX=Math.max(1,maxX);if(minGY>1e8)minGY=Math.max(1,maxY);
+ const sFit=Math.min((W-44)/Math.max(1,maxX),(H-44)/Math.max(1,maxY),1.2);
+ const sNeed=Math.max((nw+gap)/minGX,(nh+gap)/minGY);
+ const s=Math.max(sFit,Math.min(sNeed,1.5));
+ const cw=Math.max(W,maxX*s+nw+44),ch=Math.max(H,maxY*s+nh+44);
+ const px=n=>22+n.x*s,py=n=>18+n.y*s;
+ const wiresEl=$('#drillWires');wiresEl.setAttribute('viewBox','0 0 '+cw+' '+ch);wiresEl.style.width=cw+'px';wiresEl.style.height=ch+'px';
  wiresEl.innerHTML=top.wires.map(w=>{const f=top.nodes.find(n=>n.id===w.from.node),t=top.nodes.find(n=>n.id===w.to.node);if(!f||!t)return'';
   const x1=px(f)+nw,y1=py(f)+nh/2,x2=px(t),y2=py(t)+nh/2;const mx=(x1+x2)/2;
   return'<path d="M'+x1+' '+y1+' C'+mx+' '+y1+' '+mx+' '+y2+' '+x2+' '+y2+'" fill="none" stroke="#86b9c4" stroke-width="2" opacity="0.8"/>';}).join('');
- const nodesEl=$('#drillNodes');nodesEl.innerHTML=top.nodes.map(n=>{const d=DEFS[n.type];const isPort=!!Object.values(c.inRef).includes(n.id);const drillable=!!CHIPS[n.type];
-  return'<div class="dnode'+(drillable?' drillable':'')+(isPort?' port':'')+'" data-dnode="'+n.id+'" style="left:'+px(n)+'px;top:'+py(n)+'px">'
+ const nodesEl=$('#drillNodes');nodesEl.style.width=cw+'px';nodesEl.style.height=ch+'px';
+ nodesEl.innerHTML=top.nodes.map(n=>{const d=DEFS[n.type];const isPort=!!Object.values(c.inRef).includes(n.id);const drillable=!!CHIPS[n.type];
+  return'<div class="dnode'+(drillable?' drillable':'')+(isPort?' port':'')+'" data-dnode="'+n.id+'" style="left:'+px(n)+'px;top:'+py(n)+'px;width:'+nw+'px">'
   +(drillable?'<span class="dn-plus">⊕</span>':'')
   +'<div class="dn-top"><span class="dn-icon" style="background:'+(d.color||'#ccc')+'">'+d.icon+'</span>'+d.name+'</div>'
   +'<div class="dn-val" data-dval="'+n.id+'">–</div></div>';}).join('');
@@ -2004,7 +2046,7 @@ function renderHwState(){const el=$('#hwPanel');if(!el)return;const lv=LEVELS[cu
  for(let k=0;k<lv.program.mem;k++){const e=el.querySelector('#hwMem'+k);if(e)e.addEventListener('click',()=>openRegDrill(m.memVal(k),'格'+k));}
  if($('#computerOverlay').classList.contains('show'))renderComputer();}
 
-window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;},CHIPS,openDrill,drillInto,drillTo,closeDrill,get drillStack(){return drillStack;},hrmStep,openRegDrill,openPcDrill,openAluDrill,get hrmExec(){return hrmExec;},renderMachine,buildMachine,hwRunFull,hwStepOne,get hwMachine(){return hwMachine;},get hwOut(){return hwOut;},renderHwState,openComputerDrill,renderComputer,openControlDrill,closeComputer};
+window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;},CHIPS,openDrill,drillInto,drillTo,closeDrill,get drillStack(){return drillStack;},hrmStep,openRegDrill,openPcDrill,openAluDrill,get hrmExec(){return hrmExec;},renderMachine,buildMachine,hwRunFull,hwStepOne,get hwMachine(){return hwMachine;},get hwOut(){return hwOut;},renderHwState,openComputerDrill,renderComputer,openControlDrill,closeComputer,digitSVG,gameSVG,gameCap};
 })();
 </script>
 </body>

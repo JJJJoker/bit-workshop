@@ -379,3 +379,9 @@
 - 新增顶石关「拼装整机」(topic整机,device prog)：乘法3×4程序，story 明确串联"半加器/全加器/ALU/寄存器/PC/取指/零标志/增量器→整机"，指向硬件运行+整机透视。186→187关,14→15弧。live-verify n===187、site芯片187关15弧。
 - 现有加法器/CPU弧已让玩家亲手搭过全部CPU模块(一位加法/带进位加法/全加器进位/运算核心/加减本位/程序计数/取指/数据选择/带使能寄存器/零标志检测/增量器)，整机就是这些模块拼成——Phase3"逐层拼出"落地。
 - 验证：comp 8/8(整机浮层8模块、整机→reg8→DFF→SR→opamp完整链、控制FSM=翻转DFF)、cap顶石硬件通关[12]、campaign 194/0(186可玩)、reveal16/req12 9/uilayout10/interactive7/drill8/prog2 8/cpu10/rom5/hw6、线上9/9(187关)。截图 tools/lab-computer.png、tools/lab-capstone.png。
+
+## 轮次 64 · 三处视觉/内容修复（2026-12-11）
+- Fix1 下钻重叠：renderDrill 改碰撞感知布局——紧凑节点(76px,小图标/字号)、按同行同列最小间距算 sNeed 保证盒子不重叠、内容超出舞台可滚动(overflow:auto)。reg8 八DFF不再横向重叠。CSS .dnode 紧凑化。
+- Fix2 游戏弧输出对不上：原7关全渲染同一只小鸟+管道。gameSVG(v,name) 按关名分派7个独立信号响应小游戏：重力小鸟(拍翅高度)/打地鼠(鼓点冒头)/波谱游戏(频谱)/打砖块(击碎)/赛车(油门车速)/迷宫(方向移球)/连连看(配对点亮)。gameCap 主题字幕。各关画面+字幕各异。
+- Fix3 数码管溢出：digitSVG 原 sc=w/110 单位时>1 放大超出框。改字形包围盒(含描边余量)按位宽自适应缩放 sc=min((cellW-8)/84,88/94)、框内居中。单位8/两位12/三位123 全段严格在框内。
+- __lab 暴露 digitSVG/gameSVG/gameCap。验证 fix3 11/11(reg8/dff/sr无重叠、7游戏各异、数码管8/12/123在框内)、campaign 194/0、reveal16/req12 9/uilayout10/interactive7/drill8/prog2 8/cpu10/rom5/hw6/comp8、线上9/9。截图 lab-drill-fixed/game-fixed/digit-fixed.png。
