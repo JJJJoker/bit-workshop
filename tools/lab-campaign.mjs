@@ -8,13 +8,14 @@ await page.selectOption('#speedSel','16');
 let pass=0,fail=0;const ok=(c,m)=>{c?(pass++,console.log('  ✓ '+m)):(fail++,console.log('  ✗ '+m));};
 const waitPass=async(ms=6000)=>{const t0=Date.now();while(Date.now()-t0<ms){if(await page.evaluate(()=>window.__lab.passed))return true;await page.waitForTimeout(80);}return false;};
 
-const meta=await page.evaluate(()=>({n:window.__lab.LEVELS.length,topics:window.__lab.TOPICS,names:window.__lab.LEVELS.map(l=>l.name),devices:window.__lab.LEVELS.map(l=>l.device),free:window.__lab.LEVELS.map(l=>!!l.free)}));
+const meta=await page.evaluate(()=>({n:window.__lab.LEVELS.length,topics:window.__lab.TOPICS,names:window.__lab.LEVELS.map(l=>l.name),devices:window.__lab.LEVELS.map(l=>l.device),free:window.__lab.LEVELS.map(l=>!!l.free),interactive:window.__lab.LEVELS.map(l=>!!l.interactive)}));
 console.log(`— ${meta.n} 关全可解验证 — 主题: ${meta.topics.join(' / ')}`);
 const results=[];
 for(let i=0;i<meta.n;i++){
   if(meta.free[i]){console.log(`  - 关${String(i+1).padStart(2,'0')} [${meta.devices[i]}] ${meta.names[i]}（自由地图，跳过达标）`);continue;}
   await page.evaluate(k=>window.__lab.loadLevel(k),i);
   await page.evaluate(()=>window.__lab.buildSolution());
+  if(meta.interactive[i])await page.evaluate(()=>{window.__lab.autoInput=true;});
   const p=await waitPass();results.push(p);
   console.log(`  ${p?'✓':'✗'} 关${String(i+1).padStart(2,'0')} [${meta.devices[i]}] ${meta.names[i]}`);
   p?pass++:fail++;
@@ -33,6 +34,7 @@ ok(osc.oscillates,`弛张振荡器自激振荡 (电平 ${osc.min.toFixed(2)}~${o
 await page.screenshot({path:'/Users/tongtianhao/Desktop/myfile/deepseek/developed/bit-workshop/tools/lab-analog-lamp.png'});
 await page.evaluate(()=>window.__lab.loadLevel(window.__lab.LEVELS.findIndex(l=>l.name==='记忆开关')));
 await page.evaluate(()=>window.__lab.buildSolution());
+await page.evaluate(()=>{window.__lab.autoInput=false;});
 const tap=async id=>page.evaluate(sid=>{const el=document.querySelector('.node[data-node="'+sid+'"]');if(el){el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:1,clientY:1}));el.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,clientX:1,clientY:1}));}},id);
 await tap('S');await page.waitForTimeout(700);
 const hi=await page.evaluate(()=>{const d=window.__lab.traces.get('goal').data;return d.slice(-20).every(v=>v>0.7);});

@@ -452,3 +452,13 @@
 - 关键 bug：Object.assign 会把 getter 求值快照成静态值（editingBpId 读 null）→改 Object.defineProperty 定义真 getter/setter。自由关 buildSolution 只有固定脚手架，currentCircuit(过滤!fixed)为空属正常（玩家须先搭电路）。
 - 验证：引擎 bp-full 5/0(时序DFF边沿触发+保持[0,1,1,0,0]/嵌套全加器两半加器芯片真值表/下钻含嵌套bp)、UI bp-ui-test 6/0(保存对话框自动I/O入库/管理器5操作/打开编辑/另存为/重命名/删除/放芯片4端口)、线上 bp-live 4/0。核心回归 reveal16/req12 9/uilayout10/interactive7/drill8/prog2 8/cpu10/rom5/comp8/disp2 4/ctrl9/works-ui4 全0失败、campaign132/0(124可玩)、线上9/9。
 - 首页加「蓝图封装·调用/编辑/另存为」chip。截图lab-bp-save.png/lab-bp-manager.png/lab-bp-chip.png/lab-bp-drill.png。构造主义闭环：玩家搭基础元件→封装成暴露I/O的蓝图芯片→随时调用/编辑/另存为→嵌套复用→下钻透视内部。
+
+
+## 第 73 轮 · 三个实测问题修复（波形平行 / 全输入态验证 / 下钻见玩家搭建）
+用户实测反馈三个问题，逐一修复：
+- **问题1 导线波形拐弯**：drawWireWaves 沿折线法线偏移采样点，波形跟着 H-V-H 拐角弯折。buildWireSamples 每采样存切线(tx,ty)，与前一采样切线点积<0.5 标记 corner；drawWireWaves 遇 corner 用 moveTo 断笔另起子路径——波形只沿各直线段平行延伸，不在拐角弯折。
+- **问题2 验证逻辑漏洞**：interactive 关卡(尤其触发器/锁存器)原靠 matchStreak>=window 在单一输入态停留即可过关。改为**输入状态全覆盖**：requiredVectors(lv) 低输入(≤3)遍历全部 2^n 组合、高输入(≥4)用代表性向量集(全0/全1/各单位置1/各位置0，去重)；每 tick 由 interactiveState 算当前输入向量，输出匹配参考(refSim 同步驱动)且该向量累计匹配≥4 tick 才记覆盖；全部向量覆盖才达标。目标面板显示「已验证 X/Y 个输入状态」进度条。autoInput 自动驱动重写为按向量遍历(每向量保持12 tick，触发器每 tick 重发脉冲维持高电平)。buildSolution 保持纯净(只搭电路)，战役主循环对 interactive 关卡显式 autoInput=true 驱动覆盖。
+- **问题3 下钻掩盖玩家努力**：解锁芯片后下钻显示标准 CHIPS 定义而非玩家自己搭的电路。onPass 通关 builds:X 时 capturePlayerBuild(X) 捕获玩家实际电路：克隆全图→删 goal→固定输入开关按顺序映射转虚拟 ref 输入节点(__in_<port>)→输出取驱动 goal 的节点端口，生成 CHIPS 兼容定义(ins/outs/inRef/out)覆盖 CHIPS[X]，存 myBuilds[X] 持久化(localStorage bw_mybuilds)，启动 loadMyBuilds 恢复。下钻该芯片即显示玩家作品，描述「✦ 你自己搭的「X」——不是标准答案，是你的作品。下钻看到的每一根线都是你连的。」解锁弹窗追加「下钻看到的是你自己搭的电路」。仅捕获单输出芯片且固定输入数与端口数一致者(sr/dff/门电路映射干净；jk 三端口但关卡仅 clk 不匹配则跳过)。
+- 关键 bug：buildSolution 若启用 autoInput 会覆盖手动拨开关的测试(记忆开关手动SR/非门切换/BCD=5)→改为战役主循环显式驱动，buildSolution 纯净。init(1630)在 CHIPS 定义(1749)之前，loadMyBuilds 须在所有暴露口之后调用(CHIPS 已含 reg8/pc/alu 动态添加)。myBuilds getter 用 defineProperty 避免 Object.assign 快照。
+- 验证：fix2-test 5/0(SR停默认态不过关cov1/4漏洞已修/全覆盖4/4达标707ms/DFF4/4/四位加法器代表性18/18)、fix3-test 5/0(捕获mine:true/捕获SR仿真置1保1复0保0/下钻显示玩家电路/持久化)。核心回归 reveal16/req12 9/uilayout10/interactive7/drill8/prog2 8/cpu10/rom5/comp8/disp2 4/ctrl9/bp-full5/bp-ui6/works-ui4 全0失败、campaign132/0(124可玩)、线上live-verify9/9+三修复抽查(停默认态不过关/全覆盖过关/玩家下钻「你自己搭的」)全生效。
+- 首页加「全输入态验证·下钻见你的搭建」chip。截图lab-fix-wire.png/lab-fix-coverage.png/lab-fix-mydrill.png。构造主义深化：验证须遍历输入态而非蒙混单一态；玩家的努力(自己搭的电路)在解锁后下钻可见，不被标准答案掩盖。
