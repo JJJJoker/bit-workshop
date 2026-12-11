@@ -39,9 +39,13 @@ button,select,input{font-family:inherit}
 .output-panel{border-left:2px solid var(--line)}
 #inputScope,#goalScope{width:100%;height:120px;display:block;background:#fffdf4;border-bottom:2px solid var(--line)}
 .side-hint{font-size:11px;color:var(--ink2);line-height:1.7;padding:10px 12px}
-.bottom-bar{flex:none;display:flex;align-items:center;gap:12px;padding:9px 16px;background:var(--paper2);border-top:2px solid var(--line)}
+.bottom-bar{flex:none;display:flex;align-items:center;gap:12px;padding:9px 16px;background:var(--paper2);border-top:2px solid var(--line);flex-wrap:wrap}
 .bb-label{font-size:12px;font-weight:800;letter-spacing:1px;color:var(--ink2);white-space:nowrap}
 .bb-actions{margin-left:auto;display:flex;gap:8px}
+.my-bps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:360px}
+.my-bp{font-size:11px;padding:4px 9px;background:#f0f7f1;border-color:var(--green);color:var(--green);font-weight:700;cursor:pointer;border-radius:8px;border:2px solid var(--green)}
+.my-bp:hover{background:#e3f0e6;transform:translateY(-1px)}
+.mb-empty{font-size:11px;color:var(--ink2);white-space:nowrap}
 .goal-btn{background:#f0f7f1;border-color:var(--green);color:var(--green)}
 /* 信号源 / 目标圆点 */
 .node.dot{width:34px;height:34px;border-radius:50%;border:3px solid var(--ink);background:var(--nc);box-shadow:0 3px 8px #333c3933;display:flex;align-items:center;justify-content:center;cursor:grab}
@@ -253,7 +257,8 @@ button,select,input{font-family:inherit}
   <div class="bottom-bar">
     <span class="bb-label">组件：</span>
     <div class="palette" id="palette"></div>
-    <div class="bb-actions"><button class="btn small" id="resetLevel">重置本关</button><button class="btn small next" id="nextLevel" disabled>下一关 ›</button></div>
+    <div class="my-bps" id="myBps"></div>
+    <div class="bb-actions"><button class="btn small" id="saveBp">存为蓝图</button><button class="btn small" id="resetLevel">重置本关</button><button class="btn small next" id="nextLevel" disabled>下一关 ›</button></div>
   </div>
 </main>
 <div class="toast" id="toast"></div>
@@ -498,6 +503,11 @@ const LEVELS=[
   fixed:[SW('a',80,'线路 A'),SW('b',180,'线路 B'),SW('sel',280,'道岔 sel'),G(160)],available:['and','or','not','probe'],
   solution:{nodes:[N('ns','not',250,260),N('ga','and',400,90),N('gb','and',400,220),N('go','or',560,160)],
    wires:[W('sel','y','ns','x'),W('a','y','ga','a'),W('ns','y','ga','b'),W('b','y','gb','a'),W('sel','y','gb','b'),W('ga','y','go','a'),W('gb','y','go','b'),W('go','y','goal','x')]},window:30},
+ {name:'四选一',topic:'逻辑序列',device:'led',interactive:true,story:'4 选 1 多路选择器：两位选择信号选中 4 路数据中的一路，送到目标。',
+  desc:'3-8 译码器按两位选择选通一路；选中那路的数据与译码输出相与，四路再或汇总。sel=0 选 d0、sel=1 选 d1、sel=2 选 d2、sel=3 选 d3。',
+  fixed:[SW('sel0',90,'选择0'),SW('sel1',200,'选择1'),SW('d0',90,'数据0'),SW('d1',200,'数据1'),SW('d2',310,'数据2'),SW('d3',420,'数据3'),G(160)],
+  solution:{nodes:[N('dec','dec38',300,200),N('a0','and',470,60),N('a1','and',470,140),N('a2','and',470,220),N('a3','and',470,300),N('or1','or',600,120),N('or2','or',600,240),N('or3','or',700,180)],
+   wires:[W('sel0','y','dec','a'),W('sel1','y','dec','b'),W('d0','y','a0','a'),W('dec','y0','a0','b'),W('d1','y','a1','a'),W('dec','y1','a1','b'),W('d2','y','a2','a'),W('dec','y2','a2','b'),W('d3','y','a3','a'),W('dec','y3','a3','b'),W('a0','y','or1','a'),W('a1','y','or1','b'),W('a2','y','or2','a'),W('a3','y','or2','b'),W('or1','y','or3','a'),W('or2','y','or3','b'),W('or3','y','goal','x')]},window:30},
  {name:'暗号11',topic:'逻辑序列',device:'led',interactive:true,story:'做"双闪报警灯"：连续出现两个 1 时，报警灯亮。',
   desc:'左边是数据开关和时钟触发（点一下打一拍）。用节拍快门记住上一拍数据，当前数据 与 上一拍 相与，连续两个 1 时点亮。',
   fixed:[SW('data',90,'数据'),TR('clk',220,'时钟'),G(160)],available:['dff','and','probe'],
@@ -526,6 +536,11 @@ const LEVELS=[
   fixed:[TR('clk',90,'时钟'),G(160,4)],available:['dff','opamp','ref','probe'],
   solution:{nodes:[N('f1','dff',200,120),N('f2','dff',380,120),N('f3','dff',560,120),N('f4','dff',740,120),N('n1','opamp',200,280),N('n2','opamp',380,280),N('n3','opamp',560,280),N('n4','opamp',740,280),N('r1','ref',120,360,{value:0.5}),N('r2','ref',300,360,{value:0.5}),N('r3','ref',480,360,{value:0.5}),N('r4','ref',660,360,{value:0.5})],
    wires:[W('clk','y','f1','clk'),W('f1','y','n1','b'),W('r1','y','n1','a'),W('n1','y','f1','d'),W('n1','y','f2','clk'),W('f2','y','n2','b'),W('r2','y','n2','a'),W('n2','y','f2','d'),W('n2','y','f3','clk'),W('f3','y','n3','b'),W('r3','y','n3','a'),W('n3','y','f3','d'),W('n3','y','f4','clk'),W('f4','y','n4','b'),W('r4','y','n4','a'),W('n4','y','f4','d'),W('f1','y','goal','x'),W('f2','y','goal','b1'),W('f3','y','goal','b2'),W('f4','y','goal','b3')]},window:30},
+ {name:'两位加法器',topic:'加法器',device:'digit',interactive:true,story:'做 2 位加法器：两个开关当加数、两个当加数，数码管显示两位和（0-3）。',
+  desc:'两个全加器级联：低位 s0=A0异或B0、进位 C0=A0与B0；高位 s1=A1异或B1再异或C0。把 s0 接 bit0、s1 接 bit1，数码管显示两位和。',
+  fixed:[SW('a0',90,'A0'),SW('b0',200,'B0'),SW('a1',320,'A1'),SW('b1',430,'B1'),G(160,2)],
+  solution:{nodes:[N('x1','xor',260,80),N('c0','and',260,200),N('x2','xor',260,320),N('s1','xor',430,260)],
+   wires:[W('a0','y','x1','a'),W('b0','y','x1','b'),W('a0','y','c0','a'),W('b0','y','c0','b'),W('a1','y','x2','a'),W('b1','y','x2','b'),W('x2','y','s1','a'),W('c0','y','s1','b'),W('x1','y','goal','x'),W('s1','y','goal','b1')]},window:30},
  // ═══ 第七弧 · CPU（引言）═══
  {name:'运算核心',topic:'CPU',device:'matrix',interactive:true,story:'做"灯阵芯"：拨到加算做加法本位、拨到与算做逻辑与，结果点亮 LED 阵列。',
   desc:'左边三个开关(a、b、op)。用"二选一"道岔选出结果——op=0 选异或(加法本位)，op=1 选与。这是 CPU 运算核心的雏形。',
@@ -551,6 +566,12 @@ function computeRequired(lv){const nodes=[...lv.fixed.map(f=>({...f,params:{...f
  let period=0;for(let P=1;P<=1000;P++){let ok=true;for(let i=N-500;i<N;i++){if(Math.abs(arr[i]-arr[i-P])>0.02){ok=false;break;}}if(ok){period=P;break;}}
  lv.reqPeriod=period;return arr;}
 let curLevel=0,solved=LEVELS.map(()=>false);
+const LS={solved:'bw_solved',unlocked:'bw_unlocked',custom:'bw_custom'};
+let customBlueprints=[];
+function loadProgress(){try{const s=JSON.parse(localStorage.getItem(LS.solved)||'[]');if(Array.isArray(s))s.forEach((v,i)=>{if(v&&i<LEVELS.length)solved[i]=true;});}catch(e){}try{const u=JSON.parse(localStorage.getItem(LS.unlocked)||'[]');if(Array.isArray(u))u.forEach(k=>unlocked.add(k));}catch(e){}}
+function saveProgress(){try{localStorage.setItem(LS.solved,JSON.stringify(solved));localStorage.setItem(LS.unlocked,JSON.stringify([...unlocked]));}catch(e){}}
+function loadCustom(){try{const c=JSON.parse(localStorage.getItem(LS.custom)||'[]');customBlueprints=Array.isArray(c)?c:[];}catch(e){customBlueprints=[];}}
+function saveCustom(){try{localStorage.setItem(LS.custom,JSON.stringify(customBlueprints));}catch(e){}}
 /* 构造式 progression：元件栏一开始只有原子元件，高级功能要靠关卡亲手搭出来再解锁为蓝图 */
 const PRIMITIVES=['opamp','mix','cap','ref','delay','dec38'];
 let unlocked=new Set();
@@ -618,6 +639,7 @@ function acceptanceTick(snap){const lv=LEVELS[curLevel];
 function goalBits(){const g=nodeById('goal');return g?(g.params.bits||1):1;}
 function onPass(){const lv=LEVELS[curLevel];let newBp=null;
  if(lv.builds&&!unlocked.has(lv.builds)){unlocked.add(lv.builds);renderPalette();newBp=lv.builds;}
+ saveProgress();
  $('#winBanner').classList.add('show');document.querySelector('.node.tgt-dot')?.classList.add('passed');$('#nextLevel').disabled=curLevel>=LEVELS.length-1;renderMap();
  if(newBp){showBlueprintUnlock(newBp);}else{toast('✓ 目标达标！'+(curLevel<LEVELS.length-1?' 可进入下一关':' 全部通关，波形工坊大师！'));}}
 function updateGoalPanel(connected){const lv=LEVELS[curLevel];const st=$('#matchStatus'),bar=$('#matchBar');
@@ -815,6 +837,29 @@ function loop(ts){rafId=requestAnimationFrame(loop);
 $('#goalBtn').addEventListener('click',()=>showGoalModal(LEVELS[curLevel]));
 $('#gcBtn').addEventListener('click',()=>$('#goalOverlay').classList.remove('show'));
 $('#goalOverlay').addEventListener('click',e=>{if(e.target===$('#goalOverlay'))$('#goalOverlay').classList.remove('show');});
+$('#saveBp').addEventListener('click',saveCurrentAsBlueprint);
+function saveCurrentAsBlueprint(){
+ const nodes=graph.nodes.filter(n=>!n.fixed);
+ if(!nodes.length){toast('画布上没有可保存的元件');return;}
+ const name=(prompt('给这个蓝图起个名字','我的电路')||'').trim();
+ if(!name)return;
+ const ids=new Set(nodes.map(n=>n.id));
+ const mnx=Math.min(...nodes.map(n=>n.x)),mny=Math.min(...nodes.map(n=>n.y));
+ customBlueprints.push({name,nodes:nodes.map(n=>({id:n.id,type:n.type,x:n.x-mnx,y:n.y-mny,params:JSON.parse(JSON.stringify(n.params||{}))})),wires:graph.wires.filter(w=>ids.has(w.from.node)&&ids.has(w.to.node)).map(w=>({from:{node:w.from.node,port:w.from.port},to:{node:w.to.node,port:w.to.port}}))});
+ saveCustom();renderMyBlueprints();toast('已保存蓝图：'+name);
+}
+function placeCustomBlueprint(idx){
+ const bp=customBlueprints[idx];if(!bp)return;
+ const idmap={};const bx=320,by=140;
+ for(const n of bp.nodes){const nid2=nid();idmap[n.id]=nid2;const params=JSON.parse(JSON.stringify(n.params||{}));const node={id:nid2,type:n.type,x:bx+n.x,y:by+n.y,params};graph.nodes.push(node);if(isInteractiveNode(n.type)){node.params.sid=nid2;interactiveState[nid2]=n.type==='switch'?{on:false}:{pulse:0};}}
+ for(const w of bp.wires){const f=idmap[w.from.node],t=idmap[w.to.node];if(f&&t)graph.wires.push({from:{node:f,port:w.from.port},to:{node:t,port:w.to.port}});}
+ rebuildSim();renderAll();toast('已放入「'+bp.name+'」');
+}
+function renderMyBlueprints(){const el=$('#myBps');if(!el)return;
+ el.innerHTML=customBlueprints.length?customBlueprints.map((b,i)=>`<button class="tool my-bp" data-mybp="${i}" title="点击放入画布">${b.name}</button>`).join(''):'<span class="mb-empty">还没有 · 搭好电路后点「存为蓝图」</span>';
+ el.querySelectorAll('[data-mybp]').forEach(b=>b.addEventListener('click',()=>placeCustomBlueprint(+b.dataset.mybp)));
+}
+loadProgress();loadCustom();renderMyBlueprints();
 loadLevel(0);
 rafId=requestAnimationFrame(loop);
 function buildSolution(){const lv=LEVELS[curLevel];for(const n of lv.solution.nodes)graph.nodes.push({...n,params:{...n.params}});for(const w of lv.solution.wires)graph.wires.push({...w});rebuildSim();renderAll();}
