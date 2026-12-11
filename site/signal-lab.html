@@ -46,6 +46,7 @@ button,select,input{font-family:inherit}
 .my-bp{font-size:11px;padding:4px 9px;background:#f0f7f1;border-color:var(--green);color:var(--green);font-weight:700;cursor:pointer;border-radius:8px;border:2px solid var(--green)}
 .my-bp:hover{background:#e3f0e6;transform:translateY(-1px)}
 .mb-empty{font-size:11px;color:var(--ink2);white-space:nowrap}
+.mb-box{font-size:10px;font-weight:800;color:var(--ink2);background:#e6ddc8;border-radius:5px;padding:2px 7px;white-space:nowrap}
 .goal-btn{background:#f0f7f1;border-color:var(--green);color:var(--green)}
 /* 信号源 / 目标圆点 */
 .node.dot{width:34px;height:34px;border-radius:50%;border:3px solid var(--ink);background:var(--nc);box-shadow:0 3px 8px #333c3933;display:flex;align-items:center;justify-content:center;cursor:grab}
@@ -498,6 +499,10 @@ const LEVELS=[
   fixed:[SW('a',80,'评委 A'),SW('b',180,'评委 B'),SW('c',280,'评委 C'),G(160)],available:['and','or','probe'],
   solution:{nodes:[N('ab','and',250,70),N('bc','and',250,160),N('ac','and',250,250),N('o1','or',420,120),N('o2','or',560,180)],
    wires:[W('a','y','ab','a'),W('b','y','ab','b'),W('b','y','bc','a'),W('c','y','bc','b'),W('a','y','ac','a'),W('c','y','ac','b'),W('ab','y','o1','a'),W('bc','y','o1','b'),W('o1','y','o2','a'),W('ac','y','o2','b'),W('o2','y','goal','x')]},window:30},
+ {name:'译码器',topic:'逻辑序列',device:'matrix',interactive:true,story:'做"多灯位选"：用两位选择信号点亮灯阵中的一条线（多位数码管的位选）。先用基础门搭出译码的一路。',
+  desc:'左边两个选择开关 a、b。用非门+与门搭出译码器的一路：只有两位都为 0 时第 0 路输出 1（y0 = 非a 与 非b）。搭好后解锁完整的 3-8 译码器蓝图。',
+  fixed:[SW('a',90,'选择 a'),SW('b',220,'选择 b'),G(160)],
+  solution:{nodes:[N('n1','not',300,120),N('n2','not',300,260),N('g0','and',450,190)],wires:[W('a','y','n1','x'),W('b','y','n2','x'),W('n1','y','g0','a'),W('n2','y','g0','b'),W('g0','y','goal','x')]},builds:'dec38',window:30},
  {name:'二选一',topic:'逻辑序列',device:'led',interactive:true,story:'道岔式选灯：拨到 0 亮 A 灯，拨到 1 亮 B 灯。',
   desc:'左边三个开关（a、b、sel）。out=(A与 非sel)或(B与sel)：sel=0 放行 A，sel=1 放行 B。用与门/或门/非门组合。',
   fixed:[SW('a',80,'线路 A'),SW('b',180,'线路 B'),SW('sel',280,'道岔 sel'),G(160)],available:['and','or','not','probe'],
@@ -512,10 +517,7 @@ const LEVELS=[
   desc:'左边是数据开关和时钟触发（点一下打一拍）。用节拍快门记住上一拍数据，当前数据 与 上一拍 相与，连续两个 1 时点亮。',
   fixed:[SW('data',90,'数据'),TR('clk',220,'时钟'),G(160)],available:['dff','and','probe'],
   solution:{nodes:[N('f1','dff',300,200),N('ga','and',480,160)],wires:[W('data','y','f1','d'),W('clk','y','f1','clk'),W('data','y','ga','a'),W('f1','y','ga','b'),W('ga','y','goal','x')]},window:30},
- {name:'译码器',topic:'逻辑序列',device:'matrix',interactive:true,story:'做"多灯位选"：用 2 位选择信号点亮灯阵中的一条线（多位数码管的位选）。',
-  desc:'左边两个选择开关 a、b。3-8 译码器把 2 位选择译成 8 路输出中的一路——等于数值的那一路为高。把 y3 接目标：只有 a=1、b=1（数值 3）时第 3 路才会亮。',
-  fixed:[SW('a',90,'选择 a'),SW('b',220,'选择 b'),G(160)],available:['dec38'],
-  solution:{nodes:[N('d1','dec38',380,180)],wires:[W('a','y','d1','a'),W('b','y','d1','b'),W('d1','y3','goal','x')]},window:30},
+
  // ═══ 第六弧 · 加法器（开关输入 + 指示灯/数码管）═══
  {name:'一位加法',topic:'加法器',device:'digit',interactive:true,story:'数码管显示两个 1 位的和：0+0=0、0+1=1、1+1 显示 0，进位点亮旁灯。',
   desc:'左边两个开关当加数。本位正好是"找不同"(异或)：相同出 0、相异出 1。进位用与门。目标接本位。',
@@ -595,7 +597,7 @@ function saveProgress(){try{localStorage.setItem(LS.solved,JSON.stringify(solved
 function loadCustom(){try{const c=JSON.parse(localStorage.getItem(LS.custom)||'[]');customBlueprints=Array.isArray(c)?c:[];}catch(e){customBlueprints=[];}}
 function saveCustom(){try{localStorage.setItem(LS.custom,JSON.stringify(customBlueprints));}catch(e){}}
 /* 构造式 progression：元件栏一开始只有原子元件，高级功能要靠关卡亲手搭出来再解锁为蓝图 */
-const PRIMITIVES=['opamp','mix','cap','ref','delay','dec38'];
+const PRIMITIVES=['opamp','mix','cap','ref','delay'];
 let unlocked=new Set();
 /* 蓝图揭示：搭出目标电路后，点明它的标准名称与原理 */
 const REVEAL={
@@ -609,7 +611,8 @@ const REVEAL={
  or:{std:'或门',en:'OR Gate',tag:'逻辑门',text:'有 1 出 1。和与门同一套零件，只差一个阈值（0.25）。'},
  xor:{std:'异或门',en:'XOR Gate',tag:'逻辑门',text:'相异出 1。是 (A或B) 与 非(A与B) 的组合，也是加法器的本位。'},
  nand:{std:'与非门',en:'NAND Gate',tag:'万能门',text:'与后取反。只用它就能搭出任何逻辑——芯片制造的最爱。'},
- nor:{std:'或非门',en:'NOR Gate',tag:'万能门',text:'或后取反。同样是万能门，两个交叉耦合就是 SR 锁存器。'}
+ nor:{std:'或非门',en:'NOR Gate',tag:'万能门',text:'或后取反。同样是万能门，两个交叉耦合就是 SR 锁存器。'},
+ dec38:{std:'3-8 译码器',en:'3-to-8 Decoder',tag:'译码元件',text:'用与门把多位选择信号译成一路一路的输出，选中那路为高。做位选、地址译码、流水灯全靠它。'}
 };
 function showBlueprintUnlock(key){const r=REVEAL[key],d=DEFS[key];if(!r||!d)return;
  $('#bpIcon').textContent=d.icon;$('#bpIcon').style.color=d.color;$('#bpIcon').style.borderColor=d.color;
@@ -873,12 +876,13 @@ $('#saveBp').addEventListener('click',saveCurrentAsBlueprint);
 function saveCurrentAsBlueprint(){
  const nodes=graph.nodes.filter(n=>!n.fixed);
  if(!nodes.length){toast('画布上没有可保存的元件');return;}
- const name=(prompt('给这个蓝图起个名字','我的电路')||'').trim();
+ const name=(prompt('给这个部件起个名字','我的部件')||'').trim();
  if(!name)return;
+ const box=(prompt('放进哪个零件盒？（如 传感器 / 电机 / 逻辑）','默认盒')||'').trim()||'默认盒';
  const ids=new Set(nodes.map(n=>n.id));
  const mnx=Math.min(...nodes.map(n=>n.x)),mny=Math.min(...nodes.map(n=>n.y));
- customBlueprints.push({name,nodes:nodes.map(n=>({id:n.id,type:n.type,x:n.x-mnx,y:n.y-mny,params:JSON.parse(JSON.stringify(n.params||{}))})),wires:graph.wires.filter(w=>ids.has(w.from.node)&&ids.has(w.to.node)).map(w=>({from:{node:w.from.node,port:w.from.port},to:{node:w.to.node,port:w.to.port}}))});
- saveCustom();renderMyBlueprints();toast('已保存蓝图：'+name);
+ customBlueprints.push({name,box,nodes:nodes.map(n=>({id:n.id,type:n.type,x:n.x-mnx,y:n.y-mny,params:JSON.parse(JSON.stringify(n.params||{}))})),wires:graph.wires.filter(w=>ids.has(w.from.node)&&ids.has(w.to.node)).map(w=>({from:{node:w.from.node,port:w.from.port},to:{node:w.to.node,port:w.to.port}}))});
+ saveCustom();renderMyBlueprints();toast('已保存部件「'+name+'」到零件盒「'+box+'」');
 }
 function placeCustomBlueprint(idx){
  const bp=customBlueprints[idx];if(!bp)return;
@@ -888,7 +892,9 @@ function placeCustomBlueprint(idx){
  rebuildSim();renderAll();toast('已放入「'+bp.name+'」');
 }
 function renderMyBlueprints(){const el=$('#myBps');if(!el)return;
- el.innerHTML=customBlueprints.length?customBlueprints.map((b,i)=>`<button class="tool my-bp" data-mybp="${i}" title="点击放入画布">${b.name}</button>`).join(''):'<span class="mb-empty">还没有 · 搭好电路后点「存为蓝图」</span>';
+ if(!customBlueprints.length){el.innerHTML='<span class="mb-empty">还没有 · 搭好电路后点「存为蓝图」</span>';return;}
+ const groups={};customBlueprints.forEach((b,i)=>{const box=b.box||'默认盒';(groups[box]||(groups[box]=[])).push({b,i});});
+ el.innerHTML=Object.keys(groups).map(box=>`<span class="mb-box">${box}</span>`+groups[box].map(({b,i})=>`<button class="my-bp" data-mybp="${i}" title="点击放入画布">${b.name}</button>`).join('')).join('');
  el.querySelectorAll('[data-mybp]').forEach(b=>b.addEventListener('click',()=>placeCustomBlueprint(+b.dataset.mybp)));
 }
 loadProgress();loadCustom();renderMyBlueprints();
