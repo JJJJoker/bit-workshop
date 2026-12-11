@@ -17,7 +17,7 @@ await page.goto(BASE+'/signal-lab.html',{waitUntil:'networkidle'});
 await page.waitForTimeout(500);
 await page.selectOption('#speedSel','16');
 const n=await page.evaluate(()=>window.__lab.LEVELS.length);
-ok(n===125,'线上载入 125 关');
+ok(n===126,'线上载入 126 关');
 const pal=await page.evaluate(()=>[...document.querySelectorAll('#palette .tool')].map(t=>t.dataset.add));
 ok(!pal.includes('schmitt')&&!pal.includes('sampler')&&!pal.includes('and'),'线上开局元件栏无黑箱（只有原子元件）');
 // 玩闪烁灯塔（按名字定位）

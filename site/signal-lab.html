@@ -106,23 +106,7 @@ button,select,input{font-family:inherit}
 .cmod-sub{font-size:10.5px;color:var(--ink2);opacity:.8}
 .cmod-drill{font-size:11px;color:var(--blue);margin-top:6px;font-weight:600}
 .drill-overlay{position:fixed;inset:0;background:#333c39aa;display:none;align-items:center;justify-content:center;z-index:60;backdrop-filter:blur(2px)}
-.calc-overlay{position:fixed;inset:0;background:#333c39aa;display:none;align-items:center;justify-content:center;z-index:80;backdrop-filter:blur(2px)}
-.calc-overlay.show{display:flex}
-.calc-card{background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:20px 22px;width:680px;max-width:94vw;box-shadow:0 12px 40px #0003}
-.calc-head{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;margin-bottom:12px}
-.calc-head .sub{font-weight:400;font-size:12px;opacity:.6;flex:1}
-.calc-display{display:flex;gap:6px;justify-content:flex-end;align-items:center;background:#2b3230;border-radius:10px;padding:10px 14px;min-height:118px}
-.calc-display .dev-svg{width:96px;height:88px}
-.calc-sign{color:#e99079;font-size:40px;font-weight:700}
-.calc-op{height:22px;text-align:right;font-size:15px;color:var(--green);font-weight:700;margin:6px 2px}
-.calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
-.calc-key{font-size:22px;font-weight:700;padding:14px 0;border:2px solid var(--ink);border-radius:10px;background:#fff;cursor:pointer;font-family:inherit}
-.calc-key:hover{background:var(--yellow)}
-.calc-key.op{background:var(--blue);color:#fff}
-.calc-key.eq{background:var(--green);color:#fff}
-.calc-key.clr{background:var(--coral);color:#fff}
-.calc-actions{margin-top:12px;display:flex;gap:8px}
-.calc-note{margin-top:10px;font-size:12px;opacity:.7;line-height:1.5}
+
 .drill-overlay.show{display:flex}
 .drill-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;width:min(860px,94vw);max-height:92vh;overflow:auto;padding:16px 18px;box-shadow:0 18px 50px #0004}
 .drill-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -333,7 +317,7 @@ button,select,input{font-family:inherit}
     <button class="btn small" id="autoBtn" title="自动打时钟/拨开关，演示输入如何驱动输出">自动输入</button>
     <button class="btn small" id="resetBtn" title="状态清零，计数从 0 重新开始">复位</button>
     <button class="btn small" id="drillBtn" title="选中部件后点它，或直接双击部件，一层层点进去看内部实时状态">下钻透视</button>
-    <button class="btn small" id="calcBtn" title="交互计算器：按钮输入→门级加法器计算→数码管阵列输出">计算器</button>
+    
   </div>
 </header>
 <main class="workspace">
@@ -390,16 +374,6 @@ button,select,input{font-family:inherit}
     <div class="computer-modules" id="computerModules"></div>
     <div class="drill-foot">每个模块都是前期关卡里搭过的子电路 · 点模块继续下钻到锁存器/门</div>
   </div>
-</div>
-<div class="calc-overlay" id="calcOverlay">
- <div class="calc-card">
-  <div class="calc-head">交互计算器<span class="sub">输入(按钮) → 计算(门级加法器) → 输出(数码管阵列)</span><button class="btn small" id="calcClose">✕ 关闭</button></div>
-  <div class="calc-display" id="calcDisplay"></div>
-  <div class="calc-op" id="calcOp"></div>
-  <div class="calc-keys" id="calcKeys"></div>
-  <div class="calc-actions"><button class="btn small" id="calcDrillBtn">⊕ 下钻看加法器电路</button></div>
-  <div class="calc-note" id="calcNote"></div>
- </div>
 </div>
 <div class="toast" id="toast"></div>
 <div class="tooltip" id="tooltip"></div>
@@ -491,13 +465,19 @@ const DEFS={
   calc(i){const idx=((i.a??0)>=0.5?1:0)+((i.b??0)>=0.5?2:0)+((i.c??0)>=0.5?4:0);const o={y:idx};for(let k=0;k<8;k++)o['y'+k]=k===idx?1:0;return o;}},
  seg7:{name:'七段译码器',icon:'▦',color:'#f4cf73',inputs:[{name:'b0'},{name:'b1'},{name:'b2'},{name:'b3'}],outputs:[{name:'a'},{name:'b'},{name:'c'},{name:'d'},{name:'e'},{name:'f'},{name:'g'}],params:{},phase:'comb',
    calc(i){const v=((i.b0??0)>=0.5?1:0)+((i.b1??0)>=0.5?2:0)+((i.b2??0)>=0.5?4:0)+((i.b3??0)>=0.5?8:0);const map={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgecd',7:'abc',8:'abcdefg',9:'abcdfg'};const on=map[v]||'';const o={};for(const k of 'abcdefg')o[k]=on.includes(k)?1:0;return o;}},
+ halfadder:{name:'半加器',icon:'⊕',color:'#a8d08d',inputs:[{name:'a'},{name:'b'}],outputs:[{name:'sum'},{name:'carry'}],params:{},phase:'comb',
+  calc(i){const s=((i.a??0)>=0.5?1:0)+((i.b??0)>=0.5?1:0);return{sum:s&1,carry:(s>>1)&1};}},
+ fulladder:{name:'全加器',icon:'⊞',color:'#86b9c4',inputs:[{name:'a'},{name:'b'},{name:'cin'}],outputs:[{name:'sum'},{name:'cout'}],params:{},phase:'comb',
+  calc(i){const s=((i.a??0)>=0.5?1:0)+((i.b??0)>=0.5?1:0)+((i.cin??0)>=0.5?1:0);return{sum:s&1,cout:(s>>1)&1};}},
+ adder4:{name:'四位加法器',icon:'⊞',color:'#86b9c4',inputs:[{name:'a0'},{name:'a1'},{name:'a2'},{name:'a3'},{name:'b0'},{name:'b1'},{name:'b2'},{name:'b3'},{name:'cin'}],outputs:[{name:'s0'},{name:'s1'},{name:'s2'},{name:'s3'},{name:'cout'}],params:{},phase:'comb',
+  calc(i){const bit=x=>(x??0)>=0.5?1:0;const a=bit(i.a0)+bit(i.a1)*2+bit(i.a2)*4+bit(i.a3)*8,b=bit(i.b0)+bit(i.b1)*2+bit(i.b2)*4+bit(i.b3)*8,s=a+b+bit(i.cin);const o={};for(let k=0;k<4;k++)o['s'+k]=(s>>k)&1;o.cout=(s>>4)&1;return o;}},
   sensor:{name:'传感器',icon:'◈',color:'#a8d08d',inputs:[{name:'x'}],outputs:[{name:'y'}],params:{gain:1,bias:0},phase:'comb',calc(i,p){return{y:clamp((p.gain??1)*(i.x??0)+(p.bias??0))};}},
  plant:{name:'被控对象',icon:'◎',color:'#86b9c4',inputs:[{name:'x'}],outputs:[{name:'y'}],params:{rate:0.02,init:0.2,drift:0},phase:'stateful',
   init(p){return{pos:clamp(p.init??0.2)};},out(s){return s.pos;},
   update(s,ins,p){s.pos=clamp(s.pos+((ins.x??0.5)-0.5)*(p.rate??0.02)+(p.drift??0));}},
  switch:{name:'开关',icon:'⏻',color:'#86b9c4',inputs:[],outputs:[{name:'y'}],params:{sid:''},phase:'source',value(p){return interactiveState[p.sid]?.on?1:0;}},
  trigger:{name:'触发',icon:'⚡',color:'#e99079',inputs:[],outputs:[{name:'y'}],params:{sid:''},phase:'source',value(p){const s=interactiveState[p.sid];return (s&&s.pulse>0)?1:0;}},
- target:{name:'目标',icon:'⊙',color:'#f4cf73',inputs:[{name:'x'},{name:'b1'},{name:'b2'},{name:'b3'}],outputs:[{name:'y'}],params:{bits:1},phase:'comb',calc(i,p){const bits=(p&&p.bits)||1;if(bits<=1)return{y:clamp(i.x??0)};const w=[1,2,4,8],nm=['x','b1','b2','b3'];let v=0;for(let k=0;k<bits;k++){if((i[nm[k]]??0)>=0.5)v+=w[k];}return{y:v};}}
+ target:{name:'目标',icon:'⊙',color:'#f4cf73',inputs:[{name:'x'},{name:'b1'},{name:'b2'},{name:'b3'},{name:'b4'},{name:'b5'},{name:'b6'},{name:'b7'}],outputs:[{name:'y'}],params:{bits:1},phase:'comb',calc(i,p){const bits=(p&&p.bits)||1;if(bits<=1)return{y:clamp(i.x??0)};const nm=['x','b1','b2','b3','b4','b5','b6','b7'];let v=0;for(let k=0;k<bits&&k<8;k++){if((i[nm[k]]??0)>=0.5)v+=1<<k;}return{y:v};}}
 };
 const CATS=['信号源','时序','逻辑','模拟','测量'];
 const META={
@@ -521,6 +501,9 @@ const META={
  opamp:{cat:'模拟',desc:'比较两路信号谁高谁低，输出高或低。模拟世界的核心零件。'},
  dec38:{cat:'逻辑',desc:'3-8 译码器：3 位输入选出 8 路输出之一（等于该数值的那一路为高）。用来做位选、地址译码、流水灯。'},
  seg7:{cat:'逻辑',desc:'七段译码器：4 位 BCD 数字译成 a~g 七段，驱动数码管显示 0~9。内部是 10 个数字检测与门 + 7 个或门树，可下钻。'},
+ halfadder:{cat:'逻辑',desc:'半加器：两个 1 位相加，sum=异或、carry=与。搭好后解锁为蓝图，可复用。'},
+ fulladder:{cat:'逻辑',desc:'全加器：三个 1 位相加（含低位进位），sum 本位、cout 进位。多位加法器的基本单元，搭好解锁复用。'},
+ adder4:{cat:'逻辑',desc:'四位加法器：4 个全加器串成纹波加法器，算 0~15 加 0~15。计算器加减乘除的核心，搭好解锁复用。'},
  sensor:{cat:'模拟',desc:'传感器：把物理量转成电信号。输出 = 增益×输入 + 偏置，可调增益放大/衰减、偏置做电平平移，用来做信号调理、ADC 前端。'},
  switch:{cat:'信号源',desc:'开关：点一下切换高/低电平并保持。由你手动控制的输入信号。'},
  trigger:{cat:'信号源',desc:'触发：点一下产生一个短脉冲（高一下马上回低）。用来给电路打节拍。'},
@@ -792,12 +775,12 @@ const LEVELS=[
  {name:'一位加法',topic:'加法器',device:'digit',interactive:true,story:'数码管显示两个 1 位的和：0+0=0、0+1=1、1+1 显示 0，进位点亮旁灯。',
   desc:'左边两个开关当加数。本位正好是"找不同"(异或)：相同出 0、相异出 1。进位用与门。目标接本位。',
   fixed:[SW('a',80,'加数 A'),SW('b',200,'加数 B'),G(160)],available:['xor','and','probe'],
-  solution:{nodes:[N('gx','xor',360,120),N('gc','and',360,260)],wires:[W('a','y','gx','a'),W('b','y','gx','b'),W('a','y','gc','a'),W('b','y','gc','b'),W('gx','y','goal','x')]},window:30},
+  solution:{nodes:[N('gx','xor',360,120),N('gc','and',360,260)],wires:[W('a','y','gx','a'),W('b','y','gx','b'),W('a','y','gc','a'),W('b','y','gc','b'),W('gx','y','goal','x')]},builds:'halfadder',window:30},
  {name:'带进位加法',topic:'加法器',device:'digit',interactive:true,story:'带低位进位的数码管：三个 1 位相加，显示本位结果。',
   desc:'左边三个开关(a、b、Cin)。本位=A异或B异或Cin（两次找不同）；进位=(A与B)或(Cin与(A异或B))。目标接本位。',
   fixed:[SW('a',80,'A'),SW('b',180,'B'),SW('cin',280,'Cin'),G(160)],available:['xor','and','or','probe'],
   solution:{nodes:[N('x1','xor',250,110),N('x2','xor',420,110),N('a1','and',250,260),N('a2','and',420,260),N('o1','or',560,200)],
-   wires:[W('a','y','x1','a'),W('b','y','x1','b'),W('x1','y','x2','a'),W('cin','y','x2','b'),W('a','y','a1','a'),W('b','y','a1','b'),W('x1','y','a2','a'),W('cin','y','a2','b'),W('a1','y','o1','a'),W('a2','y','o1','b'),W('x2','y','goal','x')]},window:30},
+   wires:[W('a','y','x1','a'),W('b','y','x1','b'),W('x1','y','x2','a'),W('cin','y','x2','b'),W('a','y','a1','a'),W('b','y','a1','b'),W('x1','y','a2','a'),W('cin','y','a2','b'),W('a1','y','o1','a'),W('a2','y','o1','b'),W('x2','y','goal','x')]},builds:'fulladder',window:30},
  {name:'数脉冲',topic:'加法器',device:'digit',interactive:true,story:'做"计步数码管"：每点一次时钟，数码管数字加一，按二进制显示。',
   desc:'左边是时钟触发（点一下打一拍）。用两个翻转器级联——第一级输出接第二级时钟，就是 2 位二进制计数器。把两位分别接数码管的 bit0、bit1，数码管就按二进制值显示 0→1→2→3→0。',
   fixed:[TR('clk',90,'时钟'),G(160,2)],available:['dff','opamp','ref','probe'],
@@ -821,6 +804,11 @@ const LEVELS=[
   desc:'Cout = (A与B) 或 (Cin与(A异或B))。',
   fixed:[SW('a',90,'A'),SW('b',200,'B'),SW('cin',310,'Cin'),G(160)],
   solution:{nodes:[N('x1','xor',260,120),N('g1','and',260,260),N('g2','and',420,260),N('o1','or',560,200)],wires:[W('a','y','x1','a'),W('b','y','x1','b'),W('a','y','g1','a'),W('b','y','g1','b'),W('x1','y','g2','a'),W('cin','y','g2','b'),W('g1','y','o1','a'),W('g2','y','o1','b'),W('o1','y','goal','x')]},window:30},
+ {name:'四位加法器',topic:'加法器',device:'digit',interactive:true,story:'把全加器一位位串起来：低位的进位接高位的 cin，就是 4 位纹波加法器。搭好它解锁成蓝图——后面搭计算器直接拿来用，不用重复搭门。',
+  desc:'4 个全加器级联：fa0 的 cout 接 fa1 的 cin，依此类推，最低位 cin 接 0。本位 s0~s3 接目标 bit0~3，最高进位接 bit4。这就是计算器的计算核心。',
+  fixed:[SW('a0',60,'A0'),SW('a1',130,'A1'),SW('a2',200,'A2'),SW('a3',270,'A3'),SW('b0',340,'B0'),SW('b1',410,'B1'),SW('b2',480,'B2'),SW('b3',550,'B3'),G(160,5)],
+  solution:{nodes:[N('fa0','fulladder',300,80),N('fa1','fulladder',300,180),N('fa2','fulladder',300,280),N('fa3','fulladder',300,380),N('r0','ref',180,460,{value:0})],
+   wires:[W('a0','y','fa0','a'),W('b0','y','fa0','b'),W('r0','y','fa0','cin'),W('a1','y','fa1','a'),W('b1','y','fa1','b'),W('fa0','cout','fa1','cin'),W('a2','y','fa2','a'),W('b2','y','fa2','b'),W('fa1','cout','fa2','cin'),W('a3','y','fa3','a'),W('b3','y','fa3','b'),W('fa2','cout','fa3','cin'),W('fa0','sum','goal','x'),W('fa1','sum','goal','b1'),W('fa2','sum','goal','b2'),W('fa3','sum','goal','b3'),W('fa3','cout','goal','b4')]},builds:'adder4',window:30},
  // ═══ 第七弧 · CPU（引言）═══
  {name:'运算核心',topic:'CPU',device:'matrix',interactive:true,story:'做"灯阵芯"：拨到加算做加法本位、拨到与算做逻辑与，结果点亮 LED 阵列。',
   desc:'左边三个开关(a、b、op)。用"二选一"道岔选出结果——op=0 选异或(加法本位)，op=1 选与。这是 CPU 运算核心的雏形。',
@@ -1073,9 +1061,11 @@ const LEVELS=[
   program:{input:[3,4],expect:[12],mem:3,ops:['inbox','outbox','copyto','copyfrom','add','bump-','jz','jump'],maxSteps:600,sol:[{op:'inbox'},{op:'copyto',arg:0},{op:'inbox'},{op:'copyto',arg:1},{op:'copyfrom',arg:2},{op:'add',arg:1},{op:'copyto',arg:2},{op:'bump-',arg:0},{op:'jz',arg:12},{op:'copyfrom',arg:2},{op:'jump',arg:6},{op:'copyfrom',arg:2},{op:'outbox'},{op:'inbox'}]},
   solution:{nodes:[],wires:[]},window:1},
  // ═══ 自由地图（沙盒）═══
- {name:'交互计算器',topic:'整机',device:'calc',free:true,interactive:true,story:'终极应用：把你搭过的门电路变成一台真计算器。数字按钮=输入，异或/与/或门搭的加法器=计算，seg7 数码管阵列=输出——输入→计算→输出，正是计算机的本质。按按钮算算 23×45，再点「下钻看加法器」看门电路怎么一位位算出来。',
-  desc:'按钮输入两个数（各≤2位），选 + − × ÷，按 = 看结果。乘法=重复加法、除法=重复减法，全由门级加法器完成，不是魔法按钮。',
-  fixed:[],solution:{nodes:[],wires:[]},window:30},
+ {name:'搭一台计算器',topic:'整机',device:'display',free:true,interactive:true,story:'终极构造：计算器由你自己搭，不是现成按钮。左边开关是输入（A、B 的 BCD 码 + op），中间放你解锁的四位加法器算，右边 seg7 数码管是输出——输入→计算→输出，计算机的本质。点「载入参考」看一种接法（op=0 加、op=1 减，减法=补码），再改成你自己的。想做乘除？用你搭的存储程序计算机重复加减，或自己搭计数器+寄存器。',
+  desc:'自由搭建：开关输入两个数，用四位加法器蓝图算，seg7 数码管显示。系统已完备（加法器/seg7/门/寄存器/计算机都可复用），计算器由你搭。参考解只是其中一种接法。',
+  fixed:[SW('a0',60,'A0'),SW('a1',140,'A1'),SW('b0',240,'B0'),SW('b1',320,'B1'),SW('op',420,'op 0加1减')],
+  solution:{nodes:[N('xb0','xor',260,120),N('xb1','xor',260,240),N('add','adder4',420,160),N('seg7','seg7',620,160),N('r0','ref',200,380,{value:0})],
+   wires:[W('b0','y','xb0','a'),W('op','y','xb0','b'),W('b1','y','xb1','a'),W('op','y','xb1','b'),W('a0','y','add','a0'),W('a1','y','add','a1'),W('r0','y','add','a2'),W('r0','y','add','a3'),W('xb0','y','add','b0'),W('xb1','y','add','b1'),W('op','y','add','b2'),W('op','y','add','b3'),W('op','y','add','cin'),W('add','s0','seg7','b0'),W('add','s1','seg7','b1'),W('add','s2','seg7','b2'),W('r0','y','seg7','b3')]},window:30},
  {name:'自由地图',topic:'自由地图',device:'cube',free:true,interactive:true,story:'灯光工作室：所有灯具、数码管、LED 阵列、光立方随便玩，搭你自己的灯光装置。',
   desc:'自由模式自动全开所有元件与蓝图。拖入元件、连线、点开关/触发看效果；画布可滚轮缩放、空白处拖动平移。',
   fixed:[S('src1','square',120,80,'方波'),S('src2','sine',120,200,'正弦'),SW('sw',90,'开关'),TR('tr',300,'触发'),G(160)],
@@ -1141,7 +1131,7 @@ function loadLevel(i){curLevel=i;const lv=LEVELS[i];uid=100;
  if(lv.program){enterProgramMode();}else{exitProgramMode();}
  $('#winBanner').classList.remove('show');$('#nextLevel').disabled=!solved[i];$('#bpOverlay').classList.remove('show');
  document.querySelector('.node.tgt-dot')?.classList.remove('passed');
- showGoalModal(lv);if(lv.device==='calc')openCalc();}
+ showGoalModal(lv);}
 function isSrcLike(t){return t==='source'||isInteractiveNode(t);}
 function renderInputNote(){
  const box=document.getElementById('inputNote');if(!box)return;
@@ -1217,7 +1207,7 @@ function updateLevelInfo(){const lv=LEVELS[curLevel];
 const nodesEl=$('#nodes'),wiresEl=$('#wires'),wrap=$('#canvasWrap'),wireCanvas=$('#wireCanvas'),wctx=wireCanvas.getContext('2d');
 function portTop(c,i){return 26+46*(i+1)/(c+1);}
 function nodeMarkup(n){const d=DEFS[n.type];
- if(n.type==='target'&&(n.params.bits||1)>1){const bits=n.params.bits,pn=['x','b1','b2','b3'];
+ if(n.type==='target'&&(n.params.bits||1)>1){const bits=n.params.bits,pn=['x','b1','b2','b3','b4','b5','b6','b7'];
   const ports=Array.from({length:bits},(_,k)=>`<div class="port in" data-node="${n.id}" data-port="${pn[k]}" data-dir="in" style="top:${12+k*24}px"></div><span class="port-label in" style="top:${12+k*24}px">bit${k}</span>`).join('');
   const val=Math.round((n.out&&n.out.y)||0);
   return `<div class="node dgo${selectedNode===n.id?' selected':''}" data-node="${n.id}" style="left:${n.x}px;top:${n.y}px;--nc:${d.color}">
@@ -1455,7 +1445,6 @@ function updateDevice(){const lv=LEVELS[curLevel];if(lv.program)return;const dev
  else if(dev==='display'){const sn=nodeById('seg7');let on='';if(sn&&sn.out){for(const k of 'abcdefg')if((sn.out[k]??0)>=0.5)on+=k;}else{let d=0;const hasB=nodeById('b0');['b0','b1','b2','b3'].forEach((id,i)=>{if(interactiveState[id]&&interactiveState[id].on)d+=1<<i;});if(!hasB)d=Math.max(0,Math.min(9,Math.round(v)));on=DSEGMAP[d]||'';}stage.innerHTML='<div>'+displaySVG(on)+'<div class="dev-cap">数码管 · 七段译码驱动</div></div>';}
  else if(dev==='bell'){const ring=v>=0.5&&prevGoal<0.5;if(ring&&bellCool<=0){ding();bellCool=12;}if(bellCool>0)bellCool--;stage.innerHTML='<div>'+bellSVG(ring||bellCool>6)+'<div class="dev-cap">门铃 · 上升沿叮咚</div></div>';}
  else if(dev==='speaker'){setSpeaker(v);stage.innerHTML='<div>'+spkSVG(v)+'<div class="dev-cap">喇叭 · 电平变音调</div></div>';}
- else if(dev==='calc'){const cv=calcShown();const cs=String(Math.abs(Math.round(cv))).padStart(5,'0').slice(-5);let dg='';for(const ch of cs)dg+=displaySVG(DSEGMAP[+ch]||'');stage.innerHTML='<div><div class="calc-display" style="border-radius:10px;padding:8px">'+(cv<0?'<div class="calc-sign">−</div>':'')+dg+'</div><div class="dev-cap">交互计算器 · 输入→门级加法器→数码管阵列</div></div>';}
  else{stage.innerHTML='';if(spkGain)spkGain.gain.value=0;}
  const lvF=LEVELS[curLevel];const sig=Math.round(v*100);
  if(lvF&&lvF.interactive&&lastDevShown!==null&&sig!==lastDevShown){stage.classList.remove('dev-flash');void stage.offsetWidth;stage.classList.add('dev-flash');}
@@ -1869,7 +1858,7 @@ function renderHwState(){const el=$('#hwPanel');if(!el)return;const lv=LEVELS[cu
  for(let k=0;k<lv.program.mem;k++){const e=el.querySelector('#hwMem'+k);if(e)e.addEventListener('click',()=>openRegDrill(m.memVal(k),'格'+k));}
  if($('#computerOverlay').classList.contains('show'))renderComputer();}
 
-/* ===== 交互计算器：输入(按钮)→计算(门级加法器)→输出(seg7数码管阵列) ===== */
+/* ===== 可复用加法器电路定义（玩家搭四位加法器后解锁为蓝图，供计算器等复用）===== */
 function buildAdderGraph(bits,prefix){
  const nodes=[],wires=[],inRef={},out={};
  for(let i=0;i<bits;i++){nodes.push(N(prefix+'a'+i,'ref',20,30+i*46,{value:0}));nodes.push(N(prefix+'b'+i,'ref',110,30+i*46,{value:0}));inRef['a'+i]=prefix+'a'+i;inRef['b'+i]=prefix+'b'+i;}
@@ -1884,56 +1873,11 @@ function buildAdderGraph(bits,prefix){
  return{nodes,wires,inRef,out};
 }
 CHIPS.adder4=(()=>{const g=buildAdderGraph(4,'');const ins=[];for(let i=0;i<4;i++)ins.push('a'+i,'b'+i);ins.push('cin');
- return{ins,outs:['s0','s1','s2','s3','cout'],desc:'4 位纹波加法器 = 4 个全加器串起来，每位 = 异或(本位和) + 与或(进位)。计算器的加减乘除最终都落到这些门上：乘法=重复加法，除法=重复减法。双击异或/与/或门继续下钻到运放。',nodes:g.nodes,wires:g.wires,inRef:g.inRef,out:g.out};})();
-let calcAdder=null;
-function makeCalcAdder(bits){const g=buildAdderGraph(bits,'');const sim=createSim({nodes:g.nodes,wires:g.wires});
- const find=id=>sim.nodes.find(n=>n.id===id);
- return{sim,bits,
-  setA(v){for(let i=0;i<bits;i++)find('a'+i).params.value=(v>>i)&1;},
-  setB(v){for(let i=0;i<bits;i++)find('b'+i).params.value=(v>>i)&1;},
-  setCin(v){find('cin').params.value=v;},
-  run(){let vals;for(let k=0;k<3;k++)vals=sim.tick().values;let r=0;for(let i=0;i<bits;i++)if((vals['s'+i]&&vals['s'+i].y||0)>=0.5)r|=1<<i;const co=(vals[g.out.cout[0]]&&vals[g.out.cout[0]].y||0)>=0.5?1:0;return{sum:r,carry:co};}};
-}
-function calcCompute(a,op,b){
- if(!calcAdder)calcAdder=makeCalcAdder(14);const A=calcAdder,MASK=(1<<14)-1;
- if(op==='+'){A.setA(a);A.setB(b);A.setCin(0);return A.run().sum;}
- if(op==='−'){if(a>=b){A.setA(a);A.setB((~b)&MASK);A.setCin(1);return A.run().sum;}A.setA(b);A.setB((~a)&MASK);A.setCin(1);return -A.run().sum;}
- if(op==='×'){let r=0;for(let i=0;i<b;i++){A.setA(r);A.setB(a);A.setCin(0);r=A.run().sum;}return r;}
- if(op==='÷'){if(b===0)return NaN;let q=0,r=a;while(r>=b){A.setA(r);A.setB((~b)&MASK);A.setCin(1);r=A.run().sum;q++;}return q;}
- return NaN;
-}
-const calcState={entry:'0',acc:null,op:null,result:null,mode:'entry',lastOp:''};
-function calcShown(){if(calcState.mode==='result')return calcState.result;if(calcState.entry!=='')return parseInt(calcState.entry);if(calcState.acc!=null)return calcState.acc;return 0;}
-function renderCalcDisplay(){const el=$('#calcDisplay');if(!el)return;const v=calcShown();const nd=5;
- const mag=Math.abs(Math.round(v));const s=String(mag).padStart(nd,'0').slice(-nd);
- let html=(v<0?'<div class="calc-sign">−</div>':'');
- for(const ch of s)html+=displaySVG(DSEGMAP[+ch]||'');
- el.innerHTML=html;
- const opEl=$('#calcOp');if(opEl)opEl.textContent=(calcState.op!=null&&calcState.acc!=null)?(calcState.acc+' '+calcState.op+' …'):'';
- const note=$('#calcNote');if(note)note.textContent=calcState.mode==='result'?('门级加法器算出 '+calcState.result+'（'+calcState.lastOp+'）· 点「下钻看加法器」看门电路怎么算的'):'输入两个数（各≤2位），选运算，按 = 看结果。计算由异或/与/或门搭的加法器完成，不是魔法按钮。';
-}
-function calcPress(k){
- if(k>='0'&&k<='9'){if(calcState.mode==='result'){calcState.entry=k;calcState.mode='entry';calcState.result=null;}else{calcState.entry=(calcState.entry==='0'?k:calcState.entry+k).slice(0,2);}}
- else if(k==='C'){Object.assign(calcState,{entry:'0',acc:null,op:null,result:null,mode:'entry',lastOp:''});}
- else if(k==='='){if(calcState.op!=null&&calcState.acc!=null){const b=parseInt(calcState.entry||'0');const r=calcCompute(calcState.acc,calcState.op,b);calcState.lastOp=calcState.acc+' '+calcState.op+' '+b;calcState.result=r;calcState.mode='result';calcState.entry=String(Math.abs(Math.round(r))).slice(0,2);calcState.acc=null;calcState.op=null;}}
- else{if(calcState.entry!==''||calcState.mode==='result'){calcState.acc=calcShown();calcState.op=k;calcState.entry='';calcState.mode='entry';calcState.result=null;}else{calcState.op=k;}}
- renderCalcDisplay();
-}
-function renderCalcKeys(){const el=$('#calcKeys');if(!el)return;const keys=['7','8','9','÷','4','5','6','×','1','2','3','−','0','C','=','+'];
- el.innerHTML=keys.map(k=>'<button class="calc-key'+(('÷×−+'.includes(k))?' op':'')+(k==='='?' eq':'')+(k==='C'?' clr':'')+'" data-ck="'+k+'">'+k+'</button>').join('');
- el.querySelectorAll('.calc-key').forEach(b=>b.addEventListener('click',()=>calcPress(b.dataset.ck)));}
-function openCalc(){$('#calcOverlay').classList.add('show');renderCalcKeys();renderCalcDisplay();}
-function closeCalc(){$('#calcOverlay').classList.remove('show');}
-function calcDrill(){const e=makeChipSim('adder4');const a=calcState.acc!=null?calcState.acc:calcShown();const b=parseInt(calcState.entry||'0');
- e.title='计算器加法器 · '+a+' + '+b;
- e.inputFn=()=>{const o={cin:0};for(let i=0;i<4;i++){o['a'+i]=(a>>i)&1;o['b'+i]=(b>>i)&1;}return o;};
- drillStack=[e];$('#drillOverlay').classList.add('show');renderDrill();}
-$('#calcClose').addEventListener('click',closeCalc);
-$('#calcDrillBtn').addEventListener('click',calcDrill);
-$('#calcBtn').addEventListener('click',openCalc);
+ return{ins,outs:['s0','s1','s2','s3','cout'],desc:'4 位纹波加法器 = 4 个全加器串起来，每位 = 异或(本位和) + 与或(进位)。搭好后解锁为蓝图，可在计算器里复用：减法=补码加法，乘法=重复加法，除法=重复减法。双击异或/与/或门继续下钻到运放。',nodes:g.nodes,wires:g.wires,inRef:g.inRef,out:g.out};})();
+
 
 window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;},CHIPS,openDrill,drillInto,drillTo,closeDrill,get drillStack(){return drillStack;},hrmStep,openRegDrill,openPcDrill,openAluDrill,get hrmExec(){return hrmExec;},renderMachine,buildMachine,hwRunFull,hwStepOne,get hwMachine(){return hwMachine;},get hwOut(){return hwOut;},renderHwState,openComputerDrill,renderComputer,openControlDrill,closeComputer,digitSVG,gameSVG,gameCap};
-Object.assign(window.__lab,{openCalc,closeCalc,calcPress,calcCompute,renderCalcDisplay,calcDrill,makeCalcAdder,buildAdderGraph,get calcState(){return calcState;},set calcState(v){Object.assign(calcState,v);},get calcAdder(){return calcAdder;}});
+
 })();
 </script>
 </body>

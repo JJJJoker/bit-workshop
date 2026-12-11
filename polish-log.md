@@ -426,3 +426,12 @@
 - 接入课程：整机弧加「交互计算器」free沙盒关(device:calc,loadLevel开overlay,updateDevice加calc分支显示当前值)。工具栏加「计算器」按钮随时开。
 - 验证calc 7/7：门级四则全范围(0..99×7/11步进)正确、14位加法器sum、CHIPS.adder4内部sim 0..15一致、UI 23×45=1035五位显示、3−8=−5带负号、下钻adder4。campaign 131/0(125关123可玩)、全套核心绿、线上9/9(125关)。截图lab-calculator.png/lab-calc-drill.png。
 - 三大愿景全部达成：①闭环控制(Phase1)②交互计算器(Phase3)③可组装数码管/点阵(Phase2)。课程整合190→125。
+
+## 轮次 70 · 计算器构造主义纠正（2026-12-11，用户反馈：要玩家自己搭，不要成品）
+用户纠正：「我希望玩家用基础元件和之前的蓝图部件自己实现计算器，你只需确保系统完备可以实现，为什么自己实现了」。上一轮成品计算器面板(按钮黑盒)违背构造主义，本轮拆除并补全系统。
+- 拆除成品面板：calcOverlay/calcBtn/calcState状态机/calcPress按钮计算/calcCompute魔法算术/CSS/HTML/工具栏按钮/device:calc 全删。保留 buildAdderGraph+CHIPS.adder4 作下钻电路定义。
+- 补全蓝图解锁链(照搬 seg7 模式)：新增 DEFS.halfadder/fulladder/adder4 原子芯片(comb,calc 真值)+META catalog。一位加法 builds:halfadder、带进位加法 builds:fulladder、新关「四位加法器」(4 全加器级联,builds:adder4)。玩家搭好→解锁→复用。
+- 「交互计算器」成品关→构造沙盒「搭一台计算器」(整机弧,device:display,free)：开关输入(A/B BCD+op)→玩家放四位加法器蓝图算→seg7 数码管输出。参考解=adder4+xor(条件反相B)+seg7，op=0加/op=1减(补码)。故事引导乘除用存储程序计算机重复加减。系统完备(加法器/seg7/门/寄存器/计算机皆可复用)，计算器由玩家搭。
+- 修两个真bug：①target DEFS 只支持4位(w=[1,2,4,8],inputs/pn/nm 只到b3)，四位加法器5位进位被忽略→扩展 inputs/pn/nm 到8位(单位目标走dot路径不受影响)。②计算器参考解减法只反相B低2位→3−0=7错；补码需反相全4位，b2/b3 改接 op。
+- 验证 calc-construct 27/0：DEFS三芯片真值、四位加法器参考解256组合全对、计算器沙盒+/− seg7显示正确、adder4解锁+下钻。campaign 132/0(126关124可玩)、全套核心绿(ctrl修测试时序bug后9/9)、线上9/9。截图lab-calc-construct.png/lab-adder4-level.png。
+- 原则重申：复杂部件必须玩家用基础元件+已有蓝图亲手搭，系统只负责完备可实现，不替玩家搭成品。
