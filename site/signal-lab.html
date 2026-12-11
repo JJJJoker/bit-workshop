@@ -553,6 +553,28 @@ const LEVELS=[
   fixed:[SW('x',90,'输入 x'),TR('clk',220,'时钟'),G(160)],available:['dff','xor','and','or','probe'],
   solution:{nodes:[N('f1','dff',560,160),N('x1','xor',300,120),N('a1','and',300,260),N('a2','and',440,260),N('o1','or',560,300)],
    wires:[W('x','y','x1','a'),W('f1','y','x1','b'),W('x','y','a1','a'),W('f1','y','a1','b'),W('x1','y','a2','a'),W('f1','y','a2','b'),W('a1','y','o1','a'),W('a2','y','o1','b'),W('x1','y','f1','d'),W('clk','y','f1','clk'),W('f1','y','goal','x')]},window:30},
+ // ═══ 机械控制 & 游戏 & 传感器（主题拓展）═══
+ {name:'机械臂',topic:'机械控制',device:'arm',interactive:true,story:'控制机械臂的摆角：两个开关决定抬到哪一档，右侧机械臂跟着转。',
+  desc:'把两个开关按权重相加（求和器 wa=0.5、wb=0.25），得到 0~0.75 的模拟角度送到目标，机械臂就转到对应角度。',
+  fixed:[SW('a',90,'开关 A'),SW('b',200,'开关 B'),G(160)],
+  solution:{nodes:[N('m1','mix',340,160,{wa:0.5,wb:0.25})],wires:[W('a','y','m1','a'),W('b','y','m1','b'),W('m1','y','goal','x')]},window:30},
+ {name:'轮子调速',topic:'机械控制',device:'wheel',interactive:true,story:'控制轮子转速：两个开关决定快慢，右侧轮子跟着旋转。',
+  desc:'两个开关按权重相加（wa=0.5、wb=0.25）得到 0~0.75 的转速送到目标，轮子就按对应速度旋转。',
+  fixed:[SW('a',90,'开关 A'),SW('b',200,'开关 B'),G(160)],
+  solution:{nodes:[N('m1','mix',340,160,{wa:0.5,wb:0.25})],wires:[W('a','y','m1','a'),W('b','y','m1','b'),W('m1','y','goal','x')]},window:30},
+ {name:'重力小鸟',topic:'游戏',device:'game',interactive:false,story:'做一个"拍翅信号"：目标输出高低决定小鸟高度，信号对了小鸟就能穿过管道间隙。',
+  desc:'信号源给出方波，把它接到目标——小鸟高度随输出在上下之间切换，试着对准管道间隙。',
+  fixed:[S('src','square',120,160,'拍翅信号'),G(160)],
+  solution:{nodes:[],wires:[W('src','y','goal','x')]},window:144},
+ {name:'模数转换 ADC',topic:'传感器',device:'digit',story:'传感器送来 0~1 的模拟电压，要转成 2 位数字显示在数码管上（ADC）。',
+  desc:'用 3 个比较器把模拟量切成 4 段（0.25/0.5/0.75），再把 3 路温度计信号编码成 2 位二进制：b1=c2、b0=c1异或c2异或c3。目标显示 0~3。',
+  fixed:[S('src','triangle',120,160,'模拟输入'),G(160,2)],
+  solution:{nodes:[N('r1','ref',120,70,{value:0.25}),N('r2','ref',120,180,{value:0.5}),N('r3','ref',120,290,{value:0.75}),N('c1','opamp',280,90),N('c2','opamp',280,200),N('c3','opamp',280,310),N('x1','xor',430,140),N('x2','xor',560,200)],
+   wires:[W('src','y','c1','a'),W('r1','y','c1','b'),W('src','y','c2','a'),W('r2','y','c2','b'),W('src','y','c3','a'),W('r3','y','c3','b'),W('c1','y','x1','a'),W('c2','y','x1','b'),W('x1','y','x2','a'),W('c3','y','x2','b'),W('x2','y','goal','x'),W('c2','y','goal','b1')]},window:144},
+ {name:'数模转换 DAC',topic:'传感器',device:'screen',interactive:true,story:'两个开关表示 2 位数字，要转成模拟值显示在屏幕上（DAC）。',
+  desc:'把 2 位数字按权重相加（求和器 wa=0.5、wb=0.25），得到 0~0.75 的模拟值送到目标，屏幕柱状图跟着变。',
+  fixed:[SW('a',90,'位 0'),SW('b',200,'位 1'),G(160)],
+  solution:{nodes:[N('m1','mix',340,160,{wa:0.5,wb:0.25})],wires:[W('a','y','m1','a'),W('b','y','m1','b'),W('m1','y','goal','x')]},window:30},
  // ═══ 自由地图（沙盒）═══
  {name:'自由地图',topic:'自由地图',device:'cube',free:true,interactive:true,story:'灯光工作室：所有灯具、数码管、LED 阵列、光立方随便玩，搭你自己的灯光装置。',
   desc:'自由模式自动全开所有元件与蓝图。拖入元件、连线、点开关/触发看效果；画布可滚轮缩放、空白处拖动平移。',
@@ -806,6 +828,11 @@ function lampSVG(v){const g=clamp(v);const rays=g>0.55?Array.from({length:8},(_,
 function bellSVG(ring){return `<svg class="dev-svg${ring?' bell-ring':''}" viewBox="0 0 120 110"><path d="M60 18a6 6 0 0 1 6 6c14 4 22 16 22 32v18l8 10H24l8-10V56c0-16 8-28 22-32a6 6 0 0 1 6-6z" fill="#f4cf73" stroke="#333c39" stroke-width="3" stroke-linejoin="round"/><circle cx="60" cy="92" r="7" fill="#e99079" stroke="#333c39" stroke-width="2.5"/></svg>`;}
 function spkSVG(v){const g=clamp(v);const waves=[0,1,2].map(i=>`<path d="M${74+i*10} ${40-i*4} q${8+i*3} ${15+i*4} 0 ${30+i*8}" fill="none" stroke="#7fe0b0" stroke-width="3" stroke-linecap="round" opacity="${g>i*0.25?g.toFixed(2):0.08}"/>`).join('');
  return `<svg class="dev-svg" viewBox="0 0 120 110"><path d="M22 44h16l20-16v54l-20-16H22z" fill="#86b9c4" stroke="#333c39" stroke-width="3" stroke-linejoin="round"/>${waves}</svg>`;}
+function armSVG(v){const a=-80+clamp(v)*160;return `<svg class="dev-svg" viewBox="0 0 120 120"><rect x="46" y="92" width="28" height="12" rx="3" fill="#9aa39d" stroke="#333c39" stroke-width="2"/><g transform="rotate(${a.toFixed(0)} 60 92)"><rect x="54" y="26" width="12" height="66" rx="5" fill="#86b9c4" stroke="#333c39" stroke-width="2"/><circle cx="60" cy="26" r="8" fill="#f4cf73" stroke="#333c39" stroke-width="2"/></g><circle cx="60" cy="92" r="6" fill="#333c39"/></svg>`;}
+function wheelSVG(v){const rpm=clamp(v);const ang=(performance.now()/1000*rpm*540)%360;return `<svg class="dev-svg" viewBox="0 0 120 120"><circle cx="60" cy="60" r="45" fill="#0f1714" stroke="#333c39" stroke-width="3"/><g transform="rotate(${ang.toFixed(0)} 60 60)"><circle cx="60" cy="60" r="38" fill="none" stroke="#86b9c4" stroke-width="5" stroke-dasharray="9 7"/><line x1="60" y1="60" x2="60" y2="24" stroke="#f4cf73" stroke-width="4"/><line x1="60" y1="60" x2="88" y2="78" stroke="#f4cf73" stroke-width="4"/><line x1="60" y1="60" x2="32" y2="78" stroke="#f4cf73" stroke-width="4"/></g><circle cx="60" cy="60" r="6" fill="#333c39"/></svg>`;}
+function fanSVG(v){const rpm=clamp(v);const ang=(performance.now()/1000*rpm*900)%360;let b='';for(let i=0;i<3;i++){b+=`<path d="M60 60 Q ${60+20} ${60-30} ${60} ${60-42} Q ${60-14} ${60-30} ${60} ${60}" fill="#86b9c4" stroke="#333c39" stroke-width="1.5" transform="rotate(${(ang+i*120).toFixed(1)} 60 60)"/>`;}return `<svg class="dev-svg" viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="#0f1714" stroke="#333c39" stroke-width="3"/>${b}<circle cx="60" cy="60" r="8" fill="#f4cf73" stroke="#333c39" stroke-width="2"/></svg>`;}
+function screenSVG(v){const n=10,lit=Math.round(clamp(v)*n);let bars='';for(let i=0;i<n;i++){const h=10+((i*17)%40);bars+=`<rect x="${10+i*10}" y="${100-h}" width="7" height="${h}" fill="${i<lit?'#7fe0b0':'#142019'}"/>`;}return `<svg class="dev-svg" viewBox="0 0 120 120"><rect x="6" y="10" width="108" height="100" rx="6" fill="#0f1714" stroke="#333c39" stroke-width="3"/>${bars}</svg>`;}
+function gameSVG(v){const y=100-clamp(v)*80;const t=performance.now()/1000;const px=(t*70)%170;return `<svg class="dev-svg" viewBox="0 0 160 120"><rect x="0" y="0" width="160" height="120" fill="#0b1410"/><rect x="${(160-px).toFixed(0)}" y="0" width="16" height="42" fill="#2f7d5b"/><rect x="${(160-px).toFixed(0)}" y="82" width="16" height="38" fill="#2f7d5b"/><circle cx="40" cy="${y.toFixed(0)}" r="7" fill="#f4cf73" stroke="#333c39" stroke-width="1.5"/></svg>`;}
 function matrixSVG(v){const N=16,lit=Math.round(clamp(v)*N);let d='';for(let r=0;r<4;r++)for(let c=0;c<4;c++){const i=r*4+c,on=i<lit;const x=26+c*23,y=26+r*23;d+=`<circle cx="${x}" cy="${y}" r="8.5" fill="${on?'#7fe0b0':'#142019'}" stroke="#2a3a33" stroke-width="1.4"/>`;}return `<svg class="dev-svg" viewBox="0 0 120 120"><rect x="8" y="8" width="104" height="104" rx="8" fill="#0f1714" stroke="#333c39" stroke-width="2"/>${d}</svg>`;}
 function cubeSVG(v){const lit=Math.round(clamp(v)*8);const P=[[30,32],[90,32],[90,92],[30,92],[50,48],[70,48],[70,76],[50,76]];const E=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];let e='';for(const[a,b]of E){e+=`<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="#2a3a33" stroke-width="2"/>`;}let d='';P.forEach((p,i)=>{const on=i<lit;d+=`<circle cx="${p[0]}" cy="${p[1]}" r="${on?7:5}" fill="${on?'#7fe0b0':'#142019'}" stroke="#2a3a33" stroke-width="1.4"/>`;});return `<svg class="dev-svg" viewBox="0 0 120 120">${e}${d}</svg>`;}
 function ledSVG(on){return `<svg class="dev-svg" viewBox="0 0 120 110"><circle cx="60" cy="52" r="${on?40:30}" fill="${on?'#7fe0b0':'#0f1714'}" stroke="#333c39" stroke-width="3"/><circle cx="44" cy="38" r="6" fill="#ffffff" opacity="${on?0.5:0.12}"/><circle cx="60" cy="52" r="${on?46:30}" fill="none" stroke="#7fe0b0" stroke-width="2" opacity="${on?0.55:0}"/></svg>`;}
@@ -823,6 +850,11 @@ function updateDevice(){const lv=LEVELS[curLevel];const dev=lv.device||'scope';c
  else if(dev==='digit'){const d=Math.max(0,Math.round(v));stage.innerHTML='<div>'+digitSVG(d)+'<div class="dev-cap">数码管 · 显示 '+d+'</div></div>';}
  else if(dev==='matrix'){const lit=Math.round(clamp(v)*16);stage.innerHTML='<div>'+matrixSVG(v)+'<div class="dev-cap">LED 阵列 · 亮 '+lit+'/16</div></div>';}
  else if(dev==='cube'){const lit=Math.round(clamp(v)*8);stage.innerHTML='<div>'+cubeSVG(v)+'<div class="dev-cap">光立方 · 亮 '+lit+'/8</div></div>';}
+ else if(dev==='arm'){const a=Math.round(-80+clamp(v)*160);stage.innerHTML='<div>'+armSVG(v)+'<div class="dev-cap">机械臂 · '+a+'°</div></div>';}
+ else if(dev==='wheel'){const r=Math.round(clamp(v)*100);stage.innerHTML='<div>'+wheelSVG(v)+'<div class="dev-cap">轮子 · 转速 '+r+'%</div></div>';}
+ else if(dev==='fan'){const r=Math.round(clamp(v)*100);stage.innerHTML='<div>'+fanSVG(v)+'<div class="dev-cap">风扇 · 转速 '+r+'%</div></div>';}
+ else if(dev==='screen'){const p=Math.round(clamp(v)*100);stage.innerHTML='<div>'+screenSVG(v)+'<div class="dev-cap">屏幕 · 画面 '+p+'%</div></div>';}
+ else if(dev==='game'){stage.innerHTML='<div>'+gameSVG(v)+'<div class="dev-cap">游戏 · 角色高度随输出</div></div>';}
  else if(dev==='bell'){const ring=v>=0.5&&prevGoal<0.5;if(ring&&bellCool<=0){ding();bellCool=12;}if(bellCool>0)bellCool--;stage.innerHTML='<div>'+bellSVG(ring||bellCool>6)+'<div class="dev-cap">门铃 · 上升沿叮咚</div></div>';}
  else if(dev==='speaker'){setSpeaker(v);stage.innerHTML='<div>'+spkSVG(v)+'<div class="dev-cap">喇叭 · 电平变音调</div></div>';}
  else{stage.innerHTML='';if(spkGain)spkGain.gain.value=0;}
