@@ -39,6 +39,9 @@ button,select,input{font-family:inherit}
 .output-panel{border-left:2px solid var(--line)}
 #inputScope,#goalScope{width:100%;height:120px;display:block;background:#fffdf4;border-bottom:2px solid var(--line)}
 .side-hint{font-size:11px;color:var(--ink2);line-height:1.7;padding:10px 12px}
+#deviceStage.dev-flash{animation:devflash .45s ease-out}
+@keyframes devflash{0%{filter:brightness(1.9) drop-shadow(0 0 10px #f4cf73)}100%{filter:brightness(1)}}
+#autoBtn.on{background:var(--green);color:#fff;border-color:var(--green)}
 .bottom-bar{flex:none;display:flex;align-items:center;gap:12px;padding:9px 16px;background:var(--paper2);border-top:2px solid var(--line);flex-wrap:wrap}
 .bb-label{font-size:12px;font-weight:800;letter-spacing:1px;color:var(--ink2);white-space:nowrap}
 .bb-actions{margin-left:auto;display:flex;gap:8px}
@@ -226,6 +229,8 @@ button,select,input{font-family:inherit}
     <span class="ctl">速度<select id="speedSel"><option value="0.25">0.25×</option><option value="1" selected>1×</option><option value="4">4×</option><option value="16">16×</option></select></span>
     <span class="tickcount" id="tickCount">t = 0</span>
     <button class="btn small sound-btn" id="soundBtn">声音 关</button>
+    <button class="btn small" id="autoBtn" title="自动打时钟/拨开关，演示输入如何驱动输出">自动输入</button>
+    <button class="btn small" id="resetBtn" title="状态清零，计数从 0 重新开始">复位</button>
   </div>
 </header>
 <main class="workspace">
@@ -321,16 +326,16 @@ const DEFS={
   init(p){const d=Math.max(1,Math.round(p.delay||8));return{buf:new Array(d).fill(0),at:0};},out(s){return s.buf[s.at];},
   update(s,ins,p){const d=Math.max(1,Math.round(p.delay||8));if(s.buf.length!==d){s.buf=new Array(d).fill(0);s.at=0;}s.buf[s.at]=clamp(ins.x??0);s.at=(s.at+1)%d;}},
  sampler:{name:'采样器',icon:'⊏',color:'#f0a8c0',inputs:[{name:'x'},{name:'clk'}],outputs:[{name:'y'}],params:{},phase:'stateful',
-  init(){return{held:0,prev:0};},out(s){return s.held;},
+  init(){return{held:0,prev:1};},out(s){return s.held;},
   update(s,ins){const c=ins.clk??0;if(c>=0.5&&s.prev<0.5)s.held=clamp(ins.x??0);s.prev=c;}},
  sr:{name:'SR锁存器',icon:'⊡',color:'#f0a8c0',inputs:[{name:'s'},{name:'r'}],outputs:[{name:'y'}],params:{},phase:'stateful',
   init(){return{q:0};},out(s){return s.q;},
   update(s,ins){if((ins.s??0)>=0.5)s.q=1;else if((ins.r??0)>=0.5)s.q=0;}},
  dff:{name:'D触发器',icon:'⊟',color:'#f0a8c0',inputs:[{name:'d'},{name:'clk'}],outputs:[{name:'y'}],params:{},phase:'stateful',
-  init(){return{q:0,prev:0};},out(s){return s.q;},
+  init(){return{q:0,prev:1};},out(s){return s.q;},
   update(s,ins){const c=ins.clk??0;if(c>=0.5&&s.prev<0.5)s.q=(ins.d??0)>=0.5?1:0;s.prev=c;}},
  jk:{name:'JK触发器',icon:'⊞',color:'#f0a8c0',inputs:[{name:'j'},{name:'k'},{name:'clk'}],outputs:[{name:'y'}],params:{},phase:'stateful',
-  init(){return{q:0,prev:0};},out(s){return s.q;},
+  init(){return{q:0,prev:1};},out(s){return s.q;},
   update(s,ins){const c=ins.clk??0;if(c>=0.5&&s.prev<0.5){const j=(ins.j??0)>=0.5,k=(ins.k??0)>=0.5;if(j&&k)s.q=s.q?0:1;else if(j)s.q=1;else if(k)s.q=0;}s.prev=c;}},
  timer555:{name:'555定时器',icon:'⏲',color:'#c9a7eb',inputs:[],outputs:[{name:'y'}],params:{rate:0.05,lo:0.33,hi:0.67},phase:'stateful',
   init(){return{v:0,y:1};},out(s){return s.y;},
@@ -1097,6 +1102,7 @@ function showBlueprintUnlock(key){const r=REVEAL[key],d=DEFS[key];if(!r||!d)retu
  $('#bpOverlay').classList.add('show');}
 let graph={nodes:[],wires:[]},sim=null,uid=0;
 let running=true,speed=1,selectedNode=null,selectedWire=null,pendingWire=null;
+let autoInput=false,autoAcc=0,autoStep=0;
 let traces=new Map(),wireSamples=[],drag=null,rafId=0,lastTs=0,acc=0;
 let matchStreak=0,passed=false,requiredHist=[],actualHist=[];
 const nid=()=>'n'+(++uid);
@@ -1111,6 +1117,7 @@ function loadLevel(i){curLevel=i;const lv=LEVELS[i];uid=100;
  if(!lv.interactive&&!lv.requiredArr)lv.requiredArr=computeRequired(lv);
  selectedNode=selectedWire=pendingWire=null;matchStreak=0;passed=false;requiredHist=[];actualHist=[];
  rebuildSim();renderPalette();renderAll();updateLevelInfo();renderInputNote();
+ autoInput=false;autoAcc=0;autoStep=0;syncAutoBtn();
  $('#winBanner').classList.remove('show');$('#nextLevel').disabled=!solved[i];$('#bpOverlay').classList.remove('show');
  document.querySelector('.node.tgt-dot')?.classList.remove('passed');
  showGoalModal(lv);}
@@ -1299,6 +1306,18 @@ $('#palette').addEventListener('click',e=>{const t=e.target.closest('[data-add]'
 function toggleRun(){running=!running;const b=$('#runBtn');b.textContent=running?'暂停':'运行';b.classList.toggle('paused',!running);}
 $('#runBtn').addEventListener('click',toggleRun);
 $('#speedSel').addEventListener('change',e=>{speed=parseFloat(e.target.value);});
+$('#autoBtn').addEventListener('click',()=>{const lv=LEVELS[curLevel];
+ if(!lv||!lv.interactive){toast('本关是自动信号，无需手动输入');return;}
+ autoInput=!autoInput;autoAcc=0;autoStep=0;
+ const b=$('#autoBtn');b.textContent=autoInput?'停止演示':'自动输入';b.classList.toggle('on',autoInput);
+ toast(autoInput?'自动输入已开：看输入如何驱动输出':'自动输入已关');});
+$('#resetBtn').addEventListener('click',()=>{
+ for(const id in interactiveState){const s=interactiveState[id];if(s&&('on' in s))s.on=false;else if(s)s.pulse=0;}
+ autoAcc=0;autoStep=0;rebuildSim();renderAll();toast('已复位：状态清零，计数从 0 开始');});
+function syncAutoBtn(){const lv=LEVELS[curLevel];const b=$('#autoBtn');if(!b)return;
+ const interactive=!!(lv&&lv.interactive);b.style.display=interactive?'':'none';
+ if(!interactive){autoInput=false;}
+ b.textContent=autoInput?'停止演示':'自动输入';b.classList.toggle('on',autoInput);}
 $('#prevLevel').addEventListener('click',()=>loadLevel((curLevel-1+LEVELS.length)%LEVELS.length));
 $('#nextLevelNav').addEventListener('click',()=>loadLevel((curLevel+1)%LEVELS.length));
 $('#nextLevel').addEventListener('click',()=>{if(curLevel<LEVELS.length-1)loadLevel(curLevel+1);});
@@ -1315,7 +1334,7 @@ $('#bpOverlay').addEventListener('click',e=>{if(e.target===$('#bpOverlay'))$('#b
 window.addEventListener('resize',()=>{renderWires();});
 
 /* ===== 声音 + 可感知设备 ===== */
-let audioCtx=null,soundOn=false,spkOsc=null,spkGain=null,prevGoal=0,bellCool=0;
+let audioCtx=null,soundOn=false,spkOsc=null,spkGain=null,prevGoal=0,bellCool=0,lastDevShown=null;
 function ensureAudio(){if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=new AC();}if(audioCtx.state==='suspended')audioCtx.resume();}
 function ding(){if(!soundOn||!audioCtx)return;const t=audioCtx.currentTime;[880,1318].forEach((f,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.25/(i+1),t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+0.7);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+0.75);});}
 function setSpeaker(v){if(!soundOn||!audioCtx){if(spkGain)spkGain.gain.value=0;return;}if(!spkOsc){spkOsc=audioCtx.createOscillator();spkGain=audioCtx.createGain();spkOsc.type='triangle';spkOsc.connect(spkGain);spkGain.connect(audioCtx.destination);spkOsc.start();}spkOsc.frequency.value=220+v*660;spkGain.gain.value=v*0.18;}
@@ -1354,12 +1373,23 @@ function updateDevice(){const lv=LEVELS[curLevel];const dev=lv.device||'scope';c
  else if(dev==='bell'){const ring=v>=0.5&&prevGoal<0.5;if(ring&&bellCool<=0){ding();bellCool=12;}if(bellCool>0)bellCool--;stage.innerHTML='<div>'+bellSVG(ring||bellCool>6)+'<div class="dev-cap">门铃 · 上升沿叮咚</div></div>';}
  else if(dev==='speaker'){setSpeaker(v);stage.innerHTML='<div>'+spkSVG(v)+'<div class="dev-cap">喇叭 · 电平变音调</div></div>';}
  else{stage.innerHTML='';if(spkGain)spkGain.gain.value=0;}
+ const lvF=LEVELS[curLevel];const sig=Math.round(v*100);
+ if(lvF&&lvF.interactive&&lastDevShown!==null&&sig!==lastDevShown){stage.classList.remove('dev-flash');void stage.offsetWidth;stage.classList.add('dev-flash');}
+ lastDevShown=sig;
  prevGoal=v;}
 $('#soundBtn').addEventListener('click',()=>{soundOn=!soundOn;if(soundOn)ensureAudio();const b=$('#soundBtn');b.textContent=soundOn?'声音 开':'声音 关';b.classList.toggle('on',soundOn);if(!soundOn&&spkGain)spkGain.gain.value=0;});
 
 /* ===== 主循环 ===== */
 function loop(ts){rafId=requestAnimationFrame(loop);
  if(sim&&running){const dt=lastTs?Math.min(100,ts-lastTs):16;acc+=dt*TPS*speed/1000;let n=Math.floor(acc);acc-=n;n=Math.min(n,24);
+  const lvA=LEVELS[curLevel];
+  if(autoInput&&lvA&&lvA.interactive&&n>0){autoAcc+=n;
+   if(autoAcc>=24){autoAcc=0;autoStep++;
+    for(const id in interactiveState){const s=interactiveState[id];if(s&&('pulse' in s))s.pulse=6;}
+    const swIds=Object.keys(interactiveState).filter(id=>{const nn=nodeById(id);return nn&&nn.type==='switch';});
+    const ph=Math.floor(autoStep/2);
+    swIds.forEach((id,i)=>{interactiveState[id].on=((ph>>i)&1)===1;});
+   }}
   for(let i=0;i<n;i++){for(const id in interactiveState){const s=interactiveState[id];if(s.pulse>0)s.pulse--;}const snap=sim.tick();recordTraces(snap);acceptanceTick(snap);}updateLive();}
  lastTs=ts;drawWireWaves();drawGoalScope();drawInputScope();updateDevice();}
 $('#goalBtn').addEventListener('click',()=>showGoalModal(LEVELS[curLevel]));
