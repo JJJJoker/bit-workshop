@@ -385,3 +385,10 @@
 - Fix2 游戏弧输出对不上：原7关全渲染同一只小鸟+管道。gameSVG(v,name) 按关名分派7个独立信号响应小游戏：重力小鸟(拍翅高度)/打地鼠(鼓点冒头)/波谱游戏(频谱)/打砖块(击碎)/赛车(油门车速)/迷宫(方向移球)/连连看(配对点亮)。gameCap 主题字幕。各关画面+字幕各异。
 - Fix3 数码管溢出：digitSVG 原 sc=w/110 单位时>1 放大超出框。改字形包围盒(含描边余量)按位宽自适应缩放 sc=min((cellW-8)/84,88/94)、框内居中。单位8/两位12/三位123 全段严格在框内。
 - __lab 暴露 digitSVG/gameSVG/gameCap。验证 fix3 11/11(reg8/dff/sr无重叠、7游戏各异、数码管8/12/123在框内)、campaign 194/0、reveal16/req12 9/uilayout10/interactive7/drill8/prog2 8/cpu10/rom5/hw6/comp8、线上9/9。截图 lab-drill-fixed/game-fixed/digit-fixed.png。
+
+## 轮次 65 · 愿景升级 Phase1：闭环反馈控制引擎（2026-12-11，goal-09c845a8）
+用户三大愿景：①游戏弧=闭环反馈控制(屏幕输出→传感器ADC→控制器输入→自动调整输出)而非波形匹配 ②真实交互计算器(数字按钮+加减乘除+等号+数码管阵列) ③数码管/LED点阵成为可组装蓝图部件。建 goal-09c845a8 分阶段。
+- Phase1 落地：新增 plant 被控对象 DEFS(stateful 积分器：x执行器输入→pos积分→y屏幕状态ADC反馈输出，params rate/init/drift)。acceptanceTick 加 lv.control 分支(读 plant.y vs setpoint，|偏差|<tol 持续 window 拍达标)。loadLevel 控制关跳过 computeRequired。updateGoalPanelControl 偏差面板。controlSVG 伺服仪表(对象圆点沿轨道趋近绿色目标带，锁定变绿)。updateDevice 加 control 设备。
+- 游戏弧7关重做为闭环控制关(device control)：重力小鸟(运放bang-bang悬停)/打地鼠(快速跟踪)/赛车(施密特迟滞巡航)/迷宫(定位伺服)/打砖块(迟滞挡板)/波谱游戏(抗扰稳压drift)/连连看(迟滞选择)。解法=运放比较器(SP接a、plant.y反馈接b、输出接plant.x)或施密特(plant.y接x、y接plant.x)，全构造式可解。反馈回路跨tick闭合：stateful输出pos→comb算控制器→stateful积分。
+- 验证 ctrl 7/7闭环锁定(偏差0~0.06均<tol)、campaign 194/0(186可玩)、reveal16/req12 9/uilayout10/interactive7/drill8/prog2 8/cpu10/rom5/hw6/comp8/fix3 11、线上9/9。截图 lab-control.png。
+- 待续 Phase2(可组装数码管/点阵蓝图)、Phase3(交互计算器)。

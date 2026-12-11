@@ -462,6 +462,9 @@ const DEFS={
  dec38:{name:'3-8译码器',icon:'▤',color:'#b5dbc1',inputs:[{name:'a'},{name:'b'},{name:'c'}],outputs:[{name:'y0'},{name:'y1'},{name:'y2'},{name:'y3'},{name:'y4'},{name:'y5'},{name:'y6'},{name:'y7'}],params:{},phase:'comb',
   calc(i){const idx=((i.a??0)>=0.5?1:0)+((i.b??0)>=0.5?2:0)+((i.c??0)>=0.5?4:0);const o={y:idx};for(let k=0;k<8;k++)o['y'+k]=k===idx?1:0;return o;}},
  sensor:{name:'传感器',icon:'◈',color:'#a8d08d',inputs:[{name:'x'}],outputs:[{name:'y'}],params:{gain:1,bias:0},phase:'comb',calc(i,p){return{y:clamp((p.gain??1)*(i.x??0)+(p.bias??0))};}},
+ plant:{name:'被控对象',icon:'◎',color:'#86b9c4',inputs:[{name:'x'}],outputs:[{name:'y'}],params:{rate:0.02,init:0.2,drift:0},phase:'stateful',
+  init(p){return{pos:clamp(p.init??0.2)};},out(s){return s.pos;},
+  update(s,ins,p){s.pos=clamp(s.pos+((ins.x??0.5)-0.5)*(p.rate??0.02)+(p.drift??0));}},
  switch:{name:'开关',icon:'⏻',color:'#86b9c4',inputs:[],outputs:[{name:'y'}],params:{sid:''},phase:'source',value(p){return interactiveState[p.sid]?.on?1:0;}},
  trigger:{name:'触发',icon:'⚡',color:'#e99079',inputs:[],outputs:[{name:'y'}],params:{sid:''},phase:'source',value(p){const s=interactiveState[p.sid];return (s&&s.pulse>0)?1:0;}},
  target:{name:'目标',icon:'⊙',color:'#f4cf73',inputs:[{name:'x'},{name:'b1'},{name:'b2'},{name:'b3'}],outputs:[{name:'y'}],params:{bits:1},phase:'comb',calc(i,p){const bits=(p&&p.bits)||1;if(bits<=1)return{y:clamp(i.x??0)};const w=[1,2,4,8],nm=['x','b1','b2','b3'];let v=0;for(let k=0;k<bits;k++){if((i[nm[k]]??0)>=0.5)v+=w[k];}return{y:v};}}
@@ -1137,34 +1140,34 @@ const LEVELS=[
   desc:'方波源直接接屏幕。',
   fixed:[S('src','square',120,160,'方波'),G(160)],
   solution:{nodes:[],wires:[W('src','y','goal','x')]},window:144},
- {name:'重力小鸟',topic:'游戏',device:'game',interactive:false,story:'做一个"拍翅信号"：目标输出高低决定小鸟高度，信号对了小鸟就能穿过管道间隙。',
-  desc:'信号源给出方波，把它接到目标——小鸟高度随输出在上下之间切换，试着对准管道间隙。',
-  fixed:[S('src','square',120,160,'拍翅信号'),G(160)],
-  solution:{nodes:[],wires:[W('src','y','goal','x')]},window:144},
- {name:'打地鼠',topic:'游戏',device:'game',interactive:false,story:'信号源给方波，鼓点对上了地鼠就冒头。',
-  desc:'方波直接接目标，游戏画面随信号跳动。',
-  fixed:[S('src','square',120,160,'鼓点'),G(160)],
-  solution:{nodes:[],wires:[W('src','y','goal','x')]},window:144},
- {name:'波谱游戏',topic:'游戏',device:'game',interactive:false,story:'三角波驱动游戏画面，让节奏对上空隙。',
-  desc:'三角波直接接目标。',
-  fixed:[S('src','triangle',120,160,'节奏'),G(160)],
-  solution:{nodes:[],wires:[W('src','y','goal','x')]},window:144},
- {name:'打砖块',topic:'游戏',device:'game',interactive:false,story:'方波驱动打砖块：信号对上了砖块就被打掉。',
-  desc:'方波直接接目标。',
-  fixed:[S('src','square',120,160,'球速'),G(160)],
-  solution:{nodes:[],wires:[W('src','y','goal','x')]},window:144},
- {name:'赛车',topic:'游戏',device:'game',interactive:false,story:'三角波模拟油门，让赛车保持节奏。',
-  desc:'三角波直接接目标。',
-  fixed:[S('src','triangle',120,160,'油门'),G(160)],
-  solution:{nodes:[],wires:[W('src','y','goal','x')]},window:144},
- {name:'迷宫',topic:'游戏',device:'game',interactive:false,story:'正弦波控制小球在迷宫里左右移动。',
-  desc:'正弦波直接接目标。',
-  fixed:[S('src','sine',120,160,'方向'),G(160)],
-  solution:{nodes:[],wires:[W('src','y','goal','x')]},window:144},
- {name:'连连看',topic:'游戏',device:'game',interactive:false,story:'方波给连连看配对信号。',
-  desc:'方波直接接目标。',
-  fixed:[S('src','square',120,160,'配对'),G(160)],
-  solution:{nodes:[],wires:[W('src','y','goal','x')]},window:144},
+ {name:'重力小鸟',topic:'游戏',device:'control',control:{setpoint:0.6,tol:0.04,col:'#f4cf73',cap:'悬停伺服 · 小鸟锁定管道间隙'},story:'这才是真正的控制：你的输出驱动小鸟高度，屏幕上的传感器(ADC)实时把高度反馈回来。搭一个控制器，比较「目标间隙」和「反馈高度」，自动调整输出，让小鸟稳稳悬停在间隙里——而不是简单地接根线。',
+  desc:'被控对象(◎)的 x 是执行器(你的输出)、y 是屏幕传感器反馈的高度。设定值 SP=0.6。用运放比较：SP 接 a、反馈 y 接 b，输出接对象 x。低于目标就升、高于就降，闭环锁定。',
+  fixed:[N('plant','plant',520,150,{rate:0.02,init:0.2}),N('SP','ref',120,70,{value:0.6})],
+  solution:{nodes:[N('cmp','opamp',320,150)],wires:[W('SP','y','cmp','a'),W('plant','y','cmp','b'),W('cmp','y','plant','x')]},window:80},
+ {name:'打地鼠',topic:'游戏',device:'control',control:{setpoint:0.7,tol:0.05,col:'#e99079',cap:'快速跟踪 · 地鼠锁定鼓点高度'},story:'地鼠冒头的高度由输出驱动，传感器反馈高度。对象反应更快(rate 大)，同样的比较控制器要盯紧反馈，让地鼠停在目标高度。',
+  desc:'对象 rate=0.03 更快。运放 SP(0.7) 接 a、plant.y 接 b、输出接 plant.x。反馈越快越要盯紧。',
+  fixed:[N('plant','plant',520,150,{rate:0.03,init:0.1}),N('SP','ref',120,70,{value:0.7})],
+  solution:{nodes:[N('cmp','opamp',320,150)],wires:[W('SP','y','cmp','a'),W('plant','y','cmp','b'),W('cmp','y','plant','x')]},window:80},
+ {name:'赛车',topic:'游戏',device:'control',control:{setpoint:0.5,tol:0.1,col:'#86b9c4',cap:'巡航定速 · 迟滞控制车速'},story:'巡航定速：油门(输出)控制车速，传感器反馈车速。用施密特触发器做迟滞控制器——低于下限就加油、高于上限就松油，车速在目标带内小幅波动，不会频繁抖动。',
+  desc:'施密特( lo=0.45 hi=0.55 )：plant.y 接 x、输出 y 接 plant.x。迟滞带就是目标带，比纯比较器更稳。',
+  fixed:[N('plant','plant',520,150,{rate:0.02,init:0.3})],
+  solution:{nodes:[N('sch','schmitt',320,150,{lo:0.45,hi:0.55})],wires:[W('plant','y','sch','x'),W('sch','y','plant','x')]},window:80},
+ {name:'迷宫',topic:'游戏',device:'control',control:{setpoint:0.3,tol:0.04,col:'#c9a7eb',cap:'定位伺服 · 小球回到目标位置'},story:'小球起点在目标上方，要靠反馈把它拉回目标位置。输出驱动小球移动，传感器反馈位置，比较控制器自动纠偏。',
+  desc:'对象 init=0.8 在上方，SP=0.3。运放 SP 接 a、plant.y 接 b、输出接 plant.x：高于目标输出 0(下降)，闭环拉回。',
+  fixed:[N('plant','plant',520,150,{rate:0.02,init:0.8}),N('SP','ref',120,70,{value:0.3})],
+  solution:{nodes:[N('cmp','opamp',320,150)],wires:[W('SP','y','cmp','a'),W('plant','y','cmp','b'),W('cmp','y','plant','x')]},window:80},
+ {name:'打砖块',topic:'游戏',device:'control',control:{setpoint:0.65,tol:0.1,col:'#f4cf73',cap:'挡板跟踪 · 迟滞锁定挡板位置'},story:'挡板位置由输出驱动，传感器反馈位置。用施密特迟滞控制器把挡板锁定在来球位置带内，松紧有度不抖动。',
+  desc:'施密特 lo=0.6 hi=0.7：plant.y 接 x、y 接 plant.x。目标带 0.6~0.7。',
+  fixed:[N('plant','plant',520,150,{rate:0.025,init:0.2})],
+  solution:{nodes:[N('sch','schmitt',320,150,{lo:0.6,hi:0.7})],wires:[W('plant','y','sch','x'),W('sch','y','plant','x')]},window:80},
+ {name:'波谱游戏',topic:'游戏',device:'control',control:{setpoint:0.8,tol:0.05,col:'#7fe0b0',cap:'抗扰稳压 · 抵消电源漂移'},story:'对象有个持续的向上漂移(扰动)，光靠开环会被推跑。闭环反馈控制器实时纠偏，把幅度稳稳压在目标值——这就是反馈抗扰的价值。',
+  desc:'对象 drift=0.004 持续上漂。运放 SP(0.8) 接 a、plant.y 接 b、输出接 plant.x，反馈自动抵消漂移。',
+  fixed:[N('plant','plant',520,150,{rate:0.02,init:0.5,drift:0.004}),N('SP','ref',120,70,{value:0.8})],
+  solution:{nodes:[N('cmp','opamp',320,150)],wires:[W('SP','y','cmp','a'),W('plant','y','cmp','b'),W('cmp','y','plant','x')]},window:100},
+ {name:'连连看',topic:'游戏',device:'control',control:{setpoint:0.55,tol:0.1,col:'#e99079',cap:'迟滞选择 · 锁定配对位置'},story:'用迟滞控制器把选择位置锁定在配对带内。施密特的上下阈值天然形成「选中/释放」两个动作，避免在边界反复抖动。',
+  desc:'施密特 lo=0.5 hi=0.6：plant.y 接 x、y 接 plant.x。目标带 0.5~0.6。',
+  fixed:[N('plant','plant',520,150,{rate:0.02,init:0.4})],
+  solution:{nodes:[N('sch','schmitt',320,150,{lo:0.5,hi:0.6})],wires:[W('plant','y','sch','x'),W('sch','y','plant','x')]},window:80},
  {name:'模数转换 ADC',topic:'传感器',device:'digit',story:'传感器送来 0~1 的模拟电压，要转成 2 位数字显示在数码管上（ADC）。',
   desc:'用 3 个比较器把模拟量切成 4 段（0.25/0.5/0.75），再把 3 路温度计信号编码成 2 位二进制：b1=c2、b0=c1异或c2异或c3。目标显示 0~3。',
   fixed:[S('src','triangle',120,160,'模拟输入'),G(160,2)],
@@ -1348,7 +1351,7 @@ function loadLevel(i){curLevel=i;const lv=LEVELS[i];uid=100;
  for(const n of graph.nodes){if(isInteractiveNode(n.type)){n.params.sid=n.id;interactiveState[n.id]=n.type==='switch'?{on:false}:{pulse:0};}}
  const cw=wrap.clientWidth||900,ch=wrap.clientHeight||460;let si=0;
  for(const n of graph.nodes){if(n.type==='source'||isInteractiveNode(n.type)){n.x=22;n.y=46+si*78;si++;}else if(n.type==='target'){const bw=(n.params.bits||1)>1?126:46;n.x=cw-bw;n.y=Math.max(120,ch/2-28);}}
- if(!lv.interactive&&!lv.requiredArr&&!lv.program)lv.requiredArr=computeRequired(lv);
+ if(!lv.interactive&&!lv.requiredArr&&!lv.program&&!lv.control)lv.requiredArr=computeRequired(lv);
  selectedNode=selectedWire=pendingWire=null;matchStreak=0;passed=false;requiredHist=[];actualHist=[];
  rebuildSim();renderPalette();renderAll();updateLevelInfo();renderInputNote();
  autoInput=false;autoAcc=0;autoStep=0;syncAutoBtn();
@@ -1390,6 +1393,11 @@ function recordTraces(snap){for(const n of graph.nodes){const tr=traces.get(n.id
 /* ===== 验收：非交互=与参考波形比对；交互=与参考电路实时比对 ===== */
 function acceptanceTick(snap){const lv=LEVELS[curLevel];
  if(lv.program)return;
+ if(lv.control){const pos=snap.values.plant?.y??0;const sp=lv.control.setpoint,tol=lv.control.tol;
+  if(Math.abs(pos-sp)<tol)matchStreak++;else matchStreak=0;
+  requiredHist.push(sp);actualHist.push(pos);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();}
+  if(!passed&&matchStreak>=lv.window){passed=true;solved[curLevel]=true;onPass();}
+  updateGoalPanelControl(pos,sp,tol);return;}
  const connected=graph.wires.some(w=>w.to.node==='goal');
  const act=connected?(snap.values.goal?.y??0):0;
  if(lv.free){if(refSim)refSim.tick();requiredHist.push(0);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();}updateGoalPanelFree();return;}
@@ -1414,6 +1422,11 @@ function updateGoalPanel(connected){const lv=LEVELS[curLevel];const st=$('#match
  else if(!connected){st.className='match-status no';st.textContent='目标未连接';}
  else{st.className='match-status wait';st.textContent='匹配中 '+Math.min(matchStreak,lv.window)+' / '+lv.window+' tick';}}
 function updateGoalPanelFree(){const st=$('#matchStatus'),bar=$('#matchBar');if(st){st.className='match-status wait';st.textContent='自由搭建模式 · 随意组合';}if(bar)bar.style.width='0%';}
+function updateGoalPanelControl(pos,sp,tol){const st=$('#matchStatus'),bar=$('#matchBar');const lv=LEVELS[curLevel];
+ const pct=Math.min(100,Math.round(matchStreak/lv.window*100));if(bar)bar.style.width=pct+'%';const err=Math.abs(pos-sp);
+ if(passed){st.className='match-status ok';st.textContent='✓ 控制达标！对象稳定在目标 ±'+tol;}
+ else if(err<tol){st.className='match-status wait';st.textContent='锁定中 '+Math.min(matchStreak,lv.window)+' / '+lv.window+' · 偏差 '+err.toFixed(3);}
+ else{st.className='match-status no';st.textContent='偏差 '+err.toFixed(3)+' · 目标 '+sp+'（需 <'+tol+'）';}}
 function updateLevelInfo(){const lv=LEVELS[curLevel];
  $('#levelTag').innerHTML='<b>'+(curLevel+1)+'/'+LEVELS.length+'</b> · '+lv.name;}
 
@@ -1593,6 +1606,8 @@ function gameSVG(v,name){const g=clamp(v),t=performance.now()/1000;
  if(name==='打地鼠')return moleSVG(g,t);if(name==='波谱游戏')return spectrumSVG(g,t);if(name==='打砖块')return breakoutSVG(g,t);
  if(name==='赛车')return raceSVG(g,t);if(name==='迷宫')return mazeSVG(g,t);if(name==='连连看')return matchSVG(g,t);return flappySVG(g,t);}
 function gameCap(name){return{'重力小鸟':'小鸟高度随拍翅信号','打地鼠':'鼓点高电平地鼠冒头','波谱游戏':'节奏电平驱动频谱','打砖块':'球速信号击碎砖块','赛车':'油门电平控制车速','迷宫':'方向信号移动小球','连连看':'配对信号点亮成对'}[name]||'游戏 · 画面随输出';}
+function controlSVG(pos,sp,tol,col){const x=20+clamp(pos)*120,sx=20+clamp(sp)*120,tw=Math.max(2,tol*120);const c=col||'#f4cf73';const err=Math.abs(pos-sp);const locked=err<tol;
+ return `<svg class="dev-svg" viewBox="0 0 160 120"><rect x="0" y="0" width="160" height="120" fill="#0b1410"/><line x1="20" y1="66" x2="140" y2="66" stroke="#2a3a33" stroke-width="3"/><rect x="${(sx-tw).toFixed(1)}" y="46" width="${(tw*2).toFixed(1)}" height="40" fill="#7fe0b022" stroke="#7fe0b0" stroke-width="1.5" stroke-dasharray="3 2"/><line x1="${sx.toFixed(1)}" y1="42" x2="${sx.toFixed(1)}" y2="90" stroke="#7fe0b0" stroke-width="1.5"/><text x="${sx.toFixed(1)}" y="36" fill="#7fe0b0" font-size="8" text-anchor="middle">目标带</text><circle cx="${x.toFixed(1)}" cy="66" r="9" fill="${locked?'#7fe0b0':c}" stroke="#333c39" stroke-width="1.5"/><text x="80" y="106" fill="${locked?'#7fe0b0':'#8a948f'}" font-size="9" text-anchor="middle">${locked?'✓ 已锁定':'偏差 '+err.toFixed(3)} · 目标 ${sp}</text></svg>`;}
 function gwrap(inner){return `<svg class="dev-svg" viewBox="0 0 160 120"><rect x="0" y="0" width="160" height="120" fill="#0b1410"/>${inner}</svg>`;}
 function flappySVG(g,t){const y=95-g*75,px=160-((t*70)%190);const wing=Math.sin(t*12)*3;
  return gwrap(`<rect x="${px.toFixed(0)}" y="0" width="16" height="42" fill="#2f7d5b"/><rect x="${px.toFixed(0)}" y="82" width="16" height="38" fill="#2f7d5b"/><ellipse cx="40" cy="${(y+wing).toFixed(0)}" rx="9" ry="6" fill="#f4cf73" stroke="#333c39" stroke-width="1.5"/><circle cx="44" cy="${(y-2).toFixed(0)}" r="1.6" fill="#333c39"/><path d="M31 ${y.toFixed(0)} l-6 ${(wing-2).toFixed(0)} l7 3 z" fill="#e99079"/>`);}
@@ -1646,6 +1661,7 @@ function updateDevice(){const lv=LEVELS[curLevel];if(lv.program)return;const dev
  else if(dev==='fan'){const r=Math.round(clamp(v)*100);stage.innerHTML='<div>'+fanSVG(v)+'<div class="dev-cap">风扇 · 转速 '+r+'%</div></div>';}
  else if(dev==='screen'){const p=Math.round(clamp(v)*100);stage.innerHTML='<div>'+screenSVG(v)+'<div class="dev-cap">屏幕 · 画面 '+p+'%</div></div>';}
  else if(dev==='game'){stage.innerHTML='<div>'+gameSVG(v,lv.name)+'<div class="dev-cap">'+gameCap(lv.name)+'</div></div>';}
+ else if(dev==='control'){const pos=nodeById('plant')?.out?.y??0;const cc=lv.control||{setpoint:0.5,tol:0.05};stage.innerHTML='<div>'+controlSVG(pos,cc.setpoint,cc.tol,cc.col)+'<div class="dev-cap">'+(cc.cap||'闭环控制 · 对象位置随输出')+'</div></div>';}
  else if(dev==='bell'){const ring=v>=0.5&&prevGoal<0.5;if(ring&&bellCool<=0){ding();bellCool=12;}if(bellCool>0)bellCool--;stage.innerHTML='<div>'+bellSVG(ring||bellCool>6)+'<div class="dev-cap">门铃 · 上升沿叮咚</div></div>';}
  else if(dev==='speaker'){setSpeaker(v);stage.innerHTML='<div>'+spkSVG(v)+'<div class="dev-cap">喇叭 · 电平变音调</div></div>';}
  else{stage.innerHTML='';if(spkGain)spkGain.gain.value=0;}
