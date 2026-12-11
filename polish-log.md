@@ -346,3 +346,10 @@
 - 下钻系统：双击部件或工具栏「下钻透视」→浮层显示内部子电路+实时电平，面包屑逐层导航，递归下钻（DFF→SR→运放/延迟；XOR→AND→运放）。嵌套 sim 每帧由父级输入驱动，锁存状态从父节点同步。
 - 验证：drill 8/8、真实双击 OK、campaign 193/0、reveal16/req12 9/uilayout10/interactive7、线上 9/9。截图 tools/lab-drill.png。
 - 待续 Phase 2：编程计算机硬件化（acc/mem/PC=真实寄存器芯片，程序存ROM，执行=电路tick，可下钻到锁存器）。Phase 3：逐层拼完整图灵完备计算机。
+
+## 轮次 59 · 编程计算机硬件化 Phase 2a（2026-12-11）
+- 用户核心诉求：程序运行/存储/调用对应真实寄存器状态读写→底层锁存器状态机。
+- CHIPS.reg8：8位寄存器=8个DFF并排（每位一个锁存器）。openRegDrill(value,label) 把数值按比特 preset 到 8 个 DFF，clk=0 保持，可再下钻 DFF→门控SR→门。
+- 机器视图 acc/地板格 可点击→寄存器透视（.hrm-drill）。单步执行 hrmStep+hrmExec 状态机（pc/acc/mem/inPtr/out/steps），「⏭单步」「↺重置」按钮，当前行高亮 .pe-cur，收件箱已取项划线，状态行显示 PC/步数。
+- 验证：prog2 8/8（单步累加、格0=8DFF比特位=值、寄存器→DFF→SR）、campaign 193/0、reveal16/req12 9/uilayout10/interactive7/drill8、线上 9/9。截图 tools/lab-regdrill.png。
+- 待续 Phase 2b/3：把整台计算机(PC取指/译码/ALU/寄存器堆)做成真实芯片层级，程序存ROM，执行=电路tick，逐层拼出图灵完备机。

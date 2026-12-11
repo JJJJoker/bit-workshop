@@ -71,6 +71,12 @@ button,select,input{font-family:inherit}
 .hrm-vals.out b{background:#416c5522;border-color:var(--green);color:var(--green)}
 .hrm-vals.exp b{background:#f4cf7333;border-color:#d9a93f;color:#8a6a1f}
 .hrm-acc{background:#86b9c433;border:1px solid var(--blue);border-radius:5px;padding:2px 10px;font-weight:800;color:var(--ink)}
+.hrm-drill{cursor:pointer;transition:transform .12s,box-shadow .12s}
+.hrm-drill:hover{transform:translateY(-1px);box-shadow:0 2px 8px #416c5555;outline:1.5px solid var(--green)}
+.hrm-hint{font-size:10px;color:var(--ink2);font-weight:400;margin-left:6px}
+.hrm-pc{font-family:monospace;font-size:12px;color:var(--green);font-weight:700}
+.hrm-vals b.used{opacity:.35;text-decoration:line-through}
+.pe-row.pe-cur{background:#f4cf7344;border-radius:6px;outline:1.5px solid var(--yellow)}
 .drill-overlay{position:fixed;inset:0;background:#333c39aa;display:none;align-items:center;justify-content:center;z-index:60;backdrop-filter:blur(2px)}
 .drill-overlay.show{display:flex}
 .drill-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;width:min(860px,94vw);max-height:92vh;overflow:auto;padding:16px 18px;box-shadow:0 18px 50px #0004}
@@ -1658,26 +1664,50 @@ function renderProgramEditor(){
    +ops.map(o=>'<option value="'+o+'"'+(o===ins.op?' selected':'')+'>'+o+' · '+HRM_OPS[o].name+'</option>').join('')+'</select>'
    +(needArg?'<input class="pe-arg" type="number" data-i="'+i+'" value="'+(ins.arg??0)+'" min="0">':'<span class="pe-noarg">—</span>')
    +'<button class="pe-del" data-i="'+i+'">×</button></div>';});
- h+='</div><div class="pe-actions"><button class="btn small" id="peAdd">＋ 添加指令</button><button class="btn small primary" id="peRun">▶ 运行程序</button><button class="btn small" id="peClear">清空</button></div>';
+ h+='</div><div class="pe-actions"><button class="btn small" id="peAdd">＋ 添加指令</button><button class="btn small primary" id="peRun">▶ 运行程序</button><button class="btn small" id="peStep">⏭ 单步</button><button class="btn small" id="peStepReset">↺ 重置</button><button class="btn small" id="peClear">清空</button></div>';
  wb.innerHTML=h;
  wb.querySelectorAll('.pe-op').forEach(s=>s.addEventListener('change',e=>{const i=+e.target.dataset.i;hrmProg[i].op=e.target.value;if(!HRM_OPS[hrmProg[i].op].arg)delete hrmProg[i].arg;renderProgramEditor();}));
  wb.querySelectorAll('.pe-arg').forEach(s=>s.addEventListener('change',e=>{const i=+e.target.dataset.i;hrmProg[i].arg=parseInt(e.target.value)||0;}));
  wb.querySelectorAll('.pe-del').forEach(s=>s.addEventListener('click',e=>{const i=+e.target.dataset.i;hrmProg.splice(i,1);renderProgramEditor();}));
  $('#peAdd').addEventListener('click',()=>{hrmProg.push({op:ops[0]||'inbox'});renderProgramEditor();});
  $('#peRun').addEventListener('click',hrmExecute);
- $('#peClear').addEventListener('click',()=>{hrmProg=[];hrmResult=null;renderProgramEditor();renderMachine();const st=$('#matchStatus');if(st){st.className='match-status wait';st.textContent='写好程序后点「运行程序」';}});}
+ $('#peStep').addEventListener('click',hrmStep);
+ $('#peStepReset').addEventListener('click',()=>{hrmExec=null;hrmResult=null;renderMachine();const st=$('#matchStatus');if(st){st.className='match-status wait';st.textContent='点「单步」逐行执行，盯 acc/地板格变化';}const bar=$('#matchBar');if(bar)bar.style.width='0%';});
+ $('#peClear').addEventListener('click',()=>{hrmProg=[];hrmResult=null;hrmExec=null;renderProgramEditor();renderMachine();const st=$('#matchStatus');if(st){st.className='match-status wait';st.textContent='写好程序后点「运行程序」';}});}
+let hrmExec=null;
+function hrmStepInit(){const P=LEVELS[curLevel].program;hrmExec={pc:0,acc:0,mem:new Array(P.mem).fill(0),inPtr:0,out:[],steps:0,halted:false,err:null,done:false};}
+function highlightPc(){document.querySelectorAll('.pe-row').forEach(r=>{const ln=r.querySelector('.pe-ln');r.classList.toggle('pe-cur',!!(hrmExec&&!hrmExec.halted&&ln&&+ln.textContent===hrmExec.pc+1));});}
+function hrmStep(){const lv=LEVELS[curLevel];if(!lv.program)return;const P=lv.program;
+ if(!hrmExec||hrmExec.halted)hrmStepInit();const e=hrmExec;
+ if(e.pc>=hrmProg.length){e.halted=true;e.done=true;}
+ else if(e.pc<0){e.halted=true;e.err='跳转越界';}
+ else{const ins=hrmProg[e.pc];e.steps++;let next=e.pc+1;
+  switch(ins.op){case'inbox':if(e.inPtr>=P.input.length){e.halted=true;e.done=true;}else e.acc=P.input[e.inPtr++];break;
+   case'outbox':e.out.push(e.acc);break;case'copyfrom':e.acc=e.mem[ins.arg]??0;break;case'copyto':e.mem[ins.arg]=e.acc;break;
+   case'add':e.acc+=e.mem[ins.arg]??0;break;case'sub':e.acc-=e.mem[ins.arg]??0;break;
+   case'bump+':e.mem[ins.arg]=(e.mem[ins.arg]??0)+1;e.acc=e.mem[ins.arg];break;case'bump-':e.mem[ins.arg]=(e.mem[ins.arg]??0)-1;e.acc=e.mem[ins.arg];break;
+   case'jump':next=(ins.arg||1)-1;break;case'jz':if(e.acc===0)next=(ins.arg||1)-1;break;case'jn':if(e.acc<0)next=(ins.arg||1)-1;break;
+   default:e.halted=true;e.err='未知指令';}
+  if(!e.halted)e.pc=next;}
+ renderMachine();
+ if(e.halted){const match=JSON.stringify(e.out)===JSON.stringify(P.expect)&&!e.err;const st=$('#matchStatus'),bar=$('#matchBar');
+  if(match){passed=true;solved[curLevel]=true;hrmResult={out:e.out,mem:e.mem,acc:e.acc,halted:true,done:true};if(st){st.className='match-status ok';st.textContent='✓ 程序正确！输出与期望一致';}if(bar)bar.style.width='100%';onPass();}
+  else{if(st){st.className='match-status no';st.textContent=e.err?('✗ '+e.err):('✗ 输出 ['+e.out.join(',')+'] ≠ 期望 ['+P.expect.join(',')+']');}if(bar)bar.style.width='0%';}}}
 function renderMachine(){
- const lv=LEVELS[curLevel];const st=$('#deviceStage');if(!lv.program||!st)return;const P=lv.program;const r=hrmResult;
- const mem=r?r.mem:new Array(P.mem).fill(0);const acc=r?r.acc:0;const out=r?r.out:[];
- let h='<div class="hrm-machine"><div class="hrm-title">存储程序计算机</div>';
- h+='<div class="hrm-row"><span class="hrm-lab">收件箱</span><span class="hrm-vals">'+P.input.map(v=>'<b>'+v+'</b>').join('')+'</span></div>';
- h+='<div class="hrm-row"><span class="hrm-lab">手 acc</span><span class="hrm-acc">'+acc+'</span></div>';
- h+='<div class="hrm-row"><span class="hrm-lab">地板格</span><span class="hrm-vals">'+mem.map((v,i)=>'<b title="格'+i+'">'+v+'</b>').join('')+'</span></div>';
+ const lv=LEVELS[curLevel];const st=$('#deviceStage');if(!lv.program||!st)return;const P=lv.program;
+ const src=hrmExec||hrmResult;const mem=src?src.mem:new Array(P.mem).fill(0);const acc=src?src.acc:0;const out=src?src.out:[];
+ let h='<div class="hrm-machine"><div class="hrm-title">存储程序计算机 <span class="hrm-hint">点 acc / 地板格 → 透视寄存器里的锁存器</span></div>';
+ h+='<div class="hrm-row"><span class="hrm-lab">收件箱</span><span class="hrm-vals">'+P.input.map((v,i)=>'<b'+(hrmExec&&i<hrmExec.inPtr?' class="used"':'')+'>'+v+'</b>').join('')+'</span></div>';
+ h+='<div class="hrm-row"><span class="hrm-lab">手 acc</span><span class="hrm-acc hrm-drill" data-reg="acc" data-val="'+acc+'" title="点击透视寄存器锁存器">'+acc+'</span></div>';
+ h+='<div class="hrm-row"><span class="hrm-lab">地板格</span><span class="hrm-vals">'+mem.map((v,i)=>'<b class="hrm-drill" data-reg="格'+i+'" data-val="'+v+'" title="格'+i+' · 点击透视锁存器">'+v+'</b>').join('')+'</span></div>';
  h+='<div class="hrm-row"><span class="hrm-lab">发件箱</span><span class="hrm-vals out">'+out.map(v=>'<b>'+v+'</b>').join('')+'</span></div>';
- h+='<div class="hrm-row"><span class="hrm-lab">期望</span><span class="hrm-vals exp">'+P.expect.map(v=>'<b>'+v+'</b>').join('')+'</span></div></div>';
- st.innerHTML=h;}
+ h+='<div class="hrm-row"><span class="hrm-lab">期望</span><span class="hrm-vals exp">'+P.expect.map(v=>'<b>'+v+'</b>').join('')+'</span></div>';
+ if(hrmExec)h+='<div class="hrm-row"><span class="hrm-lab">状态</span><span class="hrm-pc">PC=第'+(hrmExec.pc+1)+'行 · 已执行 '+hrmExec.steps+' 步'+(hrmExec.halted?(hrmExec.err?' · '+hrmExec.err:' · 停机'):'')+'</span></div>';
+ h+='</div>';st.innerHTML=h;
+ st.querySelectorAll('.hrm-drill').forEach(el=>el.addEventListener('click',()=>openRegDrill(+el.dataset.val,el.dataset.reg)));
+ highlightPc();}
 function hrmExecute(){
- const lv=LEVELS[curLevel];if(!lv.program)return;const P=lv.program;
+ const lv=LEVELS[curLevel];if(!lv.program)return;const P=lv.program;hrmExec=null;
  hrmResult=hrmRun(hrmProg,P.input,P.mem,P.maxSteps);renderMachine();
  const st=$('#matchStatus'),bar=$('#matchBar');
  const match=JSON.stringify(hrmResult.out)===JSON.stringify(P.expect)&&hrmResult.halted&&!hrmResult.err;
@@ -1687,7 +1717,7 @@ function enterProgramMode(){
  $('#world').style.display='none';const zh=$('.zoom-hud');if(zh)zh.style.display='none';const ins=$('#inspector');if(ins)ins.style.display='none';
  $('#progWorkbench').style.display='flex';$('#palette').innerHTML='';$('#myBps').innerHTML='';
  const pwOps=$('#pwOps');if(pwOps)pwOps.innerHTML=Object.keys(HRM_OPS).map(o=>'<div class="pw-op'+(hrmAllowed().includes(o)?'':' dim')+'"><b>'+o+'</b><span>'+HRM_OPS[o].name+' · '+HRM_OPS[o].desc+'</span></div>').join('');
- hrmProg=[];hrmResult=null;renderProgramEditor();renderMachine();
+ hrmProg=[];hrmResult=null;hrmExec=null;renderProgramEditor();renderMachine();
  const st=$('#matchStatus');if(st){st.className='match-status wait';st.textContent='写好程序后点「运行程序」';}
  const bar=$('#matchBar');if(bar)bar.style.width='0%';}
 function exitProgramMode(){
@@ -1723,6 +1753,9 @@ const CHIPS={
   nodes:[N('id','ref',20,60,{value:0}),N('iclk','ref',20,380,{value:0}),N('r05','ref',150,30,{value:0.5}),N('nd','opamp',290,80),N('r07','ref',150,180,{value:0.75}),N('r07b','ref',150,340,{value:0.75}),N('ms','mix',290,180,{wa:0.5,wb:0.5}),N('mr','mix',290,310,{wa:0.5,wb:0.5}),N('as','opamp',440,180),N('ar','opamp',440,310),N('l1','sr',600,240)],
   wires:[W('r05','y','nd','a'),W('id','y','nd','b'),W('id','y','ms','a'),W('iclk','y','ms','b'),W('r07','y','as','a'),W('ms','y','as','b'),W('nd','y','mr','a'),W('iclk','y','mr','b'),W('r07b','y','ar','a'),W('mr','y','ar','b'),W('as','y','l1','s'),W('ar','y','l1','r')],inRef:{d:'id',clk:'iclk'},out:{y:['l1','y']}},
 };
+CHIPS.reg8=(()=>{const nodes=[],wires=[],inRef={},out={};for(let i=0;i<8;i++){nodes.push(N('id'+i,'ref',30+i*88,60,{value:0}));nodes.push(N('f'+i,'dff',30+i*88,210));wires.push(W('id'+i,'y','f'+i,'d'));wires.push(W('iclk','y','f'+i,'clk'));inRef['d'+i]='id'+i;out['q'+i]=['f'+i,'y'];}
+ nodes.push(N('iclk','ref',30,360,{value:0}));inRef.clk='iclk';
+ return{ins:Object.keys(inRef),outs:Object.keys(out),desc:'8 位寄存器 = 8 个 D 触发器并排，每个锁存器存一个比特。这就是 acc/存储格的物理本体——点进任一 D 触发器，看它怎么用门电路搭成。',nodes,wires,inRef,out};})();
 let drillStack=[];
 function readNodeInputs(nodes,wires,nodeId,ports){const r={};for(const p of ports){const w=wires.find(x=>x.to.node===nodeId&&x.to.port===p);let v=0;if(w){const s=nodes.find(n=>n.id===w.from.node);v=(s&&s.out)?(s.out[w.from.port]??0):0;}r[p]=v;}return r;}
 function makeChipSim(type){const c=CHIPS[type];const nodes=c.nodes.map(n=>({...n,params:{...(n.params||{})}}));const wires=c.wires.map(w=>({...w}));const sim=createSim({nodes,wires});return{type,sim,nodes,wires};}
@@ -1736,6 +1769,10 @@ function drillInto(childId){const top=drillStack[drillStack.length-1];if(!top)re
  const e=makeChipSim(cn.type);e.title=DEFS[cn.type].name;e.inputFn=()=>readNodeInputs(top.nodes,top.wires,childId,CHIPS[cn.type].ins);syncChipState(e,cn);drillStack.push(e);renderDrill();}
 function drillTo(depth){if(depth<0||depth>=drillStack.length)return;drillStack=drillStack.slice(0,depth+1);renderDrill();}
 function closeDrill(){drillStack=[];$('#drillOverlay').classList.remove('show');}
+function openRegDrill(value,label){const v=Math.max(0,Math.round(value));const e=makeChipSim('reg8');e.title=label+' = '+v;
+ e.inputFn=()=>{const o={clk:0};for(let i=0;i<8;i++)o['d'+i]=((v>>i)&1);return o;};
+ e.nodes.forEach(n=>{if(n.type==='dff'){const i=+n.id.slice(1);if(n.state)n.state.q=((v>>i)&1);}});
+ drillStack=[e];$('#drillOverlay').classList.add('show');renderDrill();}
 function tickDrill(){for(let k=0;k<drillStack.length;k++){const e=drillStack[k];const c=CHIPS[e.type];const ins=e.inputFn();
  for(const p in c.inRef){const rn=e.nodes.find(n=>n.id===c.inRef[p]);if(rn)rn.params.value=ins[p]??0;}
  e.sim.tick();}}
@@ -1767,7 +1804,7 @@ function updateDrillValues(){const top=drillStack[drillStack.length-1];if(!top)r
 $('#drillClose').addEventListener('click',closeDrill);
 $('#drillBtn').addEventListener('click',()=>{const n=graph.nodes.find(x=>x.id===selectedNode);if(n&&CHIPS[n.type]){openDrill(n.id);}else{toast('先点选一个部件（门/锁存器/触发器），再点「下钻透视」；也可以直接双击部件');}});
 document.addEventListener('dblclick',e=>{const el=e.target.closest('.node[data-node]');if(el&&!e.target.closest('.drill-overlay')){openDrill(el.dataset.node);}});
-window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;},CHIPS,openDrill,drillInto,drillTo,closeDrill,get drillStack(){return drillStack;}};
+window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;},CHIPS,openDrill,drillInto,drillTo,closeDrill,get drillStack(){return drillStack;},hrmStep,openRegDrill,get hrmExec(){return hrmExec;},renderMachine};
 })();
 </script>
 </body>
