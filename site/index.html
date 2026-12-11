@@ -32,6 +32,16 @@ h1 small{display:block;font-size:13px;font-weight:700;letter-spacing:4px;color:v
 .card .wave{position:absolute;right:-10px;bottom:-10px;width:120px;height:60px;opacity:.18}
 .foot{margin-top:40px;font-size:12.5px;color:var(--ink2);line-height:1.7;border-top:2px solid var(--line);padding-top:20px}
 .foot a{color:var(--green);font-weight:700;text-decoration:none}
+.roadmap{margin-top:36px;border-top:2px solid var(--line);padding-top:22px}
+.roadmap h2{font-size:17px;font-weight:800;margin:0 0 14px}
+.rm{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rm li{font-size:12.5px;color:var(--ink2);border:2px solid var(--line);border-radius:9px;padding:9px 12px;background:#fffdf4;line-height:1.5}
+.rm li b{color:var(--ink);font-weight:800}
+.rm li.done{border-color:var(--green);background:#eef5ec}
+.rm li.done b{color:var(--green)}
+.rm li.part{border-color:var(--yellow);background:#fdf7e6}
+.rm li.todo{opacity:.7;border-style:dashed}
+@media(max-width:640px){.rm{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -58,6 +68,19 @@ h1 small{display:block;font-size:13px;font-weight:700;letter-spacing:4px;color:v
       <svg class="wave" viewBox="0 0 120 60"><path d="M0 45 H20 V15 H40 V45 H60 V15 H80 V45 H100 V15 H120" fill="none" stroke="#e99079" stroke-width="3"/></svg>
     </a>
   </div>
+  <section class="roadmap">
+    <h2>技术栈路线 · 从运放到机器人</h2>
+    <ol class="rm">
+      <li class="done"><b>0 模拟基础</b>　运放 · 求和器 · 电容 · 传感器</li>
+      <li class="done"><b>1 门电路</b>　非 / 与 / 或 / 异或 · 3-8 译码器</li>
+      <li class="done"><b>2 记忆与时序</b>　锁存器 · D触发器 · JK · 555</li>
+      <li class="part"><b>3 运算与存储</b>　加法器 · 计数器 · ALU</li>
+      <li class="part"><b>4 CPU</b>　1 位 ALU → 完整处理器</li>
+      <li class="todo"><b>5 单片机与算法</b>　ROM · 取指执行 · 基础算法</li>
+      <li class="part"><b>6 应用与输出</b>　灯泡 · 数码管 · 机械臂 · 屏幕</li>
+      <li class="todo"><b>7 机器人</b>　小车 · 无人机 · 闭环控制</li>
+    </ol>
+  </section>
   <div class="foot">
     纯前端单文件，离线可玩，进度存在本地浏览器。<br>
     <a href="/">‹ 返回云弹服务索引</a>

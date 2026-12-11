@@ -350,6 +350,7 @@ const DEFS={
  opamp:{name:'运放',icon:'▷',color:'#b5dbc1',inputs:[{name:'a'},{name:'b'}],outputs:[{name:'y'}],params:{},phase:'comb',calc(i){return{y:(i.a??0)>(i.b??0)?1:0};}},
  dec38:{name:'3-8译码器',icon:'▤',color:'#b5dbc1',inputs:[{name:'a'},{name:'b'},{name:'c'}],outputs:[{name:'y0'},{name:'y1'},{name:'y2'},{name:'y3'},{name:'y4'},{name:'y5'},{name:'y6'},{name:'y7'}],params:{},phase:'comb',
   calc(i){const idx=((i.a??0)>=0.5?1:0)+((i.b??0)>=0.5?2:0)+((i.c??0)>=0.5?4:0);const o={y:idx};for(let k=0;k<8;k++)o['y'+k]=k===idx?1:0;return o;}},
+ sensor:{name:'传感器',icon:'◈',color:'#a8d08d',inputs:[{name:'x'}],outputs:[{name:'y'}],params:{gain:1,bias:0},phase:'comb',calc(i,p){return{y:clamp((p.gain??1)*(i.x??0)+(p.bias??0))};}},
  switch:{name:'开关',icon:'⏻',color:'#86b9c4',inputs:[],outputs:[{name:'y'}],params:{sid:''},phase:'source',value(p){return interactiveState[p.sid]?.on?1:0;}},
  trigger:{name:'触发',icon:'⚡',color:'#e99079',inputs:[],outputs:[{name:'y'}],params:{sid:''},phase:'source',value(p){const s=interactiveState[p.sid];return (s&&s.pulse>0)?1:0;}},
  target:{name:'目标',icon:'⊙',color:'#f4cf73',inputs:[{name:'x'},{name:'b1'},{name:'b2'},{name:'b3'}],outputs:[{name:'y'}],params:{bits:1},phase:'comb',calc(i,p){const bits=(p&&p.bits)||1;if(bits<=1)return{y:clamp(i.x??0)};const w=[1,2,4,8],nm=['x','b1','b2','b3'];let v=0;for(let k=0;k<bits;k++){if((i[nm[k]]??0)>=0.5)v+=w[k];}return{y:v};}}
@@ -375,6 +376,7 @@ const META={
  nor:{cat:'逻辑',desc:'或门再反过来。两个交叉耦合就是记忆开关。'},
  opamp:{cat:'模拟',desc:'比较两路信号谁高谁低，输出高或低。模拟世界的核心零件。'},
  dec38:{cat:'逻辑',desc:'3-8 译码器：3 位输入选出 8 路输出之一（等于该数值的那一路为高）。用来做位选、地址译码、流水灯。'},
+ sensor:{cat:'模拟',desc:'传感器：把物理量转成电信号。输出 = 增益×输入 + 偏置，可调增益放大/衰减、偏置做电平平移，用来做信号调理、ADC 前端。'},
  switch:{cat:'信号源',desc:'开关：点一下切换高/低电平并保持。由你手动控制的输入信号。'},
  trigger:{cat:'信号源',desc:'触发：点一下产生一个短脉冲（高一下马上回低）。用来给电路打节拍。'},
  target:{cat:'测量',desc:'目标终点：把你电路的结果送到这里，和要求对上即达标。'}
@@ -597,7 +599,7 @@ function saveProgress(){try{localStorage.setItem(LS.solved,JSON.stringify(solved
 function loadCustom(){try{const c=JSON.parse(localStorage.getItem(LS.custom)||'[]');customBlueprints=Array.isArray(c)?c:[];}catch(e){customBlueprints=[];}}
 function saveCustom(){try{localStorage.setItem(LS.custom,JSON.stringify(customBlueprints));}catch(e){}}
 /* 构造式 progression：元件栏一开始只有原子元件，高级功能要靠关卡亲手搭出来再解锁为蓝图 */
-const PRIMITIVES=['opamp','mix','cap','ref','delay'];
+const PRIMITIVES=['opamp','mix','cap','ref','delay','sensor'];
 let unlocked=new Set();
 /* 蓝图揭示：搭出目标电路后，点明它的标准名称与原理 */
 const REVEAL={
@@ -756,6 +758,7 @@ function renderInspector(){const ins=$('#inspector');
  else if(n.type==='cap'){fields=`<div class="field"><label>充电速率 rate <span class="rv">${p.rate}</span></label><input type="range" data-param="rate" min="0.01" max="0.3" step="0.01" value="${p.rate}"></div><div class="empty">数值越小，充放电越慢，信号变化越平缓。</div>`;}
  else if(n.type==='schmitt'){fields=`<div class="field"><label>下门槛 <span class="rv">${p.lo}</span></label><input type="range" data-param="lo" min="0.05" max="0.45" step="0.01" value="${p.lo}"></div><div class="field"><label>上门槛 <span class="rv">${p.hi}</span></label><input type="range" data-param="hi" min="0.55" max="0.95" step="0.01" value="${p.hi}"></div>`;}
  else if(n.type==='mix'){fields=`<div class="field"><label>a 权重 <span class="rv">${p.wa??0.5}</span></label><input type="range" data-param="wa" min="0" max="1" step="0.01" value="${p.wa??0.5}"></div><div class="field"><label>b 权重 <span class="rv">${p.wb??0.5}</span></label><input type="range" data-param="wb" min="0" max="1" step="0.01" value="${p.wb??0.5}"></div><div class="empty">把两路信号按比例合并。权重越大，那一路占得越多。</div>`;}
+ else if(n.type==='sensor'){fields=`<div class="field"><label>增益 gain <span class="rv">${p.gain??1}</span></label><input type="range" data-param="gain" min="0" max="2" step="0.05" value="${p.gain??1}"></div><div class="field"><label>偏置 bias <span class="rv">${p.bias??0}</span></label><input type="range" data-param="bias" min="-1" max="1" step="0.05" value="${p.bias??0}"></div><div class="empty">输出 = 增益×输入 + 偏置。放大微弱信号、或平移电平。</div>`;}
  else{fields=`<div class="empty">${META[n.type].desc}</div>`;}
  const del=n.fixed?'<div class="empty" style="margin-top:10px">信号源 / 目标点不可删除。</div>':`<div class="ins-actions"><button class="btn small danger" id="delNode">删除元件</button></div>`;
  ins.innerHTML=`<div class="ins-name"><span class="swatch" style="background:${d.color}"></span>${n.label||d.name} <span style="color:var(--ink2);font-weight:600;font-size:11px">${n.id}</span></div>${fields}${del}`;
