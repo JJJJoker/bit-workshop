@@ -583,9 +583,9 @@ const DEFS={
  delay:{name:'延迟器',icon:'⏱',color:'#f4cf73',inputs:[{name:'x'}],outputs:[{name:'y'}],params:{delay:8},phase:'stateful',
   init(p){const d=Math.max(1,Math.round(p.delay||8));return{buf:new Array(d).fill(0),at:0};},out(s){return s.buf[s.at];},
   update(s,ins,p){const d=Math.max(1,Math.round(p.delay||8));if(s.buf.length!==d){s.buf=new Array(d).fill(0);s.at=0;}s.buf[s.at]=clamp(ins.x??0);s.at=(s.at+1)%d;}},
- timer:{name:'可重触发定时器',icon:'⏲',color:'#86b9c4',inputs:[{name:'x'}],outputs:[{name:'y'}],params:{hold:300},phase:'stateful',
-  init(p){return{count:0};},out(s){return s.count>0?1:0;},
-  update(s,ins,p){const h=Math.max(1,Math.round(p.hold||300));if((ins.x??0)>=0.5)s.count=h;else if(s.count>0)s.count--;}},
+ timer:{name:'可重触发定时器',icon:'⏲',color:'#86b9c4',inputs:[{name:'x'}],outputs:[{name:'y'}],params:{hold:300,fade:30},phase:'stateful',
+  init(p){return{count:0,fade:0,fadeLen:30};},out(s){return s.count>0?1:(s.fade>0?s.fade/s.fadeLen:0);},
+  update(s,ins,p){const h=Math.max(1,Math.round(p.hold||300)),f=Math.max(0,Math.round(p.fade??30));if((ins.x??0)>=0.5){s.count=h;s.fade=0;s.fadeLen=f;}else if(s.count>0){s.count--;if(s.count===0){s.fade=f;s.fadeLen=f;}}else if(s.fade>0)s.fade--;}},
  sampler:{name:'采样器',icon:'⊏',color:'#f0a8c0',inputs:[{name:'x'},{name:'clk'}],outputs:[{name:'y'}],params:{},phase:'stateful',
   init(){return{held:0,prev:1};},out(s){return s.held;},
   update(s,ins){const c=ins.clk??0;if(c>=0.5&&s.prev<0.5)s.held=clamp(ins.x??0);s.prev=c;}},
@@ -780,7 +780,7 @@ const LEVELS=[
  {name:'智能楼道灯',verify:'stair300',topic:'模电基础',device:'lamp',interactive:true,story:'楼道灯要聪明：白天有人也不亮，夜里有人就亮，人走了还亮满 5 秒才灭——中途再来人不能闪。',
   desc:'用可重触发定时器（hold=300 拍=5 秒）。先判天黑（0.5 参考接 a、天亮接 b），再和"有人"取与（平均>0.75），把结果接定时器 x。定时器输入高就点亮并保持 300 拍，中途再有人会重置计时不闪烁。',
   fixed:[SW('person',90,'有人'),SW('light',220,'天亮'),G(160)],available:['opamp','mix','ref','timer','probe'],
-  stairKeys:[[25,0],[75,1],[300,1],[399,1],[449,1],[700,1],[790,0]],
+  stairKeys:[[25,0],[75,1],[300,1],[399,1],[449,1],[700,1],[755,1],[770,0],[790,0]],
   solution:{nodes:[N('r05','ref',150,60,{value:0.5}),N('n1','opamp',280,80),N('m1','mix',280,200,{wa:0.5,wb:0.5}),N('r075','ref',150,320,{value:0.75}),N('a1','opamp',420,200),N('t1','timer',560,200,{hold:300})],
    wires:[W('r05','y','n1','a'),W('light','y','n1','b'),W('person','y','m1','a'),W('n1','y','m1','b'),W('m1','y','a1','a'),W('r075','y','a1','b'),W('a1','y','t1','x'),W('t1','y','goal','x')]},window:800},
  // ═══ 第二弧 · 记忆教学（项目驱动：会记忆的灯 → 寄存器 → 计数器）═══
@@ -1640,7 +1640,7 @@ function renderInspector(){const ins=$('#inspector');
   return;}
  if(n.type==='source'){fields=`<div class="field"><label>波形</label><select data-param="wave"><option value="sine"${p.wave==='sine'?' selected':''}>正弦</option><option value="square"${p.wave==='square'?' selected':''}>方波 / 时钟</option><option value="triangle"${p.wave==='triangle'?' selected':''}>三角</option><option value="const"${p.wave==='const'?' selected':''}>常量</option></select></div><div class="field"><label>周期 <span class="rv">${p.period} tick</span></label><input type="range" data-param="period" min="4" max="240" step="2" value="${p.period}"></div><div class="field"><label>幅度 <span class="rv">${p.amp}</span></label><input type="range" data-param="amp" min="0" max="1" step="0.05" value="${p.amp}"></div><div class="field"><label>偏置 <span class="rv">${p.offset}</span></label><input type="range" data-param="offset" min="0" max="1" step="0.05" value="${p.offset}"></div>`;}
  else if(n.type==='delay'){fields=`<div class="field"><label>延迟 <span class="rv">${p.delay} tick</span></label><input type="range" data-param="delay" min="1" max="120" step="1" value="${p.delay}"></div>`;}
- else if(n.type==='timer'){fields=`<div class="field"><label>保持 <span class="rv">${p.hold} 拍</span></label><input type="range" data-param="hold" min="1" max="600" step="1" value="${p.hold}"></div>`;}
+ else if(n.type==='timer'){fields=`<div class="field"><label>保持 <span class="rv">${p.hold} 拍</span></label><input type="range" data-param="hold" min="1" max="600" step="1" value="${p.hold}"></div><div class="field"><label>渐灭 <span class="rv">${p.fade??30} 拍</span></label><input type="range" data-param="fade" min="0" max="120" step="1" value="${p.fade??30}"></div>`;}
  else if(n.type==='ref'){fields=`<div class="field"><label>电平 <span class="rv">${p.value}</span></label><input type="range" data-param="value" min="0" max="1" step="0.05" value="${p.value}"></div>`;}
  else if(n.type==='cap'){fields=`<div class="field"><label>充电速率 rate <span class="rv">${p.rate}</span></label><input type="range" data-param="rate" min="0.01" max="0.3" step="0.01" value="${p.rate}"></div><div class="empty">数值越小，充放电越慢，信号变化越平缓。</div>`;}
  else if(n.type==='schmitt'){fields=`<div class="field"><label>下门槛 <span class="rv">${p.lo}</span></label><input type="range" data-param="lo" min="0.05" max="0.45" step="0.01" value="${p.lo}"></div><div class="field"><label>上门槛 <span class="rv">${p.hi}</span></label><input type="range" data-param="hi" min="0.55" max="0.95" step="0.01" value="${p.hi}"></div>`;}
