@@ -184,7 +184,7 @@ function ok(c, m){ if (c){ pass++; console.log('  ✓ '+m); } else { fail++; con
     ok(bp.chipOut !== undefined, '芯片输出可读 chipOut='+bp.chipOut);
   }
 
-  // ---- 延时器：输出应比输入晚 N+1 拍（含全局 1 拍同步延迟）----
+  // ---- 延时器：out(t) = in(t-N-1) 逐拍吻合（含全局 1 拍同步延迟）----
   console.log('[延时器]');
   const dl = await p.evaluate(() => {
     const M = window.__ML, S = M.S;
@@ -196,11 +196,12 @@ function ok(c, m){ if (c){ pass++; console.log('  ✓ '+m); } else { fail++; con
     W(trig,'y',d,'in');
     const tin = [], tout = [];
     for (let i=0;i<200;i++){ M.tick(); tin.push(trig.out.y||0); tout.push(d.out.y||0); }
-    const firstHigh = arr => arr.findIndex(v=>v>0.5);
-    const fi = firstHigh(tin), fo = firstHigh(tout);
-    return { N:4, inFirst:fi, outFirst:fo, lag: fo-fi };
+    // N=4 → out(t) 应等于 in(t-5)
+    let bad = 0;
+    for (let t=5; t<200; t++) if (Math.abs(tout[t]-tin[t-5]) > 0.01) bad++;
+    return { N:4, bad, tin:tin.slice(0,12).map(v=>v>0.5?1:0), tout:tout.slice(0,12).map(v=>v>0.5?1:0) };
   });
-  ok(dl.lag === dl.N+1, '延时器 N=4 输出比输入晚 N+1 拍 lag='+dl.lag+'（in@'+dl.inFirst+' out@'+dl.outFirst+'）');
+  ok(dl.bad === 0, '延时器 N=4：out(t)=in(t-5) 逐拍吻合 bad='+dl.bad+' in='+JSON.stringify(dl.tin)+' out='+JSON.stringify(dl.tout));
 
   // ---- 调色器：使能高输出配置色，使能低输出 0 ----
   console.log('[调色器]');
