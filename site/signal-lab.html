@@ -645,24 +645,7 @@ const W=(f,fp,t,tp)=>({from:{node:f,port:fp},to:{node:t,port:tp}});
 const SW=(id,y,label,x)=>({id,type:'switch',x:x??36,y,params:{sid:id},label});
 const TR=(id,y,label,x)=>({id,type:'trigger',x:x??36,y,params:{sid:id},label});
 const LEVELS=[
-  // ═══ 第一弧 · 模电基础（自动信号，灯泡：导线→模拟→电容→比较器）═══
- {name:'点亮门廊灯',topic:'模电基础',device:'lamp',story:'你是灯光展示工程师。第一单：门廊的灯坏了，黑漆漆一片，先把这盏灯点亮。',
-  desc:'电源持续输出高电平。用一根导线把电源接到灯泡目标点，灯亮即达标。导线上能看到电平在流动。',
-  fixed:[S('src','const',60,160,'电源'),G(160)],available:['probe'],
-  solution:{nodes:[],wires:[W('src','y','goal','x')]},window:60},
- {name:'呼吸灯',topic:'模电基础',device:'lamp',story:'给卧室做一盏呼吸灯——亮度像呼吸一样起伏，暖黄、柔和、不刺眼。',
-  desc:'信号源输出连续起伏的正弦电平。直接把它接到灯泡，亮度就随之呼吸。模拟信号不是非 0 即 1，而是连续变化。',
-  fixed:[S('src','sine',120,160,'信号源'),G(160)],available:['probe'],
-  solution:{nodes:[],wires:[W('src','y','goal','x')]},window:120},
- {name:'缓亮灯',topic:'模电基础',device:'lamp',story:'这盏灯要像日出一样缓缓亮起，不能猛地一下刺眼。',
-  desc:'在电源和灯之间放一个电容。电容电压不能突变，按 rate 缓缓充电，灯就渐渐亮起来。电容是模拟电路的记忆元件。',
-  fixed:[S('src','const',60,160,'电源'),G(160)],available:['cap','probe'],
-  solution:{nodes:[N('c1','cap',340,160,{rate:0.05})],wires:[W('src','y','c1','x'),W('c1','y','goal','x')]},window:120},
- {name:'光控小夜灯',topic:'模电基础',device:'lamp',story:'天暗了夜灯自动亮、天亮了自动灭，做一个随光线开关的小夜灯。',
-  desc:'光线信号（正弦）低于 0.5 时灯要亮。用运放比较：0.5 参考电压接 a、光线接 b，光线<0.5 时输出 1 点亮灯。',
-  fixed:[S('src','sine',120,160,'光线'),G(160)],available:['opamp','ref','probe'],
-  solution:{nodes:[N('a1','opamp',360,160),N('r1','ref',180,270,{value:0.5})],wires:[W('r1','y','a1','a'),W('src','y','a1','b'),W('a1','y','goal','x')]},window:120},
- // ═══ 元件特性 · 交互实验室（逐个认识基础元件：运放/参考/求和/组合/延迟/传感器）═══
+  // ═══ 开篇 · 元件特性 · 交互实验室（逐个认识基础元件：运放/参考/求和/组合/延迟/传感器）═══
  {name:'运放比大小',topic:'元件特性',device:'led',interactive:true,story:'逻辑的起点是一个"比较器"。先认识运放：它只回答一个问题——a 比 b 高吗？',
   desc:'运放有两个输入 a、b：a 的电平高于 b 时输出 1（灯亮），否则输出 0。把两个开关分别接 a 和 b，拨遍四种组合，你会发现只有 a=1、b=0 时灯才亮。这就是所有逻辑门的种子。',
   fixed:[SW('a',90,'信号 a'),SW('b',220,'信号 b'),G(160)],available:['opamp','probe'],
@@ -687,7 +670,24 @@ const LEVELS=[
   desc:'传感器输出 gain·x + bias：gain 是放大倍数、bias 是平移量。默认 gain=1、bias=0 原样通过。把信号接进去，调 gain/bias 看输出怎么变——后面控制关卡会用它调理信号。',
   fixed:[SW('sig',90,'信号'),G(160)],available:['sensor','probe'],tol:0.02,
   solution:{nodes:[N('s1','sensor',360,160,{gain:1,bias:0})],wires:[W('sig','y','s1','x'),W('s1','y','goal','x')]},window:30},
-// ═══ 第二弧 · 记忆教学（项目驱动：会记忆的灯 → 寄存器 → 计数器）═══
+// ═══ 第一弧 · 模电基础（自动信号，灯泡：导线→模拟→电容→比较器）═══
+ {name:'点亮门廊灯',topic:'模电基础',device:'lamp',story:'你是灯光展示工程师。第一单：门廊的灯坏了，黑漆漆一片，先把这盏灯点亮。',
+  desc:'电源持续输出高电平。用一根导线把电源接到灯泡目标点，灯亮即达标。导线上能看到电平在流动。',
+  fixed:[S('src','const',60,160,'电源'),G(160)],available:['probe'],
+  solution:{nodes:[],wires:[W('src','y','goal','x')]},window:60},
+ {name:'呼吸灯',topic:'模电基础',device:'lamp',story:'给卧室做一盏呼吸灯——亮度像呼吸一样起伏，暖黄、柔和、不刺眼。',
+  desc:'信号源输出连续起伏的正弦电平。直接把它接到灯泡，亮度就随之呼吸。模拟信号不是非 0 即 1，而是连续变化。',
+  fixed:[S('src','sine',120,160,'信号源'),G(160)],available:['probe'],
+  solution:{nodes:[],wires:[W('src','y','goal','x')]},window:120},
+ {name:'缓亮灯',topic:'模电基础',device:'lamp',story:'这盏灯要像日出一样缓缓亮起，不能猛地一下刺眼。',
+  desc:'在电源和灯之间放一个电容。电容电压不能突变，按 rate 缓缓充电，灯就渐渐亮起来。电容是模拟电路的记忆元件。',
+  fixed:[S('src','const',60,160,'电源'),G(160)],available:['cap','probe'],
+  solution:{nodes:[N('c1','cap',340,160,{rate:0.05})],wires:[W('src','y','c1','x'),W('c1','y','goal','x')]},window:120},
+ {name:'光控小夜灯',topic:'模电基础',device:'lamp',story:'天暗了夜灯自动亮、天亮了自动灭，做一个随光线开关的小夜灯。',
+  desc:'光线信号（正弦）低于 0.5 时灯要亮。用运放比较：0.5 参考电压接 a、光线接 b，光线<0.5 时输出 1 点亮灯。',
+  fixed:[S('src','sine',120,160,'光线'),G(160)],available:['opamp','ref','probe'],
+  solution:{nodes:[N('a1','opamp',360,160),N('r1','ref',180,270,{value:0.5})],wires:[W('r1','y','a1','a'),W('src','y','a1','b'),W('a1','y','goal','x')]},window:120},
+ // ═══ 第二弧 · 记忆教学（项目驱动：会记忆的灯 → 寄存器 → 计数器）═══
  {name:'记忆开关',topic:'记忆教学',device:'led',interactive:true,story:'舞台灯要"记住"状态：按一下亮、再按一下灭、松手保持。做一个会记忆的灯。',
   desc:'左边有两个按钮：蓝色是置位开关 S，另一个是复位开关 R。让两个"比较器"互相盯着对方的输出（交叉反馈），再加一拍延迟稳住；一个比较器=运放(0.5 参考接 a)+求和器(两输入平均接 b)。点 S 灯亮、点 R 灯灭、都不点则保持。',
   fixed:[SW('S',90,'置位 S'),SW('R',220,'复位 R'),G(160)],available:['opamp','mix','ref','delay','probe'],builds:'sr',
