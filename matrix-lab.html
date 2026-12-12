@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>矩阵灯控工坊</title>
+<style>
+  :root{ --bg:#0e1420; --ink:#e8eef7; --ink2:#9fb0c8; --line:#243247; --card:#161f30; --acc:#5ec8ff; --good:#6ee7a8; --bad:#ff7a7a; --warn:#ffd166; }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden;user-select:none}
+  #cv{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
+  .panel{position:fixed;background:rgba(22,31,48,.92);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(6px);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+  #order{top:14px;left:14px;width:300px;padding:14px}
+  #order h1{margin:0 0 2px;font-size:16px;letter-spacing:.5px}
+  #order .sub{color:var(--ink2);font-size:12px;margin-bottom:10px}
+  #order .tgt{display:flex;gap:12px;align-items:center;margin:10px 0}
+  #order canvas{background:#0a0f18;border:1px solid var(--line);border-radius:6px;image-rendering:pixelated}
+  #order .desc{font-size:13px}
+  #order .st{margin-top:10px;font-size:13px;min-height:20px}
+  #order .st.ok{color:var(--good)} #order .st.no{color:var(--ink2)}
+  #order .prog{margin-top:6px;height:6px;background:#0a0f18;border-radius:3px;overflow:hidden}
+  #order .prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .15s}
+  #order .hint{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--ink2);font-size:12px}
+  #palette{left:50%;bottom:16px;transform:translateX(-50%);padding:8px;display:flex;gap:6px}
+  #palette button{background:#1d2940;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px}
+  #palette button .ic{font-size:18px;line-height:1}
+  #palette button.on{background:#24476b;border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+  #palette button:hover{background:#22324e}
+  #top{top:14px;right:14px;padding:10px 12px;display:flex;gap:8px;align-items:center}
+  #top button{background:#1d2940;color:var(--ink2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}
+  #top button:hover{color:var(--ink);background:#22324e}
+  #parts{top:62px;right:14px;width:230px;padding:10px 12px}
+  #parts .ph{font-size:13px;color:var(--ink);margin-bottom:8px;font-weight:600}
+  #parts .row{display:flex;gap:6px;margin-bottom:8px}
+  #parts input{flex:1;min-width:0;background:#0f1726;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 7px;font:inherit}
+  #parts button{background:#1d2940;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 9px;font:inherit;cursor:pointer;white-space:nowrap}
+  #parts button:hover:not(:disabled){background:#22324e}
+  #parts button:disabled{opacity:.45;cursor:default}
+  #bpList{display:flex;flex-direction:column;gap:5px}
+  #bpList button{text-align:left;white-space:normal}
+  #bpList button.on{background:#24476b;border-color:var(--acc)}
+  #parts .tip2{margin-top:8px;font-size:11px;color:var(--ink2);line-height:1.4}
+  #toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);padding:12px 18px;border-radius:10px;background:rgba(18,40,30,.95);border:1px solid var(--good);color:var(--good);font-size:15px;opacity:0;pointer-events:none;transition:opacity .3s}
+  #toast.show{opacity:1}
+  #tip{position:fixed;left:14px;bottom:16px;color:var(--ink2);font-size:12px;pointer-events:none}
+  #tip b{color:var(--ink)}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="order" class="panel">
+  <h1>矩阵灯控工坊</h1>
+  <div class="sub" id="lv">关卡 1</div>
+  <div class="tgt">
+    <canvas id="tgtCv" width="96" height="96"></canvas>
+    <div>
+      <div class="desc" id="desc"></div>
+    </div>
+  </div>
+  <div class="st no" id="st">等待电路…</div>
+  <div class="prog"><i id="progBar"></i></div>
+  <div class="hint" id="hint"></div>
+</div>
+
+<div id="top" class="panel">
+  <span id="world" style="color:var(--ink2);font-size:12px"></span>
+  <button id="btnReset">重置工厂</button>
+</div>
+
+<div id="parts" class="panel">
+  <div class="ph">零件盒</div>
+  <div class="row">
+    <input id="bpName" placeholder="部件名" maxlength="12">
+    <button id="btnSaveBp">存为蓝图</button>
+  </div>
+  <div id="bpList"></div>
+  <div class="tip2">Shift+点击或 Shift+拖框选中一组元件 → 存为蓝图 → 之后可直接当元件用</div>
+</div>
+
+<div id="palette" class="panel"></div>
+<div id="toast"></div>
+<div id="tip">拖动空白处平移 · 滚轮缩放 · 从<b>输出点</b>拖到<b>输入点</b>连线 · 选中后 <b>Delete</b> 删除</div>
+
+<script>
+'use strict';
+/* ============ 常量 ============ */
+const TPS = 60, CELL = 48, CHUNK = 16;
+const SAVE_KEY = 'matrix-lab-v1';
+const TOL = 0.08, BLACK = 0.05;
+
+/* ============ 矿种（电源） ============ */
+const ORES = [
+  { id:'dc_hi',  name:'恒压晶', wave:'const',  freq:0, volt:1.0, color:'#e99079' },
+  { id:'dc_mid', name:'半压晶', wave:'const',  freq:0, volt:0.5, color:'#c9745a' },
+  { id:'dc_lo',  name:'微压晶', wave:'const',  freq:0, volt:0.25,color:'#8f5a4a' },
+  { id:'sq2',    name:'方波晶', wave:'square', freq:2, volt:1.0, color:'#6fb6de' },
+  { id:'sq5',    name:'快方晶', wave:'square', freq:5, volt:1.0, color:'#4a93c4' },
+  { id:'sin2',   name:'正弦晶', wave:'sine',   freq:2, volt:1.0, color:'#7fc98a' },
+  { id:'saw2',   name:'锯齿晶', wave:'saw',    freq:2, volt:1.0, color:'#b99be6' },
+  { id:'tri2',   name:'三角晶', wave:'tri',    freq:2, volt:1.0, color:'#f0c96a' },
+];
+const ORE = {}; for (const o of ORES) ORE[o.id] = o;
+
+/* 开局保证的矿（靠近原点，保证前几关可解） */
+const STARTER = [
+  { cx:-3, cy:-1, rad:1.6, ore:'dc_hi' },
+  { cx:-4, cy: 2, rad:1.6, ore:'sq2' },
+  { cx: 1, cy:-4, rad:1.6, ore:'dc_mid' },
+  { cx: 1, cy: 4, rad:1.6, ore:'dc_hi' },
+];
+
+/* ============ 元件定义 ============ */
+const DEFS = {
+  miner: { name:'采矿器', ic:'⛏', in:[], out:['y'] },
+  cmp:   { name:'比较器', ic:'≥', in:['a','b'], out:['y'] },
+  sw:    { name:'开关',   ic:'⏻', in:['in','ctl'], out:['y'] },
+  mux:   { name:'选路器', ic:'⇄', in:['in0','in1','sel'], out:['y'] },
+  mem:   { name:'存储器', ic:'▣', in:['d','clk'], out:['q'] },
+  color: { name:'调色器', ic:'🎨', in:['en'], out:['r','g','b'] },
+  delay: { name:'延时器', ic:'⏱', in:['in'], out:['y'] },
+};
+const PORT_LABEL = { a:'a', b:'b', in:'入', ctl:'控', in0:'0', in1:'1', sel:'选', y:'出', trig:'触发', d:'数', clk:'钟', q:'存', en:'启', r:'红', g:'绿', b:'蓝' };
+/* 调色器可选颜色（双击循环）；延时器可选拍数（双击循环） */
+const PALETTE = [[1,0,0],[0,1,0],[0,0,1],[1,1,0],[0,1,1],[1,0,1],[1,1,1],[1,0.5,0]];
+const PAL_NAME = ['红','绿','蓝','黄','青','品红','白','橙'];
+const NPRE = [1,2,4,8,16,30,60,120];
+
+/* ============ 订单（关卡） ============ */
+function C(r,g,b){ return {r,g,b}; }
+function rect(n, rows){ return rows; }
+const ORDERS = [
+  { n:1, name:'点亮', desc:'让屏幕显示一个红色像素。', hint:'采矿器放在矿上，把它的输出接到屏幕的 R 线；再用方波晶的采矿器接到「触发」让屏幕扫描。',
+    target:[[C(1,0,0)]] },
+  { n:1, name:'调黄', desc:'红 + 绿 = 黄。', hint:'同时给 R 线和 G 线供电，B 线留空。颜色由 R/G/B 的占比决定。',
+    target:[[C(1,1,0)]] },
+  { n:2, name:'横线', desc:'让第 1 行整行发红。', hint:'2×2 屏幕有两组 RGB（每行一组）。第 1 行接 R，第 2 行留空；触发键要接方波，屏幕才会扫过两列。',
+    target:[[C(1,0,0),C(1,0,0)],[null,null]] },
+  { n:2, name:'双色条', desc:'第 1 行红、第 2 行蓝。', hint:'第 1 行的 R 线接恒压晶，第 2 行的 B 线接恒压晶。',
+    target:[[C(1,0,0),C(1,0,0)],[C(0,0,1),C(0,0,1)]] },
+  { n:2, name:'单像素', desc:'只点亮第 1 行第 2 列这一个像素。', hint:'要让某一行只在「第 2 列」亮——你得自己搭一个和触发键同步的列计数器（存储器 + 选路器做反相），再用开关按列选通。',
+    target:[[null,C(1,0,0)],[null,null]] },
+  { n:3, name:'对角线', desc:'点亮 3×3 的主对角线。', hint:'需要模 3 的列计数器（数到 2 归零），再按「当前列 = 第几行」选通对应行。',
+    target:[[C(1,0,0),null,null],[null,C(1,0,0),null],[null,null,C(1,0,0)]] },
+  { n:4, name:'方框', desc:'点亮 4×4 的外框。', hint:'模 4 计数器 + 译码：第 1、4 列整列亮，中间两列只亮首尾两行。',
+    target:[[C(1,0,0),C(1,0,0),C(1,0,0),C(1,0,0)],[C(1,0,0),null,null,C(1,0,0)],[C(1,0,0),null,null,C(1,0,0)],[C(1,0,0),C(1,0,0),C(1,0,0),C(1,0,0)]] },
+  { n:2, name:'四色方块', desc:'2×2 四个像素分别是红、绿、蓝、黄。', hint:'用模 2 计数器区分两列；每行放两个调色器（红/绿一行、蓝/黄一行），按列选通，双击调色器换颜色。',
+    target:[[C(1,0,0),C(0,1,0)],[C(0,0,1),C(1,1,0)]] },
+  { n:4, name:'字母 L', desc:'点亮 4×4 的字母 L。', hint:'第 1 列整列亮、第 4 行整行亮：模 4 计数器译码出「第 0 列」，前 3 行用它选通，第 4 行直接接红色。',
+    target:[[C(1,0,0),null,null,null],[C(1,0,0),null,null,null],[C(1,0,0),null,null,null],[C(1,0,0),C(1,0,0),C(1,0,0),C(1,0,0)]] },
+  { n:4, name:'棋盘', desc:'点亮 4×4 的棋盘格（行号与列号同奇偶才亮）。', hint:'模 4 计数器的最低位就是列的奇偶：偶数列点亮第 1、3 行，奇数列点亮第 2、4 行。',
+    target:[[C(1,0,0),null,C(1,0,0),null],[null,C(1,0,0),null,C(1,0,0)],[C(1,0,0),null,C(1,0,0),null],[null,C(1,0,0),null,C(1,0,0)]] },
+];
+/* 过关解锁：order 索引 → 解锁的元件 id */
+const UNLOCKS = { 3:['mem'], 6:['color','delay'] };
+
+/* ============ 状态 ============ */
+let S = {
+  t:0, seed:1, nodes:[], wires:[], cam:{x:0,y:0,z:1,tx:null,ty:null},
+  cur:0, cleared:0, nextId:1, unlocks:{}, blueprints:[],
+};
+let tool = 'select';
+let sel = null;
+let selSet = new Set();
+let drag = null;
+let mouse = {x:0,y:0,wx:0,wy:0};
+
+/* ============ 矿区域生成（按区块，随机） ============ */
+function hash2(x,y,s){ let h = (x*374761393 + y*668265263 + s*1442695041) | 0; h = (h ^ (h>>>13)) * 1274126177 | 0; return (h ^ (h>>>16)) >>> 0; }
+function rng(seed){ let s = seed>>>0; return ()=>{ s = (s*1664525 + 1013904223)>>>0; return s/4294967296; }; }
+const blobCache = new Map();
+function chunkBlobs(ccx, ccy){
+  const key = ccx+','+ccy;
+  let b = blobCache.get(key); if (b) return b;
+  const r = rng(hash2(ccx, ccy, S.seed));
+  b = [];
+  const count = Math.floor(r()*4);
+  for (let i=0;i<count;i++){
+    const cx = ccx*CHUNK + Math.floor(r()*CHUNK);
+    const cy = ccy*CHUNK + Math.floor(r()*CHUNK);
+    const rad = 1 + Math.floor(r()*3);
+    const ore = ORES[Math.floor(r()*ORES.length)];
+    b.push({cx, cy, rad, ore: ore.id});
+  }
+  blobCache.set(key, b); return b;
+}
+const cellCache = new Map();
+function chunkOre(ccx, ccy){
+  const key = ccx+','+ccy;
+  let m = cellCache.get(key); if (m) return m;
+  m = new Map();
+  const put = (bl, force) => {
+    const R = bl.rad;
+    for (let x=Math.floor(bl.cx-R); x<=Math.ceil(bl.cx+R); x++)
+      for (let y=Math.floor(bl.cy-R); y<=Math.ceil(bl.cy+R); y++){
+        if ((x-bl.cx)**2+(y-bl.cy)**2 <= R*R){
+          const lx = x-ccx*CHUNK, ly = y-ccy*CHUNK;
+          if (lx>=0&&lx<CHUNK&&ly>=0&&ly<CHUNK && (force || !m.has(lx+','+ly))) m.set(lx+','+ly, bl.ore);
+        }
+      }
+  };
+  for (let dx=-1;dx<=1;dx++) for (let dy=-1;dy<=1;dy++)
+    for (const bl of chunkBlobs(ccx+dx, ccy+dy)) put(bl, false);
+  for (const bl of STARTER) put(bl, true);
+  cellCache.set(key, m); return m;
+}
+function oreAt(cx, cy){
+  const ccx = Math.floor(cx/CHUNK), ccy = Math.floor(cy/CHUNK);
+  return chunkOre(ccx,ccy).get((cx-ccx*CHUNK)+','+(cy-ccy*CHUNK)) || null;
+}
+
+/* ============ 节点几何 ============ */
+function screenPorts(n){
+  const N = n.params.n, list = []; let y = 14;
+  for (let i=0;i<N;i++){
+    list.push({p:'r'+i, y, row:i, ch:'r'}); y += 13;
+    list.push({p:'g'+i, y, row:i, ch:'g'}); y += 13;
+    list.push({p:'b'+i, y, row:i, ch:'b'}); y += 13;
+    y += 7;
+  }
+  list.push({p:'trig', y, row:-1, ch:'t'}); y += 13;
+  return { list, h:y };
+}
+function nodeBox(n){
+  if (n.type==='screen'){
+    const N = n.params.n, dc = 26;
+    const sp = screenPorts(n);
+    const dispH = N*dc;
+    const h = Math.max(sp.h, dispH+28);
+    const w = 46 + 12 + N*dc + 14;
+    return { x:n.cx*CELL, y:n.cy*CELL, w, h, dc, dispX:46+12, dispY:(h-dispH)/2, ports:sp.list };
+  }
+  if (n.type==='chip'){
+    const ins = (n.ports||[]).filter(p=>p.dir==='in').length;
+    const outs = (n.ports||[]).filter(p=>p.dir==='out').length;
+    const cnt = Math.max(ins, outs, 1);
+    const h = Math.max(42, (cnt+1)*13);
+    return { x:n.cx*CELL + (CELL-42)/2, y:n.cy*CELL + (CELL-42)/2, w:42, h };
+  }
+  const d = DEFS[n.type];
+  const x = n.cx*CELL + (CELL-42)/2, y = n.cy*CELL + (CELL-42)/2;
+  return { x, y, w:42, h:42 };
+}
+function portPos(n, port, dir){
+  const b = nodeBox(n);
+  if (n.type==='screen'){
+    const pi = b.ports.find(q=>q.p===port);
+    return { x:b.x, y:b.y + (pi?pi.y:0) };
+  }
+  if (n.type==='chip'){
+    const list = (n.ports||[]).filter(p=>p.dir===dir);
+    const i = list.findIndex(p=>p.name===port), cnt = list.length;
+    return { x: dir==='in' ? b.x : b.x+b.w, y: b.y + b.h*(i+1)/(cnt+1) };
+  }
+  const d = DEFS[n.type];
+  const list = dir==='in' ? d.in : d.out;
+  const i = list.indexOf(port), cnt = list.length;
+  return { x: dir==='in' ? b.x : b.x+b.w, y: b.y + b.h*(i+1)/(cnt+1) };
+}
+function allPorts(n){
+  const res = [];
+  if (n.type==='screen'){
+    for (const p of nodeBox(n).ports) res.push({node:n, port:p.p, dir:'in'});
+    return res;
+  }
+  if (n.type==='chip'){
+    for (const p of (n.ports||[])) res.push({node:n, port:p.name, dir:p.dir});
+    return res;
+  }
+  const d = DEFS[n.type];
+  for (const p of d.in) res.push({node:n, port:p, dir:'in'});
+  for (const p of d.out) res.push({node:n, port:p, dir:'out'});
+  return res;
+}
+function byId(id){ return S.nodes.find(n=>n.id===id); }
+
+/* ============ 模拟 ============ */
+function clamp01(v){ return v<0?0:(v>1?1:v); }
+function wave(w, ph){
+  const p = ph - Math.floor(ph);
+  switch(w){
+    case 'const': return 1;
+    case 'sine': return (Math.sin(2*Math.PI*p)+1)/2;
+    case 'square': return p<0.5 ? 1 : 0;
+    case 'tri': return 1 - Math.abs(2*p-1);
+    case 'saw': return p;
+  }
+  return 0;
+}
+function buildInMap(){
+  const m = {};
+  for (const w of S.wires){
+    const src = byId(w.from.node); if (!src) continue;
+    const v = (src.out && src.out[w.from.port]) || 0;
+    const t = m[w.to.node] || (m[w.to.node]={});
+    const cur = t[w.to.port];
+    t[w.to.port] = cur===undefined ? v : Math.max(cur, v);
+  }
+  return m;
+}
+function evalNode(n, inp){
+  switch(n.type){
+    case 'miner': {
+      const ore = ORE[n.st.ore];
+      if (!ore){ n.out.y = 0; break; }
+      n.st.ph = (n.st.ph||0) + ore.freq/TPS;
+      n.out.y = ore.volt * wave(ore.wave, n.st.ph);
+      break;
+    }
+    case 'cmp': n.out.y = (inp.a||0) >= (inp.b||0) ? 1 : 0; break;
+    case 'sw':  n.out.y = (inp.ctl||0) >= 0.5 ? (inp.in||0) : 0; break;
+    case 'mux': n.out.y = (inp.sel||0) >= 0.5 ? (inp.in1||0) : (inp.in0||0); break;
+    case 'mem': {
+      const clk = inp.clk||0;
+      if (clk >= 0.5 && (n.st.prevClk||0) < 0.5) n.st.q = inp.d||0;
+      n.st.prevClk = clk;
+      n.out.q = n.st.q||0;
+      break;
+    }
+    case 'color': {
+      const en = (inp.en||0) >= 0.5;
+      n.out.r = en ? (n.params.cr||0) : 0;
+      n.out.g = en ? (n.params.cg||0) : 0;
+      n.out.b = en ? (n.params.cb||0) : 0;
+      break;
+    }
+    case 'delay': {
+      const v = inp.in||0;
+      const N = n.params.n||1;
+      const buf = n.st.buf || (n.st.buf=[]);
+      buf.push(v);
+      while (buf.length > N+1) buf.shift();
+      n.out.y = buf.length > N ? buf[0] : 0;
+      break;
+    }
+    case 'chip': evalChip(n, inp); break;
+    case 'screen': evalScreen(n, inp); break;
+  }
+}
+function evalChip(n, inp){
+  const it = n.st.internal;
+  if (!it) return;
+  const im = {};
+  for (const w of it.wires){
+    const src = it.byId[w.from.node]; if (!src) continue;
+    const v = (src.out && src.out[w.from.port]) || 0;
+    const t = im[w.to.node] || (im[w.to.node]={});
+    const cur = t[w.to.port];
+    t[w.to.port] = cur===undefined ? v : Math.max(cur, v);
+  }
+  for (const p of it.ports){
+    if (p.dir!=='in') continue;
+    const v = inp[p.name]||0;
+    const t = im[p.node] || (im[p.node]={});
+    const cur = t[p.port];
+    t[p.port] = cur===undefined ? v : Math.max(cur, v);
+  }
+  for (const nd of it.nodes) evalNode(nd, im[nd.id]||{});
+  for (const p of it.ports){
+    if (p.dir!=='out') continue;
+    const nd = it.byId[p.node];
+    n.out[p.name] = (nd && nd.out && nd.out[p.port]) || 0;
+  }
+}
+/* 结算：电路变动后传播组合值，让存储器第一个触发沿读到稳定的 d（不推进 mem/屏幕状态） */
+function settleNode(n, inMap){
+  if (n.type==='screen') return;
+  if (n.type==='mem'){ n.out.q = n.st.q||0; return; }
+  if (n.type==='chip'){ settleChip(n, inMap[n.id]||{}); return; }
+  if (n.type==='miner'){ initMinerOut(n); return; }
+  if (n.type==='delay'){ const N=n.params.n||1, buf=n.st.buf||[]; n.out.y = buf.length>N?buf[0]:0; return; }
+  if (n.type==='color'){
+    const en = ((inMap[n.id]||{}).en||0) >= 0.5;
+    n.out.r = en ? (n.params.cr||0) : 0;
+    n.out.g = en ? (n.params.cg||0) : 0;
+    n.out.b = en ? (n.params.cb||0) : 0;
+    return;
+  }
+  const inp = inMap[n.id]||{};
+  if (n.type==='cmp') n.out.y = (inp.a||0)>=(inp.b||0)?1:0;
+  else if (n.type==='sw') n.out.y = (inp.ctl||0)>=0.5?(inp.in||0):0;
+  else if (n.type==='mux') n.out.y = (inp.sel||0)>=0.5?(inp.in1||0):(inp.in0||0);
+}
+function settleChip(n, extIn){
+  const it = n.st.internal; if (!it) return;
+  for (let k=0;k<4;k++){
+    const im = {};
+    for (const w of it.wires){
+      const src = it.byId[w.from.node]; if (!src) continue;
+      const v = (src.out&&src.out[w.from.port])||0;
+      const t = im[w.to.node]||(im[w.to.node]={});
+      const cur = t[w.to.port];
+      t[w.to.port] = cur===undefined?v:Math.max(cur,v);
+    }
+    for (const p of it.ports){
+      if (p.dir!=='in') continue;
+      const v = extIn[p.name]||0;
+      const t = im[p.node]||(im[p.node]={});
+      const cur = t[p.port];
+      t[p.port] = cur===undefined?v:Math.max(cur,v);
+    }
+    for (const nd of it.nodes) settleNode(nd, im[nd.id]||{});
+  }
+  for (const p of it.ports){
+    if (p.dir!=='out') continue;
+    const nd = it.byId[p.node];
+    n.out[p.name] = (nd&&nd.out&&nd.out[p.port])||0;
+  }
+}
+function settle(){
+  for (let k=0;k<5;k++){
+    const inMap = buildInMap();
+    for (const n of S.nodes) settleNode(n, inMap);
+  }
+}
+function evalScreen(n, inp){
+  const N = n.params.n, st = n.st;
+  if (!st.px){
+    st.px = []; for (let i=0;i<N;i++) st.px.push(new Array(N).fill(0).map(()=>({r:0,g:0,b:0})));
+    st.col = 0; st.written = 0; st.prevTrig = 0; st.pass = false; st.cleared = false; st.errs = [];
+  }
+  for (let i=0;i<N;i++){
+    st.px[i][st.col] = { r:clamp01(inp['r'+i]||0), g:clamp01(inp['g'+i]||0), b:clamp01(inp['b'+i]||0) };
+  }
+  st.written |= (1<<st.col);
+  const tr = inp.trig||0;
+  if (tr >= 0.5 && st.prevTrig < 0.5) st.col = (st.col+1) % N;
+  st.prevTrig = tr;
+  if (st.written === ((1<<N)-1)) judge(n);
+}
+function judge(n){
+  const N = n.params.n, st = n.st, ord = ORDERS[n.params.order];
+  if (!ord){ st.pass=false; st.errs=[]; return; }
+  const T = ord.target, errs = []; let ok = true;
+  for (let i=0;i<N;i++) for (let j=0;j<N;j++){
+    const t = T[i][j], p = st.px[i][j];
+    if (t){
+      if (Math.abs(p.r-t.r)>TOL || Math.abs(p.g-t.g)>TOL || Math.abs(p.b-t.b)>TOL){ ok=false; errs.push([i,j,'color']); }
+    } else {
+      if (p.r>BLACK || p.g>BLACK || p.b>BLACK){ ok=false; errs.push([i,j,'lit']); }
+    }
+  }
+  st.pass = ok; st.errs = errs;
+  if (ok && !st.cleared){ st.cleared = true; onClear(n.params.order); }
+}
+
+/* ============ 关卡推进 ============ */
+function placeScreen(idx){
+  const ord = ORDERS[idx];
+  let maxX = 0, refY = 0;
+  for (const n of S.nodes){ const b = nodeBox(n); maxX = Math.max(maxX, b.x+b.w); }
+  const last = S.nodes.filter(n=>n.type==='screen').pop();
+  if (last) refY = last.cy;
+  const n = { id:S.nextId++, type:'screen', cx:Math.ceil((maxX+110)/CELL), cy:refY, params:{n:ord.n, order:idx}, out:{}, st:{} };
+  S.nodes.push(n);
+  return n;
+}
+function panToScreen(idx){
+  const n = S.nodes.find(x=>x.type==='screen' && x.params.order===idx);
+  if (!n) return;
+  const b = nodeBox(n);
+  S.cam.tx = b.x + b.w/2; S.cam.ty = b.y + b.h/2;
+}
+function onClear(idx){
+  if (idx !== S.cur) return;
+  S.cleared = idx+1;
+  const un = UNLOCKS[idx] || [];
+  let unlockMsg = '';
+  for (const id of un){
+    if (!S.unlocks[id]){ S.unlocks[id] = true; unlockMsg += (unlockMsg?'、':'')+DEFS[id].name; }
+  }
+  if (idx+1 < ORDERS.length){
+    S.cur = idx+1;
+    placeScreen(S.cur);
+    panToScreen(S.cur);
+    toast('达标！'+(unlockMsg?('解锁：'+unlockMsg+'。'):'')+'第 '+(idx+2)+' 块屏幕已放到地图边缘');
+  } else {
+    S.cur = ORDERS.length;
+    toast('全部达标！'+(unlockMsg?('解锁：'+unlockMsg):''));
+  }
+  refreshPalette(); refreshUI(); save();
+}
+
+/* ============ 渲染 ============ */
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+function resize(){
+  const dpr = window.devicePixelRatio||1;
+  cv.width = Math.floor(innerWidth*dpr); cv.height = Math.floor(innerHeight*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+addEventListener('resize', resize);
+function toWorld(e){
+  const z = S.cam.z;
+  return { x:(e.clientX - innerWidth/2)/z + S.cam.x, y:(e.clientY - innerHeight/2)/z + S.cam.y };
+}
+function rgbCss(p){ return 'rgb('+Math.round(p.r*255)+','+Math.round(p.g*255)+','+Math.round(p.b*255)+')'; }
+function render(){
+  const W = innerWidth, H = innerHeight, z = S.cam.z;
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle = '#0e1420'; ctx.fillRect(0,0,cv.width,cv.height);
+  const dpr = window.devicePixelRatio||1;
+  ctx.setTransform(dpr*z,0,0,dpr*z, dpr*(W/2 - S.cam.x*z), dpr*(H/2 - S.cam.y*z));
+  const vx0 = S.cam.x - W/2/z, vy0 = S.cam.y - H/2/z, vx1 = S.cam.x + W/2/z, vy1 = S.cam.y + H/2/z;
+  const c0x = Math.floor(vx0/CELL)-1, c1x = Math.ceil(vx1/CELL)+1, c0y = Math.floor(vy0/CELL)-1, c1y = Math.ceil(vy1/CELL)+1;
+  // 矿
+  for (let cx=c0x; cx<=c1x; cx++) for (let cy=c0y; cy<=c1y; cy++){
+    const o = oreAt(cx,cy);
+    if (!o) continue;
+    const ore = ORE[o];
+    ctx.fillStyle = ore.color; ctx.globalAlpha = 0.34;
+    ctx.fillRect(cx*CELL+2, cy*CELL+2, CELL-4, CELL-4);
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = ore.color;
+    ctx.beginPath(); ctx.arc(cx*CELL+CELL/2, cy*CELL+CELL/2, 5, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  // 网格
+  if (z >= 0.5){
+    ctx.strokeStyle = 'rgba(60,80,110,.28)'; ctx.lineWidth = 1/z;
+    ctx.beginPath();
+    for (let cx=c0x; cx<=c1x; cx++){ ctx.moveTo(cx*CELL, c0y*CELL); ctx.lineTo(cx*CELL, c1y*CELL); }
+    for (let cy=c0y; cy<=c1y; cy++){ ctx.moveTo(c0x*CELL, cy*CELL); ctx.lineTo(c1x*CELL, cy*CELL); }
+    ctx.stroke();
+  }
+  // 连线
+  for (const w of S.wires){
+    const a = byId(w.from.node), b = byId(w.to.node); if (!a||!b) continue;
+    const p1 = portPos(a, w.from.port, 'out'), p2 = portPos(b, w.to.port, 'in');
+    const v = (a.out && a.out[w.from.port]) || 0;
+    drawWire(p1, p2, v);
+  }
+  // 节点
+  for (const n of S.nodes) drawNode(n);
+  // 拖拽中的线
+  if (drag && drag.kind==='wire'){
+    const p1 = portPos(drag.from.node, drag.from.port, drag.from.dir);
+    ctx.strokeStyle = '#5ec8ff'; ctx.lineWidth = 2.5/z; ctx.setLineDash([6/z,4/z]);
+    ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(mouse.wx,mouse.wy); ctx.stroke(); ctx.setLineDash([]);
+  }
+  // 框选
+  if (drag && drag.kind==='box'){
+    const x=Math.min(drag.x0,drag.x1), y=Math.min(drag.y0,drag.y1), w=Math.abs(drag.x1-drag.x0), h=Math.abs(drag.y1-drag.y0);
+    ctx.fillStyle = 'rgba(94,200,255,.12)'; ctx.fillRect(x,y,w,h);
+    ctx.strokeStyle = '#5ec8ff'; ctx.lineWidth = 1.5/z; ctx.strokeRect(x,y,w,h);
+  }
+  // 放置预览
+  if (tool!=='select' && tool!=='del' && !drag){
+    const cx = Math.floor(mouse.wx/CELL), cy = Math.floor(mouse.wy/CELL);
+    const okp = tool!=='miner' || !!oreAt(cx,cy);
+    ctx.strokeStyle = okp ? '#5ec8ff' : '#ff7a7a'; ctx.lineWidth = 2/z;
+    ctx.strokeRect(cx*CELL+2, cy*CELL+2, CELL-4, CELL-4);
+  }
+}
+function drawWire(p1, p2, v){
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const on = v > 0.5;
+  ctx.strokeStyle = on ? '#ffd166' : '#4a5b78';
+  ctx.lineWidth = (on?3:2.2)/S.cam.z;
+  const mx = (p1.x+p2.x)/2;
+  ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.bezierCurveTo(mx,p1.y, mx,p2.y, p2.x,p2.y); ctx.stroke();
+}
+function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function drawNode(n){
+  const b = nodeBox(n);
+  const isSel = sel===n || selSet.has(n.id);
+  if (n.type==='screen') return drawScreen(n,b,isSel);
+  const isChip = n.type==='chip';
+  ctx.fillStyle = isChip ? '#1b2a44' : '#182338'; roundRect(b.x,b.y,b.w,b.h,8); ctx.fill();
+  ctx.strokeStyle = isSel ? '#5ec8ff' : (isChip?'#4a6a9a':'#33455f'); ctx.lineWidth = isSel?2.5:1.5; ctx.stroke();
+  if (isChip){
+    ctx.fillStyle = '#9fd0ff'; ctx.font='13px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('▣', b.x+b.w/2, b.y+b.h/2-6);
+    ctx.fillStyle = '#9fb0c8'; ctx.font='9px sans-serif';
+    const nm = n.params.name||'芯片';
+    ctx.fillText(nm.length>5?nm.slice(0,5):nm, b.x+b.w/2, b.y+b.h-9);
+    drawPorts(n); return;
+  }
+  if (n.type==='color'){
+    const c=[n.params.cr||0,n.params.cg||0,n.params.cb||0];
+    ctx.fillStyle = rgbCss(c[0],c[1],c[2]);
+    ctx.fillRect(b.x+7, b.y+6, b.w-14, 14);
+    ctx.strokeStyle='#33455f'; ctx.lineWidth=1; ctx.strokeRect(b.x+7, b.y+6, b.w-14, 14);
+    ctx.fillStyle='#9fb0c8'; ctx.font='10px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(PAL_NAME[n.params.ci||0]||'调色器', b.x+b.w/2, b.y+b.h-9);
+    drawPorts(n); return;
+  }
+  if (n.type==='delay'){
+    ctx.fillStyle='#e8eef7'; ctx.font='16px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('⏱', b.x+b.w/2, b.y+b.h/2-6);
+    ctx.fillStyle='#9fd0ff'; ctx.font='10px sans-serif';
+    ctx.fillText('N='+(n.params.n||1), b.x+b.w/2, b.y+b.h-9);
+    drawPorts(n); return;
+  }
+  const d = DEFS[n.type];
+  ctx.fillStyle = '#e8eef7'; ctx.font = '18px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(d.ic, b.x+b.w/2, b.y+b.h/2-5);
+  ctx.fillStyle = '#9fb0c8'; ctx.font = '10px sans-serif';
+  ctx.fillText(d.name, b.x+b.w/2, b.y+b.h-9);
+  if (n.type==='miner'){
+    const ore = ORE[n.st.ore];
+    if (ore){
+      ctx.fillStyle = ore.color; ctx.beginPath(); ctx.arc(b.x+9, b.y+9, 5, 0, 6.283); ctx.fill();
+      ctx.fillStyle = '#9fb0c8'; ctx.font='9px sans-serif'; ctx.textAlign='left';
+      ctx.fillText(ore.name, b.x+b.w+5, b.y+8);
+    } else {
+      ctx.fillStyle = '#ff7a7a'; ctx.font='9px sans-serif'; ctx.textAlign='left';
+      ctx.fillText('无矿', b.x+b.w+5, b.y+8);
+    }
+  }
+  drawPorts(n);
+}
+function drawPorts(n){
+  for (const p of allPorts(n)){
+    const pos = portPos(n, p.port, p.dir);
+    const v = p.dir==='out' ? ((n.out&&n.out[p.port])||0) : readInPort(n,p.port);
+    ctx.fillStyle = p.dir==='out' ? (v>0.5?'#ffd166':'#8fa3c0') : (v>0.5?'#6ee7a8':'#56657f');
+    ctx.beginPath(); ctx.arc(pos.x,pos.y,5,0,6.283); ctx.fill();
+    if (n.type==='chip'){
+      const pl = (n.ports||[]).find(q=>q.name===p.port);
+      ctx.fillStyle = '#8fa3c0'; ctx.font='8px sans-serif'; ctx.textBaseline='middle';
+      ctx.textAlign = p.dir==='in' ? 'right' : 'left';
+      ctx.fillText(pl?pl.label:p.port, pos.x + (p.dir==='in'?-7:7), pos.y);
+    } else if (n.type!=='screen'){
+      const lab = PORT_LABEL[p.port]||p.port;
+      ctx.fillStyle = '#8fa3c0'; ctx.font='8px sans-serif'; ctx.textBaseline='middle';
+      ctx.textAlign = p.dir==='in' ? 'right' : 'left';
+      ctx.fillText(lab, pos.x + (p.dir==='in'?-7:7), pos.y);
+    }
+  }
+}
+function readInPort(n, port){
+  let v = 0;
+  for (const w of S.wires) if (w.to.node===n.id && w.to.port===port){
+    const s = byId(w.from.node); if (s) v = Math.max(v, (s.out&&s.out[w.from.port])||0);
+  }
+  return v;
+}
+function drawScreen(n, b, isSel){
+  const N = n.params.n, st = n.st;
+  ctx.fillStyle = '#141d2e'; roundRect(b.x,b.y,b.w,b.h,10); ctx.fill();
+  ctx.strokeStyle = isSel ? '#5ec8ff' : '#3a4d6b'; ctx.lineWidth = isSel?2.5:1.5; ctx.stroke();
+  // 端口标签
+  for (const p of b.ports){
+    const pos = portPos(n, p.p, 'in');
+    const v = readInPort(n, p.p);
+    ctx.fillStyle = v>0.5 ? '#6ee7a8' : '#56657f';
+    ctx.beginPath(); ctx.arc(pos.x,pos.y,5,0,6.283); ctx.fill();
+    ctx.font='9px sans-serif'; ctx.textBaseline='middle'; ctx.textAlign='left';
+    ctx.fillStyle = p.ch==='r' ? '#ff8f8f' : p.ch==='g' ? '#8fe89f' : p.ch==='b' ? '#8fb8ff' : '#ffd166';
+    ctx.fillText(p.ch==='t' ? '触发' : (p.ch.toUpperCase()+p.row), pos.x+8, pos.y);
+  }
+  // 显示屏
+  const dx = b.x+b.dispX, dy = b.y+b.dispY, dc = b.dc;
+  ctx.fillStyle = '#060910'; ctx.fillRect(dx-2, dy-2, N*dc+4, N*dc+4);
+  if (st.px){
+    for (let i=0;i<N;i++) for (let j=0;j<N;j++){
+      const p = st.px[i][j];
+      ctx.fillStyle = rgbCss(p);
+      ctx.fillRect(dx+j*dc, dy+i*dc, dc-1, dc-1);
+    }
+    // 当前列高亮
+    ctx.strokeStyle = 'rgba(94,200,255,.9)'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(dx+st.col*dc-1, dy-1, dc+1, N*dc+2);
+    // 错误标记
+    if (st.errs && st.errs.length){
+      ctx.strokeStyle = '#ff7a7a'; ctx.lineWidth = 2;
+      for (const [i,j] of st.errs) ctx.strokeRect(dx+j*dc+2, dy+i*dc+2, dc-5, dc-5);
+    }
+  }
+  ctx.fillStyle = st.pass ? '#6ee7a8' : '#9fb0c8'; ctx.font='11px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText((st.pass?'✓ ':'')+N+'×'+N, dx + N*dc/2, b.y + 13);
+  ctx.fillStyle = '#9fb0c8'; ctx.font='10px sans-serif'; ctx.textAlign='center';
+  ctx.fillText('第 '+(st.col+1)+' 列', dx + N*dc/2, b.y + b.h - 11);
+}
+
+/* 采矿器输出初始化：避免放置/读档后第一拍读到未求值的 0（会让自搭计数器与屏幕列差一拍） */
+function initMinerOut(n){
+  if (!n || n.type!=='miner') return;
+  const ore = ORE[n.st.ore]; if (!ore) return;
+  n.out.y = ore.volt * wave(ore.wave, S.t*ore.freq/TPS);
+}
+
+/* ============ 交互 ============ */
+function hitPort(p){
+  const R = 9/S.cam.z;
+  for (let k=S.nodes.length-1;k>=0;k--){
+    const n = S.nodes[k];
+    for (const pt of allPorts(n)){
+      const pos = portPos(n, pt.port, pt.dir);
+      if (Math.hypot(pos.x-p.x, pos.y-p.y) <= R) return pt;
+    }
+  }
+  return null;
+}
+function hitNode(p){
+  for (let k=S.nodes.length-1;k>=0;k--){
+    const n = S.nodes[k], b = nodeBox(n);
+    if (p.x>=b.x && p.x<=b.x+b.w && p.y>=b.y && p.y<=b.y+b.h) return n;
+  }
+  return null;
+}
+function place(type, cx, cy){
+  if (S.nodes.some(n=>n.type!=='screen' && n.cx===cx && n.cy===cy)) return null;
+  if (type==='miner' && !oreAt(cx,cy)){ toast('采矿器要放在矿区域上', true); return null; }
+  const n = { id:S.nextId++, type, cx, cy, params:{}, out:{}, st:{} };
+  if (type==='miner') n.st.ore = oreAt(cx,cy);
+  if (type==='color'){ const c=PALETTE[0]; n.params = {ci:0, cr:c[0], cg:c[1], cb:c[2]}; }
+  if (type==='delay'){ n.params = {ni:0, n:NPRE[0]}; }
+  initMinerOut(n);
+  S.nodes.push(n); settle(); sel = n; save(); return n;
+}
+function removeNode(n){
+  S.nodes = S.nodes.filter(x=>x!==n);
+  S.wires = S.wires.filter(w=>w.from.node!==n.id && w.to.node!==n.id);
+  if (sel===n) sel=null; settle(); save();
+}
+function addWire(a, b){
+  if (a.dir===b.dir) return false;
+  const from = a.dir==='out' ? a : b, to = a.dir==='out' ? b : a;
+  if (from.node===to.node) return false;
+  if (S.wires.some(w=>w.from.node===from.node.id&&w.from.port===from.port&&w.to.node===to.node.id&&w.to.port===to.port)) return false;
+  S.wires.push({ id:S.nextId++, from:{node:from.node.id, port:from.port}, to:{node:to.node.id, port:to.port} });
+  settle(); save(); return true;
+}
+
+/* ============ 蓝图（零件盒） ============ */
+function deepCopy(o){ return JSON.parse(JSON.stringify(o)); }
+function nodePortsList(n){
+  if (n.type==='chip') return (n.ports||[]).map(p=>({dir:p.dir, port:p.name}));
+  const d = DEFS[n.type]; if (!d) return [];
+  return [...d.in.map(p=>({dir:'in',port:p})), ...d.out.map(p=>({dir:'out',port:p}))];
+}
+function makeBlueprint(name, ids){
+  const sel = S.nodes.filter(n=>ids.includes(n.id) && n.type!=='screen');
+  if (!sel.length) return null;
+  const idset = new Set(sel.map(n=>n.id));
+  const nodes = deepCopy(sel);
+  const wires = deepCopy(S.wires.filter(w=>idset.has(w.from.node)&&idset.has(w.to.node)));
+  const ports = [];
+  for (const n of nodes){
+    for (const p of nodePortsList(n)){
+      const internal = p.dir==='in'
+        ? wires.some(w=>w.to.node===n.id && w.to.port===p.port)
+        : wires.some(w=>w.from.node===n.id && w.from.port===p.port);
+      // 输入：无内部驱动才暴露；输出：无内部消费者，或寄存器输出（常用作芯片输出）也暴露
+      const expose = p.dir==='in' ? !internal : (!internal || n.type==='mem');
+      if (!expose) continue;
+      const tn = n.type==='chip' ? '芯片' : DEFS[n.type].name;
+      const pl = n.type==='chip' ? p.port : (PORT_LABEL[p.port]||p.port);
+      ports.push({ dir:p.dir, node:n.id, port:p.port, label: tn+'·'+pl });
+    }
+  }
+  const seen = {};
+  for (const p of ports){ const k=p.dir+':'+p.label; seen[k]=(seen[k]||0)+1; }
+  for (const p of ports){ const k=p.dir+':'+p.label; if (seen[k]>1) p.label += '#'+p.port; }
+  let ii=0, oo=0;
+  for (const p of ports){ p.name = p.dir==='in' ? ('I'+(ii++)) : ('O'+(oo++)); }
+  return { id:S.nextId++, name, nodes, wires, ports };
+}
+function placeChip(bpId, cx, cy){
+  const bp = S.blueprints.find(b=>b.id===bpId);
+  if (!bp) return null;
+  if (S.nodes.some(n=>n.type!=='screen' && n.cx===cx && n.cy===cy)) return null;
+  const internal = { nodes: deepCopy(bp.nodes), wires: deepCopy(bp.wires), ports: deepCopy(bp.ports), byId:{} };
+  for (const nd of internal.nodes){ internal.byId[nd.id] = nd; initMinerOut(nd); }
+  const n = { id:S.nextId++, type:'chip', cx, cy, params:{bp:bpId, name:bp.name}, out:{}, st:{internal},
+    ports: bp.ports.map(p=>({name:p.name, dir:p.dir, label:p.label})) };
+  S.nodes.push(n); settle(); sel = n; save(); return n;
+}
+cv.addEventListener('mousedown', e=>{
+  if (e.button!==0) return;
+  const p = toWorld(e); mouse.wx=p.x; mouse.wy=p.y;
+  const pt = hitPort(p);
+  if (pt && !e.shiftKey){ drag = {kind:'wire', from:pt}; return; }
+  const n = hitNode(p);
+  if (tool==='del'){ if (n) removeNode(n); return; }
+  if (e.shiftKey){
+    if (n && n.type!=='screen'){
+      if (selSet.has(n.id)) selSet.delete(n.id); else selSet.add(n.id);
+      refreshParts(); return;
+    }
+    drag = {kind:'box', x0:p.x, y0:p.y, x1:p.x, y1:p.y}; return;
+  }
+  if (n){
+    selSet.clear(); refreshParts();
+    if (n.type==='screen'){ sel=n; return; }
+    sel = n; drag = {kind:'move', node:n, ox:p.x-n.cx*CELL, oy:p.y-n.cy*CELL}; return;
+  }
+  if (tool.startsWith('chip:')){ placeChip(+tool.slice(5), Math.floor(p.x/CELL), Math.floor(p.y/CELL)); return; }
+  if (tool!=='select'){ place(tool, Math.floor(p.x/CELL), Math.floor(p.y/CELL)); return; }
+  sel = null; selSet.clear(); refreshParts();
+  drag = {kind:'pan', sx:e.clientX, sy:e.clientY, camx:S.cam.x, camy:S.cam.y};
+});
+addEventListener('mousemove', e=>{
+  const p = toWorld(e); mouse.x=e.clientX; mouse.y=e.clientY; mouse.wx=p.x; mouse.wy=p.y;
+  if (!drag) return;
+  if (drag.kind==='pan'){
+    S.cam.tx=null; S.cam.ty=null;
+    S.cam.x = drag.camx - (e.clientX-drag.sx)/S.cam.z;
+    S.cam.y = drag.camy - (e.clientY-drag.sy)/S.cam.z;
+  } else if (drag.kind==='move'){
+    const n = drag.node;
+    const cx = Math.round((p.x-drag.ox)/CELL), cy = Math.round((p.y-drag.oy)/CELL);
+    if (cx!==n.cx || cy!==n.cy){
+      if (n.type==='miner'){ const o = oreAt(cx,cy); if (!o) return; n.st.ore = o; }
+      n.cx=cx; n.cy=cy;
+    }
+  } else if (drag.kind==='box'){ drag.x1=p.x; drag.y1=p.y; }
+});
+addEventListener('mouseup', e=>{
+  if (!drag) return;
+  if (drag.kind==='wire'){
+    const p = toWorld(e), pt = hitPort(p);
+    if (pt && pt.node!==drag.from.node) addWire(drag.from, pt);
+  } else if (drag.kind==='box'){
+    const x0=Math.min(drag.x0,drag.x1), x1=Math.max(drag.x0,drag.x1), y0=Math.min(drag.y0,drag.y1), y1=Math.max(drag.y0,drag.y1);
+    for (const n of S.nodes){
+      if (n.type==='screen') continue;
+      const b = nodeBox(n);
+      if (b.x+b.w>=x0 && b.x<=x1 && b.y+b.h>=y0 && b.y<=y1) selSet.add(n.id);
+    }
+    refreshParts();
+  }
+  drag = null; save();
+});
+cv.addEventListener('dblclick', e=>{
+  const p = toWorld(e);
+  const n = hitNode(p);
+  if (!n) return;
+  if (n.type==='color'){
+    const ci = ((n.params.ci||0)+1) % PALETTE.length, c = PALETTE[ci];
+    n.params = {ci, cr:c[0], cg:c[1], cb:c[2]};
+    settle(); save();
+    toast('调色器：'+PAL_NAME[ci]);
+  } else if (n.type==='delay'){
+    const ni = ((n.params.ni||0)+1) % NPRE.length;
+    n.params = {ni, n:NPRE[ni]};
+    n.st.buf = [];
+    settle(); save();
+    toast('延时器：'+NPRE[ni]+' 拍');
+  }
+});
+cv.addEventListener('wheel', e=>{
+  e.preventDefault();
+  const f = e.deltaY<0 ? 1.1 : 1/1.1;
+  const z = Math.min(2.5, Math.max(0.3, S.cam.z*f));
+  const before = toWorld(e);
+  S.cam.z = z;
+  const after = toWorld(e);
+  S.cam.x += before.x-after.x; S.cam.y += before.y-after.y;
+  S.cam.tx=null; S.cam.ty=null;
+}, {passive:false});
+addEventListener('keydown', e=>{
+  if ((e.key==='Delete'||e.key==='Backspace') && sel && sel.type!=='screen'){ removeNode(sel); e.preventDefault(); }
+  if (e.key==='Escape'){ tool='select'; refreshPalette(); }
+});
+
+/* ============ UI ============ */
+function refreshPalette(){
+  const el = document.getElementById('palette');
+  const items = [['select','选择','✥'],['miner','采矿器','⛏'],['cmp','比较器','≥'],['sw','开关','⏻'],['mux','选路器','⇄']];
+  if (S.unlocks.mem) items.push(['mem','存储器','▣']);
+  if (S.unlocks.color) items.push(['color','调色器','🎨']);
+  if (S.unlocks.delay) items.push(['delay','延时器','⏱']);
+  items.push(['del','删除','✕']);
+  el.innerHTML = '';
+  for (const [id,name,ic] of items){
+    const b = document.createElement('button');
+    b.className = tool===id ? 'on' : '';
+    b.innerHTML = '<span class="ic">'+ic+'</span><span>'+name+'</span>';
+    b.onclick = ()=>{ tool=id; refreshPalette(); refreshParts(); };
+    el.appendChild(b);
+  }
+}
+function refreshParts(){
+  const list = document.getElementById('bpList'), btn = document.getElementById('btnSaveBp');
+  if (!list || !btn) return;
+  btn.disabled = selSet.size===0;
+  btn.textContent = selSet.size ? ('存为蓝图('+selSet.size+')') : '存为蓝图';
+  list.innerHTML = '';
+  for (const bp of S.blueprints){
+    const b = document.createElement('button');
+    b.className = tool==='chip:'+bp.id ? 'on' : '';
+    const ni = bp.ports.filter(p=>p.dir==='in').length, no = bp.ports.filter(p=>p.dir==='out').length;
+    b.textContent = '▣ '+bp.name+'  '+ni+'入/'+no+'出';
+    b.onclick = ()=>{ tool='chip:'+bp.id; refreshPalette(); refreshParts(); };
+    list.appendChild(b);
+  }
+  if (!S.blueprints.length) list.innerHTML = '<div style="color:var(--ink2);font-size:12px">（还没有蓝图）</div>';
+}
+document.getElementById('btnSaveBp').onclick = ()=>{
+  if (!selSet.size){ toast('先 Shift 选中一组元件', true); return; }
+  const inp = document.getElementById('bpName');
+  const name = (inp.value||'').trim() || ('部件'+(S.blueprints.length+1));
+  const bp = makeBlueprint(name, [...selSet]);
+  if (!bp){ toast('选中的元件无法存为蓝图', true); return; }
+  S.blueprints.push(bp);
+  inp.value = ''; selSet.clear();
+  refreshParts(); save();
+  toast('已存入零件盒：'+name+'（'+bp.ports.filter(p=>p.dir==='in').length+'入/'+bp.ports.filter(p=>p.dir==='out').length+'出）');
+};
+function refreshUI(){
+  const idx = Math.min(S.cur, ORDERS.length-1);
+  const ord = ORDERS[idx];
+  const done = S.cur >= ORDERS.length;
+  document.getElementById('lv').textContent = done ? '全部达标' : ('关卡 '+(idx+1)+' / '+ORDERS.length+' · '+ord.name);
+  document.getElementById('desc').textContent = ord.desc;
+  document.getElementById('hint').textContent = ord.hint;
+  // 目标预览
+  const tc = document.getElementById('tgtCv'), tx = tc.getContext('2d');
+  const N = ord.n, cs = 96/N;
+  tx.fillStyle = '#0a0f18'; tx.fillRect(0,0,96,96);
+  for (let i=0;i<N;i++) for (let j=0;j<N;j++){
+    const t = ord.target[i][j];
+    tx.fillStyle = t ? rgbCss(t) : '#121a28';
+    tx.fillRect(j*cs, i*cs, cs-1, cs-1);
+  }
+}
+function updateStatus(){
+  const idx = Math.min(S.cur, ORDERS.length-1);
+  const scr = S.nodes.find(n=>n.type==='screen' && n.params.order===idx);
+  const stEl = document.getElementById('st'), bar = document.getElementById('progBar');
+  if (!scr || !scr.st.px){ stEl.className='st no'; stEl.textContent='等待电路…'; bar.style.width='0%'; return; }
+  const N = scr.params.n, st = scr.st;
+  let cnt = 0; for (let j=0;j<N;j++) if (st.written & (1<<j)) cnt++;
+  bar.style.width = Math.round(cnt/N*100)+'%';
+  if (st.pass){ stEl.className='st ok'; stEl.textContent='✓ 达标'; }
+  else if (cnt<N){ stEl.className='st no'; stEl.textContent='扫描中 '+cnt+'/'+N+' 列（触发键要接方波）'; }
+  else { stEl.className='st no'; stEl.textContent='已扫完，'+st.errs.length+' 个像素不对'; }
+}
+let toastTimer = null;
+function toast(msg, bad){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.borderColor = bad ? '#ff7a7a' : '#6ee7a8';
+  el.style.color = bad ? '#ff7a7a' : '#6ee7a8';
+  el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove('show'), 2200);
+}
+
+/* ============ 持久化 ============ */
+function save(){
+  try{ localStorage.setItem(SAVE_KEY, JSON.stringify({seed:S.seed,nodes:S.nodes,wires:S.wires,cam:S.cam,cur:S.cur,cleared:S.cleared,nextId:S.nextId,unlocks:S.unlocks,blueprints:S.blueprints})); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY); if (!raw) return false;
+    const d = JSON.parse(raw);
+    S.seed = d.seed||1; S.nodes = d.nodes||[]; S.wires = d.wires||[]; S.cam = Object.assign({x:0,y:0,z:1,tx:null,ty:null}, d.cam||{});
+    S.cur = d.cur||0; S.cleared = d.cleared||0; S.nextId = d.nextId||1;
+    S.unlocks = d.unlocks||{}; S.blueprints = d.blueprints||[];
+    for (const n of S.nodes) initMinerOut(n);
+    return true;
+  }catch(e){ return false; }
+}
+function ensureScreen(){
+  if (!S.nodes.some(n=>n.type==='screen' && n.params.order===S.cur) && S.cur < ORDERS.length) placeScreen(S.cur);
+}
+document.getElementById('btnReset').onclick = ()=>{
+  if (!confirm('清空工厂并从头开始？')) return;
+  localStorage.removeItem(SAVE_KEY); location.reload();
+};
+
+/* ============ 主循环 ============ */
+let lastT = performance.now(), acc = 0, uiT = 0;
+function loop(now){
+  const dt = Math.min(100, now-lastT); lastT = now; acc += dt;
+  let guard = 0;
+  while (acc >= 1000/TPS && guard++ < 8){ tick(); acc -= 1000/TPS; }
+  if (acc > 200) acc = 0;
+  // 镜头动画
+  if (S.cam.tx!=null){
+    S.cam.x += (S.cam.tx-S.cam.x)*0.12; S.cam.y += (S.cam.ty-S.cam.y)*0.12;
+    if (Math.hypot(S.cam.tx-S.cam.x, S.cam.ty-S.cam.y) < 0.5){ S.cam.x=S.cam.tx; S.cam.y=S.cam.ty; S.cam.tx=null; S.cam.ty=null; }
+  }
+  render();
+  uiT += dt; if (uiT > 120){ uiT = 0; updateStatus(); }
+  requestAnimationFrame(loop);
+}
+function tick(){
+  S.t++;
+  const inMap = buildInMap();
+  for (const n of S.nodes) evalNode(n, inMap[n.id]||{});
+}
+
+/* ============ 启动 ============ */
+function boot(){
+  resize();
+  const had = load();
+  if (!had){ S.seed = (Math.random()*1e9)|0; }
+  ensureScreen();
+  settle();
+  if (!had){ const s = S.nodes.find(n=>n.type==='screen'); if (s){ const b=nodeBox(s); S.cam.x=b.x+b.w/2; S.cam.y=b.y+b.h/2; } }
+  refreshPalette(); refreshUI(); refreshParts();
+  requestAnimationFrame(loop);
+}
+/* 测试钩子 */
+window.__ML = { S, ORDERS, DEFS, ORES, tick, place, addWire, byId, nodeBox, portPos, oreAt, placeScreen, makeBlueprint, placeChip, save, load, onClear, get tool(){return tool;}, set tool(v){tool=v;} };
+boot();
+</script>
+</body>
+</html>
