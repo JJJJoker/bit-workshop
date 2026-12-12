@@ -187,8 +187,8 @@ button,select,input{font-family:inherit}
 /* 信号源 / 目标圆点 */
 .node.dot{width:34px;height:34px;border-radius:50%;border:3px solid var(--ink);background:var(--nc);box-shadow:0 3px 8px #333c3933;display:flex;align-items:center;justify-content:center;cursor:grab}
 .node.dot.selected{box-shadow:0 0 0 4px #fffdf4,0 0 0 7px var(--nc)}
-.node.dot .port{position:static;width:13px;height:13px;border:2px solid #fffdf4;background:var(--nc);transform:none;margin:0}
-.node.dot .port:hover{transform:scale(1.2);background:#fffdf4}
+.node.dot .port{position:absolute;top:50%;width:16px;height:16px;border:2.5px solid var(--ink);background:#fffdf4;transform:translate(-50%,-50%);margin:0}
+.node.dot .port:hover{transform:translate(-50%,-50%) scale(1.25);background:var(--yellow)}
 .dot-label{position:absolute;top:38px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;color:var(--ink);white-space:nowrap;background:#fffdf4cc;padding:1px 6px;border-radius:5px;pointer-events:none}
 .node.src-dot{--nc:#86b9c4}.node.tgt-dot{--nc:#e99079}
 .node.sw-dot{width:48px;height:30px;border-radius:9px;--nc:#d8d2c0;cursor:pointer}
@@ -200,7 +200,7 @@ button,select,input{font-family:inherit}
 .node.sw-dot::after{content:'▣';position:absolute;right:-8px;top:-9px;font-size:10px;font-weight:800;color:#416c55;background:#fffdf4;border-radius:50%;padding:1px 2px;line-height:1;border:1px solid #416c5544}
 .node.tr-dot::after{content:'⚡';position:absolute;right:-8px;top:-9px;font-size:11px;color:#e99079;background:#fffdf4;border-radius:50%;padding:1px 2px;line-height:1;border:1px solid #e9907944}
 .node.sw-dot .dot-label,.node.tr-dot .dot-label{font-size:10px}
-.node.dot .port.out:hover{transform:scale(1.15)}
+.node.dot .port.out:hover{transform:translate(-50%,-50%) scale(1.25)}
 /* 多位数码管目标 */
 .node.dgo{width:118px;background:#fffdf4;border:2.5px solid var(--green);border-radius:11px;cursor:grab;box-shadow:var(--shadow)}
 .node.dgo.selected{box-shadow:0 0 0 3px #416c5566,var(--shadow)}
@@ -278,6 +278,7 @@ button,select,input{font-family:inherit}
 .port:hover{transform:translate(-50%,-50%) scale(1.25);background:var(--yellow)}
 .port.in{left:0}.port.out{left:100%}
 .port.pending{background:var(--coral);animation:pulse .8s infinite}
+.port::before{content:'';position:absolute;left:50%;top:50%;width:24px;height:24px;transform:translate(-50%,-50%);border-radius:50%}
 @keyframes pulse{50%{box-shadow:0 0 0 5px #e9907944}}
 .port-label{position:absolute;font-size:9px;font-weight:700;color:var(--ink2);transform:translateY(-50%);pointer-events:none}
 .port-label.in{left:11px}.port-label.out{right:11px}
@@ -1555,7 +1556,7 @@ function updateLevelInfo(){const lv=curLv();
 
 /* ===== 渲染：元件 ===== */
 const nodesEl=$('#nodes'),wiresEl=$('#wires'),wrap=$('#canvasWrap'),wireCanvas=$('#wireCanvas'),wctx=wireCanvas.getContext('2d');
-function portTop(c,i){return 26+46*(i+1)/(c+1);}
+function portTop(c,i){return 24+26*i;}
 function nodeMarkup(n){const d=DEFS[n.type];
  if(n.type==='target'&&(n.params.bits||1)>1){const bits=n.params.bits,pn=['x','b1','b2','b3','b4','b5','b6','b7'];
   const ports=Array.from({length:bits},(_,k)=>`<div class="port in" data-node="${n.id}" data-port="${pn[k]}" data-dir="in" style="top:${12+k*24}px"></div><span class="port-label in" style="top:${12+k*24}px">bit${k}</span>`).join('');
@@ -1579,21 +1580,23 @@ function nodeMarkup(n){const d=DEFS[n.type];
  const badge=n.fixed?`<span class="node-badge" title="固定${n.type==='target'?'终点':'起点'}，不可修改">▣ ${n.type==='target'?'目标':'源'}</span>`:'';
  return `<div class="node${n.fixed?' fixed':''}${n.type==='target'?' goal':''}${selectedNode===n.id?' selected':''}" data-node="${n.id}" style="left:${n.x}px;top:${n.y}px;--nc:${d.color}">
   <div class="node-head"><span class="node-icon">${ico(n.type,d.icon)}</span><span class="node-name">${n.label||d.name}</span>${badge}</div>
-  <div class="node-body">${ins}${outs}</div><div class="node-val" data-val="${n.id}">0.00</div></div>`;}
+  <div class="node-body" style="height:${46+26*(Math.max(d.inputs.length,d.outputs.length)-1)}px">${ins}${outs}</div><div class="node-val" data-val="${n.id}">0.00</div></div>`;}
 function renderNodes(){nodesEl.innerHTML=graph.nodes.map(nodeMarkup).join('');}
 function portPos(id,port,dir){const el=nodesEl.querySelector(`.port[data-node="${id}"][data-port="${port}"][data-dir="${dir}"]`);if(!el)return null;const r=el.getBoundingClientRect(),w=wrap.getBoundingClientRect();return{x:(r.left+r.width/2-w.left-worldX)/worldK,y:(r.top+r.height/2-w.top-worldY)/worldK};}
 function renderWires(){wiresEl.setAttribute('viewBox',`0 0 ${WORLD_W} ${WORLD_H}`);
  wiresEl.innerHTML=graph.wires.map((wi,idx)=>{const a=portPos(wi.from.node,wi.from.port,'out'),b=portPos(wi.to.node,wi.to.port,'in');if(!a||!b)return '';const midX=Math.round((a.x+b.x)/2);const sel=selectedWire===idx?' stroke-width="4" stroke="#e99079"':' stroke-width="2" stroke="#cdc4b1"';const d=`M${a.x},${a.y} L${midX},${a.y} L${midX},${b.y} L${b.x},${b.y}`;return `<path class="wire-hit" data-wire="${idx}" d="${d}" fill="none" stroke="transparent" stroke-width="18" stroke-linecap="round"/><path class="wire" data-wire="${idx}" d="${d}" fill="none"${sel} stroke-linecap="round"/>`;}).join('');
  buildWireSamples();}
 function updateWireSel(){wiresEl.querySelectorAll('path.wire').forEach(p=>{const i=+p.dataset.wire;if(i===selectedWire){p.setAttribute('stroke-width','4');p.setAttribute('stroke','#e99079');}else{p.setAttribute('stroke-width','2');p.setAttribute('stroke','#cdc4b1');}});}
-function buildWireSamples(){wireSamples=[];wiresEl.querySelectorAll('path.wire').forEach(p=>{const idx=+p.dataset.wire,wi=graph.wires[idx];if(!wi)return;const len=p.getTotalLength(),M=48,samples=[];
- for(let i=0;i<M;i++){const L=len*i/(M-1);const pt=p.getPointAtLength(L);const p0=p.getPointAtLength(Math.max(0,L-2)),p1=p.getPointAtLength(Math.min(len,L+2));let tx=p1.x-p0.x,ty=p1.y-p0.y;const m=Math.hypot(tx,ty)||1;tx/=m;ty/=m;let corner=false;if(i>0){const pv=samples[i-1];if(pv.tx*tx+pv.ty*ty<0.5)corner=true;}samples.push({x:pt.x,y:pt.y,nx:-ty,ny:tx,tx,ty,corner});}
+function buildWireSamples(){wireSamples=[];wiresEl.querySelectorAll('path.wire').forEach(p=>{const idx=+p.dataset.wire,wi=graph.wires[idx];if(!wi)return;const len=p.getTotalLength(),M=64,samples=[];
+ for(let i=0;i<M;i++){const L=len*i/(M-1);const pt=p.getPointAtLength(L);const p0=p.getPointAtLength(Math.max(0,L-2)),p1=p.getPointAtLength(Math.min(len,L+2));let tx=p1.x-p0.x,ty=p1.y-p0.y;const m=Math.hypot(tx,ty)||1;tx/=m;ty/=m;samples.push({x:pt.x,y:pt.y,nx:-ty,ny:tx,tx,ty});}
+ const W=5;for(let i=0;i<M;i++){let sx=0,sy=0;for(let k=-W;k<=W;k++){const j=Math.max(0,Math.min(M-1,i+k));sx+=samples[j].nx;sy+=samples[j].ny;}const m=Math.hypot(sx,sy)||1;samples[i].snx=sx/m;samples[i].sny=sy/m;}
  const tr=traces.get(wi.from.node);wireSamples.push({idx,srcNode:wi.from.node,color:tr?tr.color:'#7fe0b0',samples});});}
 function drawWireWaves(){const w=WORLD_W,h=WORLD_H;if(wireCanvas.width!==w||wireCanvas.height!==h){wireCanvas.width=w;wireCanvas.height=h;}wctx.setTransform(1,0,0,1,0,0);wctx.clearRect(0,0,w,h);
  for(const ws of wireSamples){const tr=traces.get(ws.srcNode);const hist=tr?tr.data:null;if(!hist||!hist.length)continue;const n=hist.length,M=ws.samples.length;
-  wctx.strokeStyle=ws.color;wctx.lineWidth=2.2;wctx.lineJoin='round';wctx.beginPath();
-  for(let i=0;i<M;i++){const f=i/(M-1);const idx=n-1-Math.round(f*WIRE_W);const v=clamp(idx>=0?hist[idx]:hist[0]);const s=ws.samples[i];const off=-v*22;const x=s.x+s.nx*off,y=s.y+s.ny*off;if(i===0||s.corner)wctx.moveTo(x,y);else wctx.lineTo(x,y);}
-  wctx.stroke();}
+  wctx.strokeStyle=ws.color;wctx.lineWidth=2.4;wctx.lineJoin='round';wctx.lineCap='round';wctx.beginPath();
+  for(let i=0;i<M;i++){const f=i/(M-1);const idx=n-1-Math.round(f*WIRE_W);const v=clamp(idx>=0?hist[idx]:hist[0]);const s=ws.samples[i];const off=-v*22;const x=s.x+s.snx*off,y=s.y+s.sny*off;if(i===0)wctx.moveTo(x,y);else wctx.lineTo(x,y);}
+  wctx.stroke();
+  const now=performance.now()/1000;for(let k=0;k<3;k++){const ph=(now*0.55+k/3)%1;const fi=ph*(M-1),i0=Math.floor(fi),i1=Math.min(M-1,i0+1),t=fi-i0;const s0=ws.samples[i0],s1=ws.samples[i1];const px=s0.x+(s1.x-s0.x)*t,py=s0.y+(s1.y-s0.y)*t;const vi=n-1-Math.round(ph*WIRE_W);const pv=clamp(vi>=0?hist[vi]:hist[0]);wctx.globalAlpha=0.3+0.7*pv;wctx.fillStyle=ws.color;wctx.beginPath();wctx.arc(px,py,2.6+pv*2.6,0,6.2832);wctx.fill();}}
  if(pendingWire){const a=portPos(pendingWire.node,pendingWire.port,'out');if(a){wctx.save();wctx.strokeStyle='#416c55';wctx.lineWidth=2;wctx.setLineDash([6,5]);wctx.beginPath();const midX=(a.x+mouseWorld.x)/2;wctx.moveTo(a.x,a.y);wctx.lineTo(midX,a.y);wctx.lineTo(midX,mouseWorld.y);wctx.lineTo(mouseWorld.x,mouseWorld.y);wctx.stroke();wctx.restore();}}}
 function renderAll(){renderNodes();renderWires();renderInspector();updateToolbarProgressive();}
 function updateLive(){for(const n of graph.nodes){const el=nodesEl.querySelector(`[data-val="${n.id}"]`);if(el)el.textContent=(n.out.y??0).toFixed(2);
