@@ -392,6 +392,7 @@ button,select,input{font-family:inherit}
 .prac-copy b{color:var(--green)}
 .prac-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .port.prac-hint{animation:pracpulse 1.2s ease-in-out infinite}
+.node.prac-hint,.tool.prac-hint{animation:pracpulse 1.2s ease-in-out infinite;outline:3px solid var(--yellow);outline-offset:2px;border-radius:8px}
 @keyframes pracpulse{0%,100%{box-shadow:0 0 0 0 #f4cf7300}50%{box-shadow:0 0 0 8px #f4cf7399}}
 body.practice .input-panel,body.practice .bottom-bar,body.practice .adv,body.practice .inspector-float,body.practice .zoom-hud,body.practice .drawer-toggle{display:none!important}
 body.practice .output-panel .panel-title,body.practice .output-panel #goalScope,body.practice .output-panel .goal-legend,body.practice .output-panel .match-status,body.practice .output-panel .progress,body.practice .output-panel .diag-box,body.practice .output-panel .side-hint{display:none!important}
@@ -1345,25 +1346,30 @@ let matchStreak=0,passed=false,requiredHist=[],actualHist=[];
 let labCheck={last:0,age:0,seen:new Set(),error:''}; // 时序题专用验收状态（verify:startup120/edges6）
 let undoStack=[],redoStack=[]; // 撤销/重做快照栈
 /* ===== 新手练习：独立门廊灯练习（不写主线星级，完成直接进运放挑战）===== */
-const PRACTICE={name:'门廊灯练习',topic:'新手练习',device:'lamp',story:'先亲手接亮一盏灯，学会接线。',desc:'点电源的输出端口，再点灯泡的输入端口，接上第一根线。',fixed:[S('src','const',60,160,'电源'),G(160)],available:['probe'],solution:{nodes:[],wires:[W('src','y','goal','x')]},window:20,practice:true};
-let practiceActive=false,practiceStep=0;
+const PRACTICE={name:'操作引导',topic:'新手练习',device:'lamp',story:'先学会三个基本操作：拖动元件、点击元件栏放置元件、点击端口连线。',desc:'跟着提示走一遍。',fixed:[S('src','const',60,160,'电源'),G(160)],available:['delay','probe'],solution:{nodes:[N('d1','delay',360,160,{delay:8})],wires:[W('src','y','d1','x'),W('d1','y','goal','x')]},window:20,practice:true};
+let practiceActive=false,prac={dragged:false,placed:false,w1:false,w2:false};
 const PRAC_LS='bw_practice_done';
 function curLv(){return practiceActive?PRACTICE:LEVELS[curLevel];}
-function loadPractice(){practiceActive=true;practiceStep=0;document.body.classList.add('practice');$('#goalOverlay').classList.remove('show');loadLevel(0);}
+function pracStep(){return !prac.dragged?0:!prac.placed?1:!prac.w1?2:!prac.w2?3:4;}
+function syncPracWires(){prac.w1=graph.wires.some(w=>w.from.node==='src');prac.w2=graph.wires.some(w=>w.to.node==='goal'&&w.from.node!=='src');}
+function loadPractice(){practiceActive=true;prac={dragged:false,placed:false,w1:false,w2:false};document.body.classList.add('practice');$('#goalOverlay').classList.remove('show');loadLevel(0);}
 function exitPractice(){practiceActive=false;document.body.classList.remove('practice');const c=$('#practiceCard');if(c)c.classList.remove('show');clearPracHints();try{localStorage.setItem(PRAC_LS,'1');}catch(e){}loadLevel(0);}
-function practiceComplete(){practiceStep=4;renderPractice();}
-function resetPractice(){practiceStep=0;loadPractice();}
-function clearPracHints(){nodesEl.querySelectorAll('.port.prac-hint').forEach(p=>p.classList.remove('prac-hint'));}
-function renderPractice(){const card=$('#practiceCard');if(!card)return;card.classList.add('show');clearPracHints();
- const copy=['点一下<b>电源</b>（左边元件右侧的输出端口）。','先选左边的<b>电源</b>，再点右边的<b>灯泡</b>。','把信号接到<b>灯泡</b>（右边元件左侧的输入端口）。','<b>灯亮了！</b>你接好了第一根线。','太棒了！你已经会接线了，去试试两个开关吧。'];
+function practiceComplete(){renderPractice();}
+function resetPractice(){loadPractice();}
+function clearPracHints(){document.querySelectorAll('.prac-hint').forEach(p=>p.classList.remove('prac-hint'));}
+function renderPractice(){const card=$('#practiceCard');if(!card)return;card.classList.add('show');clearPracHints();syncPracWires();const st=pracStep();
+ const copy=['① <b>拖动</b>：按住左边的<b>电源</b>元件，拖到任意位置再松手（元件可以随便挪）。','② <b>放置元件</b>：点击左侧元件栏里的<b>延迟器</b>，它会出现在电路里。','③ <b>连线</b>：先点<b>电源</b>右侧的输出圆点，再点<b>延迟器</b>左侧的输入圆点。','④ <b>再连一根</b>：先点<b>延迟器</b>右侧的输出圆点，再点<b>灯泡</b>左侧的输入圆点。','<b>灯亮了！</b>你已经学会拖动、放置元件、连线三个操作。'];
+ const names=['拖动','放置元件','连线','再连一根','完成'];
  let btns='<button class="btn small" id="pracSkip">跳过</button>';
- if(practiceStep===4){btns='<button class="bp-btn" id="pracGo">试试两个开关 ›</button><button class="btn small" id="pracAgain">再接一次</button>';}
- card.innerHTML='<div class="prac-step">新手练习 · 接亮第一盏灯</div><div class="prac-copy">'+copy[practiceStep]+'</div><div class="prac-btns">'+btns+'</div>';
+ if(st===4){btns='<button class="bp-btn" id="pracGo">开始第一关 ›</button><button class="btn small" id="pracAgain">再练一次</button>';}
+ card.innerHTML='<div class="prac-step">操作引导 · '+names[st]+'</div><div class="prac-copy">'+copy[st]+'</div><div class="prac-btns">'+btns+'</div>';
  const sk=$('#pracSkip');if(sk)sk.addEventListener('click',exitPractice);
  const go=$('#pracGo');if(go)go.addEventListener('click',exitPractice);
  const ag=$('#pracAgain');if(ag)ag.addEventListener('click',resetPractice);
- if(practiceStep===0||practiceStep===1){nodesEl.querySelector('.port[data-node="src"][data-dir="out"]')?.classList.add('prac-hint');}
- else if(practiceStep===2){nodesEl.querySelector('.port[data-node="goal"][data-dir="in"]')?.classList.add('prac-hint');}}
+ if(st===0){nodesEl.querySelector('.node[data-node="src"]')?.classList.add('prac-hint');}
+ else if(st===1){document.querySelector('#palette .tool[data-add="delay"]')?.classList.add('prac-hint');}
+ else if(st===2){nodesEl.querySelector('.port[data-node="src"][data-dir="out"]')?.classList.add('prac-hint');}
+ else if(st===3){const dn=graph.nodes.find(n=>n.type==='delay'&&!n.fixed);if(dn)nodesEl.querySelector('.port[data-node="'+dn.id+'"][data-port="y"][data-dir="out"]')?.classList.add('prac-hint');nodesEl.querySelector('.port[data-node="goal"][data-dir="in"]')?.classList.add('prac-hint');}}
 const nid=()=>'n'+(++uid);
 const nodeById=id=>graph.nodes.find(n=>n.id===id);
 function loadLevel(i){curLevel=i;const lv=practiceActive?PRACTICE:LEVELS[i];uid=100;undoStack.length=0;redoStack.length=0;
@@ -1642,17 +1648,17 @@ function renderInspector(){const ins=$('#inspector');
 
 /* ===== 交互 ===== */
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1800);}
-function addNode(type){pushUndo();const x=230+((graph.nodes.length*53)%260),y=70+((graph.nodes.length*67)%240);const n={id:nid(),type,x,y,params:JSON.parse(JSON.stringify(DEFS[type].params))};graph.nodes.push(n);selectedNode=n.id;rebuildSim();renderAll();toast('已添加：'+DEFS[type].name);tutNotify('add',type);}
+function addNode(type){pushUndo();const x=230+((graph.nodes.length*53)%260),y=70+((graph.nodes.length*67)%240);const n={id:nid(),type,x,y,params:JSON.parse(JSON.stringify(DEFS[type].params))};graph.nodes.push(n);selectedNode=n.id;rebuildSim();renderAll();toast('已添加：'+DEFS[type].name);tutNotify('add',type);if(practiceActive){prac.placed=true;renderPractice();}}
 function deleteNode(id){const n=nodeById(id);if(n&&n.fixed){toast('信号源 / 目标不可删除');return;}pushUndo();graph.nodes=graph.nodes.filter(n=>n.id!==id);graph.wires=graph.wires.filter(w=>w.from.node!==id&&w.to.node!==id);if(selectedNode===id)selectedNode=null;rebuildSim();renderAll();}
 function deleteWire(idx){pushUndo();graph.wires.splice(idx,1);selectedWire=null;rebuildSim();renderAll();}
 function tryWire(id,port,dir){
- if(dir==='out'){pendingWire={node:id,port};nodesEl.querySelectorAll('.port').forEach(p=>p.classList.remove('pending'));nodesEl.querySelector(`.port[data-node="${id}"][data-port="${port}"][data-dir="out"]`)?.classList.add('pending','sl-port');if(practiceActive){practiceStep=2;renderPractice();}else{toast('选择目标输入端口');}return;}
- if(!pendingWire){if(practiceActive){practiceStep=1;renderPractice();}const ei=graph.wires.findIndex(w=>w.to.node===id&&w.to.port===port);
+ if(dir==='out'){pendingWire={node:id,port};nodesEl.querySelectorAll('.port').forEach(p=>p.classList.remove('pending'));nodesEl.querySelector(`.port[data-node="${id}"][data-port="${port}"][data-dir="out"]`)?.classList.add('pending','sl-port');if(practiceActive){renderPractice();}else{toast('选择目标输入端口');}return;}
+ if(!pendingWire){if(practiceActive){renderPractice();}const ei=graph.wires.findIndex(w=>w.to.node===id&&w.to.port===port);
   if(ei>=0){pushUndo();const old=graph.wires[ei];graph.wires.splice(ei,1);pendingWire={node:old.from.node,port:old.from.port};nodesEl.querySelectorAll('.port').forEach(p=>p.classList.remove('pending'));nodesEl.querySelector('.port[data-node="'+old.from.node+'"][data-port="'+old.from.port+'"][data-dir="out"]')?.classList.add('pending');rebuildSim();renderAll();toast('已断开旧线 · 点新的输入端口改接（Ctrl+Z 撤销）');return;}
   toast('先点一个输出端口（右侧）');return;}
  if(pendingWire.node===id){toast('不能连到自身');return;}
  const ei=graph.wires.findIndex(w=>w.to.node===id&&w.to.port===port);pushUndo();if(ei>=0)graph.wires.splice(ei,1);
- const _wf={node:pendingWire.node,port:pendingWire.port};graph.wires.push({from:_wf,to:{node:id,port}});pendingWire=null;nodesEl.querySelectorAll('.port').forEach(p=>p.classList.remove('pending'));rebuildSim();renderAll();playCue('link');{const wp=wiresEl.querySelector('path.wire[data-wire="'+(graph.wires.length-1)+'"]');if(wp){wp.setAttribute('pathLength','1');wp.classList.add('sl-link');}}tutNotify('wire',{from:_wf,to:{node:id,port}});if(practiceActive){practiceStep=3;renderPractice();}else{toast(ei>=0?'已改接':'已连线');}}
+ const _wf={node:pendingWire.node,port:pendingWire.port};graph.wires.push({from:_wf,to:{node:id,port}});pendingWire=null;nodesEl.querySelectorAll('.port').forEach(p=>p.classList.remove('pending'));rebuildSim();renderAll();playCue('link');{const wp=wiresEl.querySelector('path.wire[data-wire="'+(graph.wires.length-1)+'"]');if(wp){wp.setAttribute('pathLength','1');wp.classList.add('sl-link');}}tutNotify('wire',{from:_wf,to:{node:id,port}});if(practiceActive){renderPractice();}else{toast(ei>=0?'已改接':'已连线');}}
 nodesEl.addEventListener('pointerdown',e=>{
  const port=e.target.closest('.port');if(port){e.stopPropagation();tryWire(port.dataset.node,port.dataset.port,port.dataset.dir);return;}
  const nodeEl=e.target.closest('.node');if(!nodeEl)return;const id=nodeEl.dataset.node,n=nodeById(id);if(!n)return;
@@ -1664,7 +1670,7 @@ nodesEl.addEventListener('pointermove',e=>{if(!drag)return;const n=nodeById(drag
  if(n.type==='source'||isInteractiveNode(n.type)){nx=Math.max(8,Math.min(110,nx));}else if(n.type==='target'){const dg=(n.params.bits||1)>1;const w2=dg?126:46;nx=Math.max(400,Math.min(cw-w2-8,nx));}ny=Math.max(8,Math.min(ch-44,ny));n.x=nx;n.y=ny;const el=nodesEl.querySelector(`.node[data-node="${drag.id}"]`);if(el){el.style.left=n.x+'px';el.style.top=n.y+'px';}renderWires();});
 nodesEl.addEventListener('pointerup',()=>{if(!drag)return;const n=nodeById(drag.id),moved=drag.moved;nodesEl.querySelector(`.node[data-node="${drag.id}"]`)?.classList.remove('dragging');
  if(n&&!moved){if(n.type==='switch'){const s=interactiveState[n.id];if(s){s.on=!s.on;matchStreak=0;tutNotify('switch',n.id);}}else if(n.type==='trigger'){const s=interactiveState[n.id];if(s){s.pulse=6;matchStreak=0;}}}
- if(moved&&drag.undoSnap){undoStack.push(drag.undoSnap);if(undoStack.length>60)undoStack.shift();redoStack.length=0;}drag=null;});
+ if(moved&&drag.undoSnap){undoStack.push(drag.undoSnap);if(undoStack.length>60)undoStack.shift();redoStack.length=0;}if(practiceActive&&moved){prac.dragged=true;renderPractice();}drag=null;});
 wiresEl.addEventListener('click',e=>{const p=e.target.closest('[data-wire]');if(!p)return;selectedWire=+p.dataset.wire;selectedNode=null;renderNodes();updateWireSel();renderInspector();toast('已选中导线：右侧「删除导线」/ 双击 / Delete 键');});
 wiresEl.addEventListener('dblclick',e=>{const p=e.target.closest('[data-wire]');if(!p)return;deleteWire(+p.dataset.wire);toast('导线已删除');});
 let pan=null;
@@ -1684,7 +1690,7 @@ $('#zoomIn').addEventListener('click',()=>{const wr=wrap.getBoundingClientRect()
 $('#zoomOut').addEventListener('click',()=>{const wr=wrap.getBoundingClientRect();zoomAt(wr.width/2,wr.height/2,1/1.2);});
 $('#zoomReset').addEventListener('click',()=>{worldK=1;worldX=0;worldY=0;applyWorld();renderWires();updateZoomHud();});
 applyWorld();updateZoomHud();
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(pendingWire){pendingWire=null;nodesEl.querySelectorAll('.port').forEach(p=>p.classList.remove('pending'));if(practiceActive){practiceStep=0;renderPractice();}}return;}if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if((e.ctrlKey||e.metaKey)&&(e.key==='z'||e.key==='Z')){e.preventDefault();if(e.shiftKey)redo();else undo();return;}if((e.ctrlKey||e.metaKey)&&(e.key==='y'||e.key==='Y')){e.preventDefault();redo();return;}if(e.key==='Delete'||e.key==='Backspace'){if(selectedWire!=null)deleteWire(selectedWire);else if(selectedNode)deleteNode(selectedNode);}if(e.key===' '){e.preventDefault();toggleRun();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(pendingWire){pendingWire=null;nodesEl.querySelectorAll('.port').forEach(p=>p.classList.remove('pending'));if(practiceActive){renderPractice();}}return;}if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if((e.ctrlKey||e.metaKey)&&(e.key==='z'||e.key==='Z')){e.preventDefault();if(e.shiftKey)redo();else undo();return;}if((e.ctrlKey||e.metaKey)&&(e.key==='y'||e.key==='Y')){e.preventDefault();redo();return;}if(e.key==='Delete'||e.key==='Backspace'){if(selectedWire!=null)deleteWire(selectedWire);else if(selectedNode)deleteNode(selectedNode);}if(e.key===' '){e.preventDefault();toggleRun();}});
 $('#palette').addEventListener('click',e=>{const t=e.target.closest('[data-add]');if(t)addNode(t.dataset.add);});
 function toggleRun(){running=!running;const b=$('#runBtn');b.textContent=running?'暂停':'运行';b.classList.toggle('paused',!running);}
 $('#runBtn').addEventListener('click',toggleRun);
@@ -2396,7 +2402,7 @@ function undo(){if(!undoStack.length){toast('没有可撤销的操作');return;}
 function redo(){if(!redoStack.length){toast('没有可重做的操作');return;}undoStack.push(graphSnap());restoreSnap(redoStack.pop());toast('已重做');}
 $('#undoBtn').addEventListener('click',undo);
 $('#redoBtn').addEventListener('click',redo);
-window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},get autoInput(){return autoInput;},set autoInput(v){autoInput=v;autoTick=0;syncAutoBtn();},get coveredVec(){return coveredVec;},get labCheck(){return labCheck;},get undoStack(){return undoStack;},get redoStack(){return redoStack;},get practiceActive(){return practiceActive;},get practiceStep(){return practiceStep;},get errCursor(){return errCursor;},get vecFail(){return vecFail;},loadPractice,exitPractice,resetPractice,practiceComplete,renderPractice,requiredVectors,loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,rebuildSim,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;},CHIPS,openDrill,drillInto,drillTo,closeDrill,get drillStack(){return drillStack;},hrmStep,openRegDrill,openPcDrill,openAluDrill,get hrmExec(){return hrmExec;},renderMachine,buildMachine,hwRunFull,hwStepOne,get hwMachine(){return hwMachine;},get hwOut(){return hwOut;},renderHwState,openComputerDrill,renderComputer,openControlDrill,closeComputer,digitSVG,gameSVG,gameCap};
+window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},get autoInput(){return autoInput;},set autoInput(v){autoInput=v;autoTick=0;syncAutoBtn();},get coveredVec(){return coveredVec;},get labCheck(){return labCheck;},get undoStack(){return undoStack;},get redoStack(){return redoStack;},get practiceActive(){return practiceActive;},get practiceStep(){return pracStep();},get prac(){return prac;},get errCursor(){return errCursor;},get vecFail(){return vecFail;},loadPractice,exitPractice,resetPractice,practiceComplete,renderPractice,requiredVectors,loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,rebuildSim,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;},CHIPS,openDrill,drillInto,drillTo,closeDrill,get drillStack(){return drillStack;},hrmStep,openRegDrill,openPcDrill,openAluDrill,get hrmExec(){return hrmExec;},renderMachine,buildMachine,hwRunFull,hwStepOne,get hwMachine(){return hwMachine;},get hwOut(){return hwOut;},renderHwState,openComputerDrill,renderComputer,openControlDrill,closeComputer,digitSVG,gameSVG,gameCap};
 Object.assign(window.__lab,{openGallery,closeGallery,loadWorks,uploadWork,copyWork,loadWorkGraph,worksFetch,WORKS_API});
 Object.assign(window.__lab,{getBp,detectBpIO,bpChipDef,placeBpChip,saveCustom,renderMyBlueprints,rebuildSim,renderAll,nodeById,deleteWire,deleteNode,undo,redo,pushUndo,clearAttempt,checkEpisode});
 Object.defineProperty(window.__lab,'customBlueprints',{get(){return customBlueprints;},configurable:true});

@@ -563,3 +563,13 @@
 - SVG图标：ico() 把 source→power/opamp→compare/delay→delay/cap→cap/chip→chip 换成 assets/*.svg（.svg-ico 17px），其余仍用原字符图标。
 - 验证：阶段5测试9/0(motion.css载入/SVG渲染/sl-port/sl-link/sl-pass/sl-retry/sl-unlock/开声不报错/无JS错误)、核心14套0失败、stage1-4全绿、campaign139/0(133关131可玩)、p0系列+teach全绿。
 - 经验：目标节点 class 是「node dot tgt-dot」(无 goal)，断言选择器要用 .node.tgt-dot；交互关失配记在 vecFail 不设 labCheck.error，retry 检测需同时看 vecFail 增量；goalOverlay 会拦截点击，测声音按钮用 evaluate。
+
+
+## 第 84 轮 · 操作引导教学关卡(拖动/放置元件/连线三操作)
+- 需求：要有操作引导——如何点击拖动、如何点击元件使用、如何点击导线连接，用教学关卡带玩家走一遍。
+- 原门廊灯练习只教接线(src→goal 一根线)。改造为三操作教学：PRACTICE 电路改为 电源→延迟器→灯泡（必须放置元件才能接通）。
+- 完成标志自适应顺序（不强制先后）：prac={dragged,placed,w1,w2}，pracStep() 返回首个未完成步。① 拖动(按住电源拖动) ② 放置元件(点击元件栏延迟器) ③ 连线(电源输出→延迟器输入) ④ 再连一根(延迟器输出→灯泡输入) ⑤ 完成。
+- 每步高亮当前操作对象：① 高亮电源节点 .node.prac-hint ② 高亮元件栏延迟器 .tool.prac-hint ③ 高亮电源输出口 ④ 高亮延迟器输出口+灯泡输入口。prac-hint 样式从仅端口扩展到节点与元件栏(outline+脉冲)。
+- 集成：addNode→placed、节点 pointerup moved→dragged、tryWire 成功后 syncPracWires 重算 w1(有源出发的线)/w2(非源→goal 的线)。tryWire/Esc 不再直接改 practiceStep。
+- 验证：stage6-test 6/0(初始拖动步+高亮/拖动→放置/放置→连线/连线1→连线2/完成/无JS错误)、stage2-test 重写 5/0(启动隐藏高级栏/走完不写星级/退出第一关+本地标记/390抽屉/无JS错误)、核心14套0失败、stage1/3/4/4b/5全绿、campaign139/0。
+- 经验：源节点中心被输出端口覆盖，测拖动要从节点主体(左上角)按下而非中心；练习模式 body.practice 隐藏 .drawer-toggle，测抽屉要在普通模式。
