@@ -382,6 +382,31 @@ button,select,input{font-family:inherit}
 .map-tile .mt-name{font-size:13px;font-weight:800;margin-top:4px;color:var(--ink)}
 .map-tile .mt-star{color:var(--green);font-size:13px}
 .map-progress{font-size:12px;color:var(--ink2);font-weight:700}
+/* ===== 新手练习 ===== */
+#practiceCard{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:150;background:var(--paper);border:2px solid var(--ink);border-radius:14px;padding:13px 18px;max-width:min(92vw,430px);box-shadow:0 8px 30px #0003;display:none;text-align:center}
+#practiceCard.show{display:block}
+.prac-step{font-size:12px;color:var(--green);font-weight:700;letter-spacing:.04em;margin-bottom:6px}
+.prac-copy{font-size:15px;line-height:1.6;color:var(--ink);margin-bottom:11px}
+.prac-copy b{color:var(--green)}
+.prac-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.port.prac-hint{animation:pracpulse 1.2s ease-in-out infinite}
+@keyframes pracpulse{0%,100%{box-shadow:0 0 0 0 #f4cf7300}50%{box-shadow:0 0 0 8px #f4cf7399}}
+body.practice .input-panel,body.practice .bottom-bar,body.practice .adv,body.practice .inspector-float,body.practice .zoom-hud,body.practice .drawer-toggle{display:none!important}
+body.practice .output-panel .panel-title,body.practice .output-panel #goalScope,body.practice .output-panel .goal-legend,body.practice .output-panel .match-status,body.practice .output-panel .progress,body.practice .output-panel .diag-box,body.practice .output-panel .side-hint{display:none!important}
+body.practice .output-panel{display:flex;flex-direction:column;justify-content:center;align-items:center}
+/* ===== 窄屏抽屉（390×844）===== */
+.drawer-toggle{display:none}
+@media(max-width:720px){
+ .mid{flex-direction:column}
+ .input-panel,.output-panel{position:fixed;top:0;bottom:0;width:min(82vw,300px);z-index:120;background:var(--paper);box-shadow:0 0 30px #0005;transition:transform .25s ease;overflow:auto;padding:12px}
+ .input-panel{left:0;transform:translateX(-106%)}
+ .output-panel{right:0;transform:translateX(106%)}
+ body.drawer-in .input-panel{transform:translateX(0)}
+ body.drawer-out .output-panel{transform:translateX(0)}
+ .drawer-toggle{display:inline-flex!important}
+ body.practice .output-panel{position:fixed;top:auto;bottom:96px;right:8px;left:auto;width:auto;height:auto;transform:none;box-shadow:none;background:transparent;padding:0}
+ body.practice .input-panel{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -400,7 +425,7 @@ button,select,input{font-family:inherit}
     <span class="tickcount" id="tickCount">t = 0</span>
     <button class="btn small sound-btn" id="soundBtn">声音 关</button>
     <button class="btn small" id="autoBtn" title="自动打时钟/拨开关，演示输入如何驱动输出">自动输入</button>
-    <button class="btn small" id="resetBtn" title="状态清零，计数从 0 重新开始">复位</button><button class="btn small" id="tutBtn" title="重看新手引导：手把手学基本操作">新手引导</button><button class="btn small" id="hintBtn" title="卡住了？分层提示：目标→思路→元件→参考接法，由浅入深">提示</button><button class="btn small" id="undoBtn" title="撤销上一步 (Ctrl+Z)">↶ 撤销</button><button class="btn small" id="redoBtn" title="重做 (Ctrl+Y / Ctrl+Shift+Z)">↷ 重做</button>
+    <button class="btn small" id="resetBtn" title="状态清零，计数从 0 重新开始">复位</button><button class="btn small" id="tutBtn" title="重看新手练习：亲手接亮第一盏灯">新手练习</button><button class="btn small" id="hintBtn" title="卡住了？分层提示：目标→思路→元件→参考接法，由浅入深">提示</button><button class="btn small" id="undoBtn" title="撤销上一步 (Ctrl+Z)">↶ 撤销</button><button class="btn small" id="redoBtn" title="重做 (Ctrl+Y / Ctrl+Shift+Z)">↷ 重做</button>
     <button class="btn small adv" id="drillBtn" title="选中部件后点它，或直接双击部件，一层层点进去看内部实时状态">下钻透视</button><button class="btn small adv" id="worksBtn" title="作品广场：浏览并一键复制其他玩家的作品">作品广场</button><button class="btn small adv" id="uploadBtn" title="把当前画布电路上传到作品广场">上传作品</button>
     
   </div>
@@ -421,6 +446,7 @@ button,select,input{font-family:inherit}
       </div>
       <div class="win-banner" id="winBanner">✓ 目标达标！</div>
       <div class="zoom-hud"><button id="zoomOut">−</button><span id="zoomVal">100%</span><button id="zoomIn">+</button><button id="zoomReset" title="复位">⟳</button></div>
+      <div class="drawer-btns"><button class="btn small drawer-toggle" id="drawerIn">输入</button><button class="btn small drawer-toggle" id="drawerOut">输出</button></div>
       <div class="inspector-float" id="inspector"><div class="empty">点选元件查看 / 调整参数。<br>从输出端口（右）点一下，再点输入端口（左）即可连线。<br>滚轮缩放 · 空白处拖动平移。</div></div>
       <div class="prog-workbench" id="progWorkbench" style="display:none">
         <div class="pw-left"><div class="pw-title">编程工作台 <small>写指令 → 运行 → 对上期望输出</small></div><div id="progEditor"></div><div class="pw-title">硬件状态 <small>真实电路 tick · 点数值透视锁存器</small></div><div id="hwPanel"></div></div>
@@ -484,6 +510,7 @@ button,select,input{font-family:inherit}
  </div>
 </div>
 <div class="tut-overlay" id="tutOverlay"></div>
+<div id="practiceCard"></div>
 <div class="toast" id="toast"></div>
 <div class="tooltip" id="tooltip"></div>
 <div class="map-overlay" id="mapOverlay">
@@ -1294,7 +1321,7 @@ function showBlueprintUnlock(key){const r=REVEAL[key],d=DEFS[key];if(!r||!d)retu
  $('#bpUnlock').textContent='已加入蓝图库「'+d.name+'」· 后续关卡可直接复用'+(myBuilds[key]?' · ✦ 下钻看到的是你自己搭的电路':'');
  $('#bpOverlay').classList.add('show');}
 let graph={nodes:[],wires:[]},sim=null,uid=0;
-let running=true,speed=1,selectedNode=null,selectedWire=null,pendingWire=null;
+let running=true,speed=1,selectedNode=null,selectedWire=null,pendingWire=null,mouseWorld={x:0,y:0};
 let tutActive=false,tutStep=0;
 let autoInput=false,autoAcc=0,autoStep=0;
 let coveredVec=new Set(),vecMatch=[],autoTick=0;
@@ -1302,9 +1329,29 @@ let traces=new Map(),wireSamples=[],drag=null,rafId=0,lastTs=0,acc=0;
 let matchStreak=0,passed=false,requiredHist=[],actualHist=[];
 let labCheck={last:0,age:0,seen:new Set(),error:''}; // 时序题专用验收状态（verify:startup120/edges6）
 let undoStack=[],redoStack=[]; // 撤销/重做快照栈
+/* ===== 新手练习：独立门廊灯练习（不写主线星级，完成直接进运放挑战）===== */
+const PRACTICE={name:'门廊灯练习',topic:'新手练习',device:'lamp',story:'先亲手接亮一盏灯，学会接线。',desc:'点电源的输出端口，再点灯泡的输入端口，接上第一根线。',fixed:[S('src','const',60,160,'电源'),G(160)],available:['probe'],solution:{nodes:[],wires:[W('src','y','goal','x')]},window:20,practice:true};
+let practiceActive=false,practiceStep=0;
+const PRAC_LS='bw_practice_done';
+function curLv(){return practiceActive?PRACTICE:LEVELS[curLevel];}
+function loadPractice(){practiceActive=true;practiceStep=0;document.body.classList.add('practice');$('#goalOverlay').classList.remove('show');loadLevel(0);}
+function exitPractice(){practiceActive=false;document.body.classList.remove('practice');const c=$('#practiceCard');if(c)c.classList.remove('show');clearPracHints();try{localStorage.setItem(PRAC_LS,'1');}catch(e){}loadLevel(0);}
+function practiceComplete(){practiceStep=4;renderPractice();}
+function resetPractice(){practiceStep=0;loadPractice();}
+function clearPracHints(){nodesEl.querySelectorAll('.port.prac-hint').forEach(p=>p.classList.remove('prac-hint'));}
+function renderPractice(){const card=$('#practiceCard');if(!card)return;card.classList.add('show');clearPracHints();
+ const copy=['点一下<b>电源</b>（左边元件右侧的输出端口）。','先选左边的<b>电源</b>，再点右边的<b>灯泡</b>。','把信号接到<b>灯泡</b>（右边元件左侧的输入端口）。','<b>灯亮了！</b>你接好了第一根线。','太棒了！你已经会接线了，去试试两个开关吧。'];
+ let btns='<button class="btn small" id="pracSkip">跳过</button>';
+ if(practiceStep===4){btns='<button class="bp-btn" id="pracGo">试试两个开关 ›</button><button class="btn small" id="pracAgain">再接一次</button>';}
+ card.innerHTML='<div class="prac-step">新手练习 · 接亮第一盏灯</div><div class="prac-copy">'+copy[practiceStep]+'</div><div class="prac-btns">'+btns+'</div>';
+ const sk=$('#pracSkip');if(sk)sk.addEventListener('click',exitPractice);
+ const go=$('#pracGo');if(go)go.addEventListener('click',exitPractice);
+ const ag=$('#pracAgain');if(ag)ag.addEventListener('click',resetPractice);
+ if(practiceStep===0||practiceStep===1){nodesEl.querySelector('.port[data-node="src"][data-dir="out"]')?.classList.add('prac-hint');}
+ else if(practiceStep===2){nodesEl.querySelector('.port[data-node="goal"][data-dir="in"]')?.classList.add('prac-hint');}}
 const nid=()=>'n'+(++uid);
 const nodeById=id=>graph.nodes.find(n=>n.id===id);
-function loadLevel(i){curLevel=i;const lv=LEVELS[i];uid=100;undoStack.length=0;redoStack.length=0;
+function loadLevel(i){curLevel=i;const lv=practiceActive?PRACTICE:LEVELS[i];uid=100;undoStack.length=0;redoStack.length=0;
  worldK=1;worldX=0;worldY=0;applyWorld();updateZoomHud();
  graph={nodes:(lv.fixed||[]).map(f=>({...f,params:{...f.params},fixed:true})),wires:[]};
  interactiveState={};digitCount=0;prevDigitGoal=0;
@@ -1318,11 +1365,11 @@ function loadLevel(i){curLevel=i;const lv=LEVELS[i];uid=100;undoStack.length=0;r
  if(lv.program){enterProgramMode();}else{exitProgramMode();}
  $('#winBanner').classList.remove('show');$('#nextLevel').disabled=!solved[i];$('#bpOverlay').classList.remove('show');
  document.querySelector('.node.tgt-dot')?.classList.remove('passed');
- showGoalModal(lv);tutOnLevel(i);}
+ if(practiceActive){renderPractice();}else{showGoalModal(lv);tutOnLevel(i);}}
 function isSrcLike(t){return t==='source'||isInteractiveNode(t);}
 function renderInputNote(){
  const box=document.getElementById('inputNote');if(!box)return;
- const lv=LEVELS[curLevel];
+ const lv=curLv();
  if(lv.program){const P=lv.program;
   box.innerHTML='<b>收件箱输入</b>：['+P.input.join(', ')+']<br><b>期望发件</b>：['+P.expect.join(', ')+']<br><br><b>可用指令</b>：<br>'
    +P.ops.map(o=>'· <b>'+o+'</b> '+HRM_OPS[o].name).join('<br>')
@@ -1370,9 +1417,9 @@ function checkEpisode(lv,snap,act,req,connected,tol){const s=labCheck,bar=$('#ma
  if(bar)bar.style.width=(fraction*100)+'%';
  if(status){status.className='match-status '+(s.error||!connected?'no':fraction===1?'ok':'wait');status.textContent=s.error||(fraction===1?'✓ 时序验证通过':label);}
  renderDiag();
- if(fraction===1){passed=true;solved[curLevel]=true;onPass();}}
-function rebuildSim(){if(!LEVELS[curLevel].program)clearAttempt();sim=createSim(graph);traces=new Map();graph.nodes.forEach((n,idx)=>traces.set(n.id,{color:TRACE_COLORS[idx%TRACE_COLORS.length],name:(n.label||DEFS[n.type].name),data:[]}));requiredHist=[];actualHist=[];
- const lv=LEVELS[curLevel];
+ if(fraction===1){passed=true;if(!practiceActive)solved[curLevel]=true;onPass();}}
+function rebuildSim(){if(!curLv().program)clearAttempt();sim=createSim(graph);traces=new Map();graph.nodes.forEach((n,idx)=>traces.set(n.id,{color:TRACE_COLORS[idx%TRACE_COLORS.length],name:(n.label||DEFS[n.type].name),data:[]}));requiredHist=[];actualHist=[];
+ const lv=curLv();
  if(lv&&lv.interactive){refSim=createSim({nodes:[...graph.nodes.filter(n=>n.fixed),...(lv.solution.nodes||[]).map(n=>({...n,params:{...n.params}}))],wires:(lv.solution.wires||[]).map(w=>({...w}))});}else refSim=null;}
 function recordTraces(snap){for(const n of graph.nodes){const tr=traces.get(n.id);if(!tr)continue;tr.data.push(n.out.y??0);if(tr.data.length>WINDOW+40)tr.data.splice(0,tr.data.length-WINDOW-40);}}
 
@@ -1386,12 +1433,12 @@ function requiredVectors(lv){if(lv._vecs)return lv._vecs;const ids=levelInputs(l
   for(let i=0;i<n;i++){const v=new Array(n).fill(0);v[i]=1;add(v);}
   for(let i=0;i<n;i++){const v=new Array(n).fill(1);v[i]=0;add(v);}}
  lv._vecs=vecs;return vecs;}
-function acceptanceTick(snap){const lv=LEVELS[curLevel];
+function acceptanceTick(snap){const lv=curLv();
  if(lv.program)return;
  if(lv.control){const pos=snap.values.plant?.y??0;const sp=lv.control.setpoint,tol=lv.control.tol;
   if(Math.abs(pos-sp)<tol)matchStreak++;else matchStreak=0;
   requiredHist.push(sp);actualHist.push(pos);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();}
-  if(!passed&&matchStreak>=lv.window){passed=true;solved[curLevel]=true;onPass();}
+  if(!passed&&matchStreak>=lv.window){passed=true;if(!practiceActive)solved[curLevel]=true;onPass();}
   updateGoalPanelControl(pos,sp,tol);return;}
  const connected=graph.wires.some(w=>w.to.node==='goal');
  const act=connected?(snap.values.goal?.y??0):0;
@@ -1405,13 +1452,13 @@ function acceptanceTick(snap){const lv=LEVELS[curLevel];
   const cur=ids.map(id=>{const s=interactiveState[id];return s?(('on' in s)?(s.on?1:0):(s.pulse>0?1:0)):0;});const ck=cur.join('');
   if(connected&&Math.abs(act-req)<tol){matchStreak++;const vi=vecs.findIndex(v=>v.join('')===ck);if(vi>=0){vecMatch[vi]=(vecMatch[vi]||0)+1;if(vecMatch[vi]>=4)coveredVec.add(vi);}}else matchStreak=0;
   requiredHist.push(req);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();}
-  if(!passed&&coveredVec.size>=vecs.length){passed=true;solved[curLevel]=true;onPass();}
+  if(!passed&&coveredVec.size>=vecs.length){passed=true;if(!practiceActive)solved[curLevel]=true;onPass();}
   updateGoalPanel(connected);return;}
  const ri=snap.t-1,A=lv.requiredArr;req=ri<A.length?A[ri]:(lv.reqPeriod?A[A.length-lv.reqPeriod+((ri-A.length)%lv.reqPeriod)]:A[A.length-1]);
  if(lv.verify==='startup120'){requiredHist.push(req);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();}return checkEpisode(lv,snap,act,req,connected,tol);}
  if(connected&&Math.abs(act-req)<tol)matchStreak++;else matchStreak=0;
  requiredHist.push(req);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();}
- if(!passed&&matchStreak>=lv.window){passed=true;solved[curLevel]=true;onPass();}
+ if(!passed&&matchStreak>=lv.window){passed=true;if(!practiceActive)solved[curLevel]=true;onPass();}
  updateGoalPanel(connected);}
 function goalBits(){const g=nodeById('goal');return g?(g.params.bits||1):1;}
 let myBuilds={};
@@ -1435,22 +1482,22 @@ function capturePlayerBuild(type){const d=DEFS[type];if(!d)return null;
   const idx=nodes.findIndex(n=>n.id===sid);if(idx>=0)nodes.splice(idx,1);
   nodes.push({id:vid,type:'ref',x:20,y:50+k*46,params:{value:0},label:port});});
  return{ins,outs,nodes,wires,inRef,out:{[outs[0]]:[outNode,outPort]},desc:'✦ 你自己搭的「'+d.name+'」——不是标准答案，是你的作品。下钻看到的每一根线都是你连的。',mine:true};}
-function onPass(){tutNotify('pass');const lv=LEVELS[curLevel];let newBp=null;
+function onPass(){if(practiceActive){practiceComplete();return;}tutNotify('pass');const lv=curLv();let newBp=null;
  if(lv.builds&&!unlocked.has(lv.builds)){unlocked.add(lv.builds);renderPalette();newBp=lv.builds;}
  if(lv.builds){const cap=capturePlayerBuild(lv.builds);if(cap){CHIPS[lv.builds]=cap;myBuilds[lv.builds]=cap;saveMyBuilds();}}
  saveProgress();
  $('#winBanner').classList.add('show');document.querySelector('.node.tgt-dot')?.classList.add('passed');$('#nextLevel').disabled=curLevel>=LEVELS.length-1;renderMap();
  if(newBp){showBlueprintUnlock(newBp);}else{toast('✓ 目标达标！'+(curLevel<LEVELS.length-1?' 可进入下一关':' 全部通关，波形工坊大师！'));}}
 let diagSig='';
-function renderDiag(){const box=$('#diagBox');if(!box)return;const lv=LEVELS[curLevel];let html='';
+function renderDiag(){const box=$('#diagBox');if(!box)return;const lv=curLv();let html='';
  if(lv.free||lv.program||lv.control){html='';}
  else if(lv.verify){html=labCheck.error?'<div class="diag-hint bad">'+labCheck.error+'</div>':'<div class="diag-hint">'+(lv.verify==='startup120'?'从通电起逐拍核对完整波形（含初始与上升过程），首个误差会停留在此。':'对开关的开、关两次跳变分别计时，输出须准确延迟 6 拍。')+'</div>';}
  else if(lv.interactive){const vecs=requiredVectors(lv),ids=lv._vecIds;
   const chips=vecs.map((v,vi)=>{const cov=coveredVec.has(vi);const label=ids.map((id,k)=>{const nn=nodeById(id);return (nn&&nn.label||id)+'='+v[k];}).join(' ');return '<span class="diag-chip '+(cov?'ok':'pend')+'" data-vi="'+vi+'">'+label+' '+(cov?'✓':'…')+'</span>';}).join('');
   html='<div class="diag-title">输入状态验收 · 点一项回放对比</div><div class="diag-chips">'+chips+'</div>';}
  if(html!==diagSig){box.innerHTML=html;diagSig=html;}}
-$('#diagBox').addEventListener('click',e=>{const ch=e.target.closest('.diag-chip');if(!ch)return;const lv=LEVELS[curLevel];const vecs=requiredVectors(lv),ids=lv._vecIds;const v=vecs[+ch.dataset.vi];if(!v)return;autoInput=false;syncAutoBtn();ids.forEach((id,k)=>{const s=interactiveState[id];if(!s)return;if('on' in s)s.on=v[k]===1;else s.pulse=v[k]===1?6:0;});toast('回放输入：'+ids.map((id,k)=>{const nn=nodeById(id);return (nn&&nn.label||id)+'='+v[k];}).join(' ')+'（看右栏目标vs实际）');});
-function updateGoalPanel(connected){const lv=LEVELS[curLevel];const st=$('#matchStatus'),bar=$('#matchBar');renderDiag();
+$('#diagBox').addEventListener('click',e=>{const ch=e.target.closest('.diag-chip');if(!ch)return;const lv=curLv();const vecs=requiredVectors(lv),ids=lv._vecIds;const v=vecs[+ch.dataset.vi];if(!v)return;autoInput=false;syncAutoBtn();ids.forEach((id,k)=>{const s=interactiveState[id];if(!s)return;if('on' in s)s.on=v[k]===1;else s.pulse=v[k]===1?6:0;});toast('回放输入：'+ids.map((id,k)=>{const nn=nodeById(id);return (nn&&nn.label||id)+'='+v[k];}).join(' ')+'（看右栏目标vs实际）');});
+function updateGoalPanel(connected){const lv=curLv();const st=$('#matchStatus'),bar=$('#matchBar');renderDiag();
  if(lv.interactive){const vecs=requiredVectors(lv);const cov=coveredVec.size,tot=vecs.length;const pct=tot?Math.min(100,Math.round(cov/tot*100)):0;bar.style.width=pct+'%';
   if(passed){st.className='match-status ok';st.textContent='✓ 达标！全部 '+tot+' 个输入状态都符合';}
   else if(!connected){st.className='match-status no';st.textContent='目标未连接';}
@@ -1460,12 +1507,12 @@ function updateGoalPanel(connected){const lv=LEVELS[curLevel];const st=$('#match
  else if(!connected){st.className='match-status no';st.textContent='目标未连接';}
  else{st.className='match-status wait';st.textContent='匹配中 '+Math.min(matchStreak,lv.window)+' / '+lv.window+' tick';}}
 function updateGoalPanelFree(){const st=$('#matchStatus'),bar=$('#matchBar');renderDiag();if(st){st.className='match-status wait';st.textContent='自由搭建模式 · 随意组合';}if(bar)bar.style.width='0%';}
-function updateGoalPanelControl(pos,sp,tol){const st=$('#matchStatus'),bar=$('#matchBar');const lv=LEVELS[curLevel];renderDiag();
+function updateGoalPanelControl(pos,sp,tol){const st=$('#matchStatus'),bar=$('#matchBar');const lv=curLv();renderDiag();
  const pct=Math.min(100,Math.round(matchStreak/lv.window*100));if(bar)bar.style.width=pct+'%';const err=Math.abs(pos-sp);
  if(passed){st.className='match-status ok';st.textContent='✓ 控制达标！对象稳定在目标 ±'+tol;}
  else if(err<tol){st.className='match-status wait';st.textContent='锁定中 '+Math.min(matchStreak,lv.window)+' / '+lv.window+' · 偏差 '+err.toFixed(3);}
  else{st.className='match-status no';st.textContent='偏差 '+err.toFixed(3)+' · 目标 '+sp+'（需 <'+tol+'）';}}
-function updateLevelInfo(){const lv=LEVELS[curLevel];
+function updateLevelInfo(){const lv=curLv();
  $('#levelTag').innerHTML='<b>'+(curLevel+1)+'/'+LEVELS.length+'</b> · '+lv.name;}
 
 /* ===== 渲染：元件 ===== */
@@ -1508,7 +1555,8 @@ function drawWireWaves(){const w=WORLD_W,h=WORLD_H;if(wireCanvas.width!==w||wire
  for(const ws of wireSamples){const tr=traces.get(ws.srcNode);const hist=tr?tr.data:null;if(!hist||!hist.length)continue;const n=hist.length,M=ws.samples.length;
   wctx.strokeStyle=ws.color;wctx.lineWidth=2.2;wctx.lineJoin='round';wctx.beginPath();
   for(let i=0;i<M;i++){const f=i/(M-1);const idx=n-1-Math.round(f*WIRE_W);const v=clamp(idx>=0?hist[idx]:hist[0]);const s=ws.samples[i];const off=-v*22;const x=s.x+s.nx*off,y=s.y+s.ny*off;if(i===0||s.corner)wctx.moveTo(x,y);else wctx.lineTo(x,y);}
-  wctx.stroke();}}
+  wctx.stroke();}
+ if(pendingWire){const a=portPos(pendingWire.node,pendingWire.port,'out');if(a){wctx.save();wctx.strokeStyle='#416c55';wctx.lineWidth=2;wctx.setLineDash([6,5]);wctx.beginPath();const midX=(a.x+mouseWorld.x)/2;wctx.moveTo(a.x,a.y);wctx.lineTo(midX,a.y);wctx.lineTo(midX,mouseWorld.y);wctx.lineTo(mouseWorld.x,mouseWorld.y);wctx.stroke();wctx.restore();}}}
 function renderAll(){renderNodes();renderWires();renderInspector();updateToolbarProgressive();}
 function updateLive(){for(const n of graph.nodes){const el=nodesEl.querySelector(`[data-val="${n.id}"]`);if(el)el.textContent=(n.out.y??0).toFixed(2);
  if(n.type==='target'&&(n.params.bits||1)>1){const e2=nodesEl.querySelector(`[data-dgo="${n.id}"]`);if(e2)e2.textContent=Math.round(n.out.y||0);}
@@ -1529,7 +1577,7 @@ function drawInputScope(){if(!setupScope(inputScope,ictx))return;const w=inputSc
  srcs.forEach((n,k)=>{const tr=traces.get(n.id);const data=tr?tr.data:[];const color=srcs.length===1?'#86b9c4':TRACE_COLORS[k%TRACE_COLORS.length];scopeLine(ictx,data,color,[],w,padL,padR,padT,padB,pw,ph);});}
 
 /* ===== 元件库 + 检查器 ===== */
-function renderPalette(){const lv=LEVELS[curLevel];const freeAll=lv&&lv.free?[...new Set(LEVELS.filter(l=>l.builds).map(l=>l.builds))]:[];const avail=[...new Set([...PRIMITIVES,...unlocked,...freeAll])];
+function renderPalette(){const lv=curLv();const freeAll=lv&&lv.free?[...new Set(LEVELS.filter(l=>l.builds).map(l=>l.builds))]:[];const avail=[...new Set([...PRIMITIVES,...unlocked,...freeAll])];
  $('#palette').innerHTML=CATS.map(cat=>{const items=Object.entries(DEFS).filter(([k])=>avail.includes(k)&&META[k].cat===cat);if(!items.length)return '';
   return `<div class="cat-group"><div class="cat-title">${cat}</div><div class="cat-tools">${items.map(([k,d])=>`<div class="tool${unlocked.has(k)?' blueprint':''}" data-add="${k}" style="--tc:${d.color}"><div class="ti">${d.icon}</div><div class="tn">${d.name}</div>${unlocked.has(k)?'<div class="bp-tag">蓝图</div>':''}</div>`).join('')}</div></div>`;}).join('');
  $('#palette').querySelectorAll('.tool').forEach(tool=>{tool.addEventListener('mouseenter',()=>showTip(tool));tool.addEventListener('mouseleave',hideTip);});}
@@ -1567,11 +1615,13 @@ function addNode(type){pushUndo();const x=230+((graph.nodes.length*53)%260),y=70
 function deleteNode(id){const n=nodeById(id);if(n&&n.fixed){toast('信号源 / 目标不可删除');return;}pushUndo();graph.nodes=graph.nodes.filter(n=>n.id!==id);graph.wires=graph.wires.filter(w=>w.from.node!==id&&w.to.node!==id);if(selectedNode===id)selectedNode=null;rebuildSim();renderAll();}
 function deleteWire(idx){pushUndo();graph.wires.splice(idx,1);selectedWire=null;rebuildSim();renderAll();}
 function tryWire(id,port,dir){
- if(dir==='out'){pendingWire={node:id,port};nodesEl.querySelectorAll('.port').forEach(p=>p.classList.remove('pending'));nodesEl.querySelector(`.port[data-node="${id}"][data-port="${port}"][data-dir="out"]`)?.classList.add('pending');toast('选择目标输入端口');return;}
- if(!pendingWire){toast('先点一个输出端口（右侧）');return;}
+ if(dir==='out'){pendingWire={node:id,port};nodesEl.querySelectorAll('.port').forEach(p=>p.classList.remove('pending'));nodesEl.querySelector(`.port[data-node="${id}"][data-port="${port}"][data-dir="out"]`)?.classList.add('pending');if(practiceActive){practiceStep=2;renderPractice();}else{toast('选择目标输入端口');}return;}
+ if(!pendingWire){if(practiceActive){practiceStep=1;renderPractice();}const ei=graph.wires.findIndex(w=>w.to.node===id&&w.to.port===port);
+  if(ei>=0){pushUndo();const old=graph.wires[ei];graph.wires.splice(ei,1);pendingWire={node:old.from.node,port:old.from.port};nodesEl.querySelectorAll('.port').forEach(p=>p.classList.remove('pending'));nodesEl.querySelector('.port[data-node="'+old.from.node+'"][data-port="'+old.from.port+'"][data-dir="out"]')?.classList.add('pending');rebuildSim();renderAll();toast('已断开旧线 · 点新的输入端口改接（Ctrl+Z 撤销）');return;}
+  toast('先点一个输出端口（右侧）');return;}
  if(pendingWire.node===id){toast('不能连到自身');return;}
- if(graph.wires.some(w=>w.to.node===id&&w.to.port===port)){toast('该输入已有连线');return;}
- pushUndo();const _wf={node:pendingWire.node,port:pendingWire.port};graph.wires.push({from:_wf,to:{node:id,port}});pendingWire=null;nodesEl.querySelectorAll('.port').forEach(p=>p.classList.remove('pending'));rebuildSim();renderAll();tutNotify('wire',{from:_wf,to:{node:id,port}});toast('已连线');}
+ const ei=graph.wires.findIndex(w=>w.to.node===id&&w.to.port===port);pushUndo();if(ei>=0)graph.wires.splice(ei,1);
+ const _wf={node:pendingWire.node,port:pendingWire.port};graph.wires.push({from:_wf,to:{node:id,port}});pendingWire=null;nodesEl.querySelectorAll('.port').forEach(p=>p.classList.remove('pending'));rebuildSim();renderAll();tutNotify('wire',{from:_wf,to:{node:id,port}});if(practiceActive){practiceStep=3;renderPractice();}else{toast(ei>=0?'已改接':'已连线');}}
 nodesEl.addEventListener('pointerdown',e=>{
  const port=e.target.closest('.port');if(port){e.stopPropagation();tryWire(port.dataset.node,port.dataset.port,port.dataset.dir);return;}
  const nodeEl=e.target.closest('.node');if(!nodeEl)return;const id=nodeEl.dataset.node,n=nodeById(id);if(!n)return;
@@ -1594,18 +1644,21 @@ wrap.addEventListener('pointerdown',e=>{
  }
 });
 window.addEventListener('pointermove',e=>{if(!pan)return;const dx=e.clientX-pan.x,dy=e.clientY-pan.y;if(!pan.moved&&Math.hypot(dx,dy)>3)pan.moved=true;if(pan.moved){worldX=pan.ox+dx;worldY=pan.oy+dy;applyWorld();}});
+window.addEventListener('pointermove',e=>{const w=wrap.getBoundingClientRect();mouseWorld={x:(e.clientX-w.left-worldX)/worldK,y:(e.clientY-w.top-worldY)/worldK};});
+$('#drawerIn')?.addEventListener('click',()=>{document.body.classList.toggle('drawer-in');document.body.classList.remove('drawer-out');});
+$('#drawerOut')?.addEventListener('click',()=>{document.body.classList.toggle('drawer-out');document.body.classList.remove('drawer-in');});
 window.addEventListener('pointerup',()=>{if(!pan)return;const moved=pan.moved;pan=null;if(!moved){selectedNode=selectedWire=null;renderNodes();renderWires();renderInspector();}});
 wrap.addEventListener('wheel',e=>{e.preventDefault();const wr=wrap.getBoundingClientRect();zoomAt(e.clientX-wr.left,e.clientY-wr.top,e.deltaY<0?1.15:1/1.15);},{passive:false});
 $('#zoomIn').addEventListener('click',()=>{const wr=wrap.getBoundingClientRect();zoomAt(wr.width/2,wr.height/2,1.2);});
 $('#zoomOut').addEventListener('click',()=>{const wr=wrap.getBoundingClientRect();zoomAt(wr.width/2,wr.height/2,1/1.2);});
 $('#zoomReset').addEventListener('click',()=>{worldK=1;worldX=0;worldY=0;applyWorld();renderWires();updateZoomHud();});
 applyWorld();updateZoomHud();
-document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if((e.ctrlKey||e.metaKey)&&(e.key==='z'||e.key==='Z')){e.preventDefault();if(e.shiftKey)redo();else undo();return;}if((e.ctrlKey||e.metaKey)&&(e.key==='y'||e.key==='Y')){e.preventDefault();redo();return;}if(e.key==='Delete'||e.key==='Backspace'){if(selectedWire!=null)deleteWire(selectedWire);else if(selectedNode)deleteNode(selectedNode);}if(e.key===' '){e.preventDefault();toggleRun();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(pendingWire){pendingWire=null;nodesEl.querySelectorAll('.port').forEach(p=>p.classList.remove('pending'));if(practiceActive){practiceStep=0;renderPractice();}}return;}if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if((e.ctrlKey||e.metaKey)&&(e.key==='z'||e.key==='Z')){e.preventDefault();if(e.shiftKey)redo();else undo();return;}if((e.ctrlKey||e.metaKey)&&(e.key==='y'||e.key==='Y')){e.preventDefault();redo();return;}if(e.key==='Delete'||e.key==='Backspace'){if(selectedWire!=null)deleteWire(selectedWire);else if(selectedNode)deleteNode(selectedNode);}if(e.key===' '){e.preventDefault();toggleRun();}});
 $('#palette').addEventListener('click',e=>{const t=e.target.closest('[data-add]');if(t)addNode(t.dataset.add);});
 function toggleRun(){running=!running;const b=$('#runBtn');b.textContent=running?'暂停':'运行';b.classList.toggle('paused',!running);}
 $('#runBtn').addEventListener('click',toggleRun);
 $('#speedSel').addEventListener('change',e=>{speed=parseFloat(e.target.value);});
-$('#autoBtn').addEventListener('click',()=>{const lv=LEVELS[curLevel];
+$('#autoBtn').addEventListener('click',()=>{const lv=curLv();
  if(!lv||!lv.interactive){toast('本关是自动信号，无需手动输入');return;}
  autoInput=!autoInput;autoAcc=0;autoStep=0;
  const b=$('#autoBtn');b.textContent=autoInput?'停止演示':'自动输入';b.classList.toggle('on',autoInput);
@@ -1613,7 +1666,7 @@ $('#autoBtn').addEventListener('click',()=>{const lv=LEVELS[curLevel];
 $('#resetBtn').addEventListener('click',()=>{
  for(const id in interactiveState){const s=interactiveState[id];if(s&&('on' in s))s.on=false;else if(s)s.pulse=0;}
  autoAcc=0;autoStep=0;coveredVec=new Set();vecMatch=[];autoTick=0;rebuildSim();renderAll();toast('已复位：状态清零，计数从 0 开始');});
-function syncAutoBtn(){const lv=LEVELS[curLevel];const b=$('#autoBtn');if(!b)return;
+function syncAutoBtn(){const lv=curLv();const b=$('#autoBtn');if(!b)return;
  const interactive=!!(lv&&lv.interactive);b.style.display=interactive?'':'none';
  if(!interactive){autoInput=false;}
  b.textContent=autoInput?'停止演示':'自动输入';b.classList.toggle('on',autoInput);}
@@ -1701,7 +1754,7 @@ function digitSVG(n){const segs={a:'24,14,96,14',b:'96,18,96,52',c:'96,58,96,92'
   out+=`<g transform="translate(${tx.toFixed(2)},${ty.toFixed(2)}) scale(${sc.toFixed(3)})">${s}</g>`;}
  return `<svg class="dev-svg" viewBox="0 0 120 110"><rect x="2" y="4" width="116" height="102" rx="8" fill="#0f1714" stroke="#333c39" stroke-width="2"/>${out}</svg>`;}
 function TEXT_DIGIT(ch){const k='0123456789'.indexOf(ch);return k<0?0:k;}
-function updateDevice(){const lv=LEVELS[curLevel];if(lv.program)return;const dev=lv.device||'scope';const stage=$('#deviceStage');const gn=nodeById('goal');const v=gn?(gn.out.y??0):0;
+function updateDevice(){const lv=curLv();if(lv.program)return;const dev=lv.device||'scope';const stage=$('#deviceStage');const gn=nodeById('goal');const v=gn?(gn.out.y??0):0;
  if(dev==='lamp'){stage.innerHTML='<div>'+lampSVG(v)+'<div class="dev-cap">灯泡 · 亮度随电平</div></div>';}
  else if(dev==='led'){stage.innerHTML='<div>'+ledSVG(v>=0.5)+'<div class="dev-cap">指示灯 · 亮=1 灭=0</div></div>';}
  else if(dev==='digit'){const d=Math.max(0,Math.round(v));stage.innerHTML='<div>'+digitSVG(d)+'<div class="dev-cap">数码管 · 显示 '+d+'</div></div>';}
@@ -1717,7 +1770,7 @@ function updateDevice(){const lv=LEVELS[curLevel];if(lv.program)return;const dev
  else if(dev==='bell'){const ring=v>=0.5&&prevGoal<0.5;if(ring&&bellCool<=0){ding();bellCool=12;}if(bellCool>0)bellCool--;stage.innerHTML='<div>'+bellSVG(ring||bellCool>6)+'<div class="dev-cap">门铃 · 上升沿叮咚</div></div>';}
  else if(dev==='speaker'){setSpeaker(v);stage.innerHTML='<div>'+spkSVG(v)+'<div class="dev-cap">喇叭 · 电平变音调</div></div>';}
  else{stage.innerHTML='';if(spkGain)spkGain.gain.value=0;}
- const lvF=LEVELS[curLevel];const sig=Math.round(v*100);
+ const lvF=curLv();const sig=Math.round(v*100);
  if(lvF&&lvF.interactive&&lastDevShown!==null&&sig!==lastDevShown){stage.classList.remove('dev-flash');void stage.offsetWidth;stage.classList.add('dev-flash');}
  lastDevShown=sig;
  prevGoal=v;}
@@ -1726,14 +1779,14 @@ $('#soundBtn').addEventListener('click',()=>{soundOn=!soundOn;if(soundOn)ensureA
 /* ===== 主循环 ===== */
 function loop(ts){rafId=requestAnimationFrame(loop);
  if(sim&&running){const dt=lastTs?Math.min(100,ts-lastTs):16;acc+=dt*TPS*speed/1000;let n=Math.floor(acc);acc-=n;n=Math.min(n,24);
-  const lvA=LEVELS[curLevel];
+  const lvA=curLv();
   const vecsA=(autoInput&&lvA&&lvA.interactive)?requiredVectors(lvA):null;const idsA=lvA?lvA._vecIds:null;
   for(let i=0;i<n;i++){
    if(vecsA&&idsA){autoTick++;const vi=Math.floor(autoTick/12)%vecsA.length;const v=vecsA[vi];
     idsA.forEach((id,k)=>{const s=interactiveState[id];if(!s)return;if('on' in s)s.on=v[k]===1;else s.pulse=v[k]===1?6:0;});}
    for(const id in interactiveState){const s=interactiveState[id];if(s.pulse>0)s.pulse--;}const snap=sim.tick();recordTraces(snap);acceptanceTick(snap);}updateLive();}
  lastTs=ts;drawWireWaves();drawGoalScope();drawInputScope();updateDevice();tickDrill();updateDrillValues();}
-$('#goalBtn').addEventListener('click',()=>showGoalModal(LEVELS[curLevel]));
+$('#goalBtn').addEventListener('click',()=>showGoalModal(curLv()));
 $('#gcBtn').addEventListener('click',()=>$('#goalOverlay').classList.remove('show'));
 $('#goalOverlay').addEventListener('click',e=>{if(e.target===$('#goalOverlay'))$('#goalOverlay').classList.remove('show');});
 $('#saveBp').addEventListener('click',openBpSave);
@@ -1763,7 +1816,7 @@ function renderMyBlueprints(){const el=$('#myBps');if(!el)return;
  const mg=$('#myBpMgr');if(mg)mg.addEventListener('click',openBpMgr);
 }
 loadProgress();loadCustom();renderMyBlueprints();
-loadLevel(0);
+if(!localStorage.getItem(PRAC_LS)&&!navigator.webdriver){loadPractice();}else{loadLevel(0);}
 rafId=requestAnimationFrame(loop);
 /* ===== 存储程序编程层（参考《人力资源机器》）===== */
 const HRM_OPS={
@@ -1795,7 +1848,7 @@ function hrmRun(prog,input,memSize,limit){
   pc=next;}
  return{out,steps,halted:false,err:'步数上限，可能死循环',mem,acc};}
 let hrmProg=[],hrmResult=null;
-function hrmAllowed(){const lv=LEVELS[curLevel];return (lv.program&&lv.program.ops)||[];}
+function hrmAllowed(){const lv=curLv();return (lv.program&&lv.program.ops)||[];}
 function renderProgramEditor(){
  const wb=$('#progEditor');if(!wb)return;const ops=hrmAllowed();hwMachine=null;hwOut=[];hwPrevOut=false;
  let h='<div class="pe-head">程序 <span class="pe-hint">跳转目标=行号(从1起) · 存储格从0起</span></div><div class="pe-rows">';
@@ -1818,9 +1871,9 @@ function renderProgramEditor(){
  $('#peComputer').addEventListener('click',openComputerDrill);
  $('#peClear').addEventListener('click',()=>{hrmProg=[];hrmResult=null;hrmExec=null;renderProgramEditor();renderMachine();const st=$('#matchStatus');if(st){st.className='match-status wait';st.textContent='写好程序后点「运行程序」';}});renderRom();}
 let hrmExec=null;
-function hrmStepInit(){const P=LEVELS[curLevel].program;hrmExec={pc:0,acc:0,mem:new Array(P.mem).fill(0),inPtr:0,out:[],steps:0,halted:false,err:null,done:false};}
+function hrmStepInit(){const P=curLv().program;hrmExec={pc:0,acc:0,mem:new Array(P.mem).fill(0),inPtr:0,out:[],steps:0,halted:false,err:null,done:false};}
 function highlightPc(){document.querySelectorAll('.pe-row').forEach(r=>{const ln=r.querySelector('.pe-ln');r.classList.toggle('pe-cur',!!(hrmExec&&!hrmExec.halted&&ln&&+ln.textContent===hrmExec.pc+1));});}
-function hrmStep(){const lv=LEVELS[curLevel];if(!lv.program)return;const P=lv.program;
+function hrmStep(){const lv=curLv();if(!lv.program)return;const P=lv.program;
  if(!hrmExec||hrmExec.halted)hrmStepInit();const e=hrmExec;
  if(e.pc>=hrmProg.length){e.halted=true;e.done=true;}
  else if(e.pc<0){e.halted=true;e.err='跳转越界';}
@@ -1834,16 +1887,16 @@ function hrmStep(){const lv=LEVELS[curLevel];if(!lv.program)return;const P=lv.pr
   if(!e.halted)e.pc=next;}
  renderMachine();
  if(e.halted){const match=JSON.stringify(e.out)===JSON.stringify(P.expect)&&!e.err;const st=$('#matchStatus'),bar=$('#matchBar');
-  if(match){passed=true;solved[curLevel]=true;hrmResult={out:e.out,mem:e.mem,acc:e.acc,halted:true,done:true};if(st){st.className='match-status ok';st.textContent='✓ 程序正确！输出与期望一致';}if(bar)bar.style.width='100%';onPass();}
+  if(match){passed=true;if(!practiceActive)solved[curLevel]=true;hrmResult={out:e.out,mem:e.mem,acc:e.acc,halted:true,done:true};if(st){st.className='match-status ok';st.textContent='✓ 程序正确！输出与期望一致';}if(bar)bar.style.width='100%';onPass();}
   else{if(st){st.className='match-status no';st.textContent=e.err?('✗ '+e.err):('✗ 输出 ['+e.out.join(',')+'] ≠ 期望 ['+P.expect.join(',')+']');}if(bar)bar.style.width='0%';}}}
-function renderRom(){const el=$('#romPanel');if(!el)return;const lv=LEVELS[curLevel];if(!lv.program){el.innerHTML='';return;}
+function renderRom(){const el=$('#romPanel');if(!el)return;const lv=curLv();if(!lv.program){el.innerHTML='';return;}
  const keys=Object.keys(HRM_OPS);const pc=hrmExec?hrmExec.pc:-1;let h='<div class="rom-rows">';
  hrmProg.forEach((ins,i)=>{const oi=keys.indexOf(ins.op);const word=(oi&15)|((ins.arg||0)<<4);
   h+='<div class="rom-row'+(i===pc?' rom-cur':'')+'" data-rom="'+i+'" data-word="'+word+'" title="地址'+i+' · 点击透视存储锁存器"><span class="rom-addr">'+i+'</span><span class="rom-op">'+ins.op+(HRM_OPS[ins.op].arg?(' '+ins.arg):'')+'</span><span class="rom-bits">'+word.toString(2).padStart(8,'0')+'</span></div>';});
  h+='</div>';el.innerHTML=h;
  el.querySelectorAll('.rom-row').forEach(r=>r.addEventListener('click',()=>openRegDrill(+r.dataset.word,'ROM['+r.dataset.rom+']')));}
 function renderMachine(){
- const lv=LEVELS[curLevel];const st=$('#deviceStage');if(!lv.program||!st)return;const P=lv.program;
+ const lv=curLv();const st=$('#deviceStage');if(!lv.program||!st)return;const P=lv.program;
  const src=hrmExec||hrmResult;const mem=src?src.mem:new Array(P.mem).fill(0);const acc=src?src.acc:0;const out=src?src.out:[];
  let h='<div class="hrm-machine"><div class="hrm-title">存储程序计算机 <span class="hrm-hint">点 acc / 地板格 → 透视寄存器里的锁存器</span></div>';
  h+='<div class="hrm-row"><span class="hrm-lab">收件箱</span><span class="hrm-vals">'+P.input.map((v,i)=>'<b'+(hrmExec&&i<hrmExec.inPtr?' class="used"':'')+'>'+v+'</b>').join('')+'</span></div>';
@@ -1860,11 +1913,11 @@ function renderMachine(){
  const accEl=st.querySelector('#dpAcc');if(accEl)accEl.addEventListener('click',()=>openRegDrill(acc,'acc'));
  highlightPc();renderRom();renderHwState();}
 function hrmExecute(){
- const lv=LEVELS[curLevel];if(!lv.program)return;const P=lv.program;hrmExec=null;
+ const lv=curLv();if(!lv.program)return;const P=lv.program;hrmExec=null;
  hrmResult=hrmRun(hrmProg,P.input,P.mem,P.maxSteps);renderMachine();
  const st=$('#matchStatus'),bar=$('#matchBar');
  const match=JSON.stringify(hrmResult.out)===JSON.stringify(P.expect)&&hrmResult.halted&&!hrmResult.err;
- if(match){passed=true;solved[curLevel]=true;if(st){st.className='match-status ok';st.textContent='✓ 程序正确！输出与期望一致';}if(bar)bar.style.width='100%';onPass();}
+ if(match){passed=true;if(!practiceActive)solved[curLevel]=true;if(st){st.className='match-status ok';st.textContent='✓ 程序正确！输出与期望一致';}if(bar)bar.style.width='100%';onPass();}
  else{if(st){st.className='match-status no';st.textContent=hrmResult.err?('✗ '+hrmResult.err):('✗ 输出 ['+hrmResult.out.join(',')+'] ≠ 期望 ['+P.expect.join(',')+']');}if(bar)bar.style.width='0%';}}
 function enterProgramMode(){
  $('#world').style.display='none';const zh=$('.zoom-hud');if(zh)zh.style.display='none';const ins=$('#inspector');if(ins)ins.style.display='none';
@@ -1876,7 +1929,7 @@ function enterProgramMode(){
 function exitProgramMode(){
  $('#world').style.display='';const zh=$('.zoom-hud');if(zh)zh.style.display='';const ins=$('#inspector');if(ins)ins.style.display='';
  $('#progWorkbench').style.display='none';}
-function buildSolution(){const lv=LEVELS[curLevel];
+function buildSolution(){const lv=curLv();
  if(lv.program){hrmProg=lv.program.sol.map(x=>({...x}));renderProgramEditor();hrmExecute();return;}
  pushUndo();for(const n of lv.solution.nodes)graph.nodes.push({...n,params:{...n.params}});for(const w of lv.solution.wires)graph.wires.push({...w});rebuildSim();renderAll();}
 /* ===== 芯片层级下钻（Nand2Tetris 式：每个部件=前期搭过的子电路，可一层层点进去看实时状态）===== */
@@ -1969,11 +2022,11 @@ function openAluDrill(a,b,op){const e=makeChipSim('alu');e.title='ALU · '+(op?'
  drillStack=[e];$('#drillOverlay').classList.add('show');renderDrill();}
 function openControlDrill(){const e=makeChipSim('control');e.title='控制 FSM';e.inputFn=()=>({clk:(Math.floor(e.sim.t/20)%2)});
  drillStack=[e];$('#drillOverlay').classList.add('show');renderDrill();}
-function openComputerDrill(){const lv=LEVELS[curLevel];if(!lv.program){toast('进一个编程关才能透视整机');return;}
+function openComputerDrill(){const lv=curLv();if(!lv.program){toast('进一个编程关才能透视整机');return;}
  if(!hwMachine)hwBuild();$('#computerOverlay').classList.add('show');renderComputer();}
 function closeComputer(){$('#computerOverlay').classList.remove('show');}
 function renderComputer(){const el=$('#computerModules');if(!el)return;const m=hwMachine;if(!m){el.innerHTML='';return;}
- const lv=LEVELS[curLevel];const keys=Object.keys(HRM_OPS);const ir=m.irVal();const op=ir&15,arg=ir>>4;const pc=m.pcVal();
+ const lv=curLv();const keys=Object.keys(HRM_OPS);const ir=m.irVal();const op=ir&15,arg=ir>>4;const pc=m.pcVal();
  const romw=(m.words&&m.words[pc]!==undefined)?m.words[pc]:0;
  const mods=[
   {t:'控制 FSM',v:m.phase(),sub:'时钟打拍 · 取指/执行轮流',drill:()=>openControlDrill()},
@@ -2104,16 +2157,16 @@ function buildMachine(prog,input,memSize){
   outValidVal:()=>byId[outValid].out.y>=0.5,halted:()=>byId[haltF].out.y>=0.5};
 }
 let hwMachine=null,hwOut=[],hwPrevOut=false;
-function hwBuild(){const lv=LEVELS[curLevel];if(!lv.program)return null;hwMachine=buildMachine(hrmProg,lv.program.input,lv.program.mem);hwOut=[];hwPrevOut=false;return hwMachine;}
+function hwBuild(){const lv=curLv();if(!lv.program)return null;hwMachine=buildMachine(hrmProg,lv.program.input,lv.program.mem);hwOut=[];hwPrevOut=false;return hwMachine;}
 function hwTickN(n){if(!hwMachine)return;for(let i=0;i<n;i++){hwMachine.sim.tick();const ov=hwMachine.outValidVal();if(ov&&!hwPrevOut)hwOut.push(hwMachine.accVal());hwPrevOut=ov;if(hwMachine.halted())break;}}
-function hwRunFull(){const lv=LEVELS[curLevel];if(!lv.program)return;hwBuild();let guard=0;while(!hwMachine.halted()&&guard<20000){hwTickN(8);guard+=8;}
+function hwRunFull(){const lv=curLv();if(!lv.program)return;hwBuild();let guard=0;while(!hwMachine.halted()&&guard<20000){hwTickN(8);guard+=8;}
  hrmResult={out:hwOut.slice(),mem:hwMachine.mem.slice(0,lv.program.mem).map((_,k)=>hwMachine.memVal(k)),acc:hwMachine.accVal(),halted:true,steps:guard/8};
  renderMachine();renderHwState();
  const st=$('#matchStatus');const ok=JSON.stringify(hrmResult.out)===JSON.stringify(lv.program.expect);
  if(st){st.className='match-status '+(ok?'pass':'fail');st.textContent=ok?'硬件电路运行通过！输出 '+hrmResult.out.join(','):'硬件输出 ['+hrmResult.out.join(',')+'] ≠ 期望 ['+lv.program.expect.join(',')+']';}
- if(ok&&!passed){passed=true;solved[curLevel]=true;onPass();}}
+ if(ok&&!passed){passed=true;if(!practiceActive)solved[curLevel]=true;onPass();}}
 function hwStepOne(){if(!hwMachine||hwMachine.halted())hwBuild();if(!hwMachine)return;hwTickN(8);renderHwState();renderMachine();}
-function renderHwState(){const el=$('#hwPanel');if(!el)return;const lv=LEVELS[curLevel];if(!lv.program){el.innerHTML='';return;}
+function renderHwState(){const el=$('#hwPanel');if(!el)return;const lv=curLv();if(!lv.program){el.innerHTML='';return;}
  if(!hwMachine){el.innerHTML='<div class="hrm-hint">点「⚡硬件运行」让真实电路跑起来，或「硬件单步」一拍一拍看</div>';return;}
  const m=hwMachine;const keys=Object.keys(HRM_OPS);const op=m.irVal()&15;
  let h='<div class="hw-state">';
@@ -2176,7 +2229,7 @@ async function uploadWork(){const nodes=graph.nodes.map(n=>({id:n.id,type:n.type
  const name=(prompt('作品名称（必填）','我的电路')||'').trim();if(!name)return;
  const author=(prompt('作者署名','匿名玩家')||'').trim()||'匿名';
  const desc=(prompt('一句话描述（可选）','')||'').trim();
- const lv=LEVELS[curLevel];
+ const lv=curLv();
  try{await worksFetch('/works',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,author,desc,level:lv?lv.name:'',graph:{nodes,wires}})});toast('已上传「'+name+'」到作品广场！');if($('#worksOverlay').classList.contains('show'))loadWorks();}
  catch(e){toast('上传失败：'+e.message);}}
 $('#worksBtn').addEventListener('click',openGallery);
@@ -2277,7 +2330,7 @@ function renderTut(){
 }
 function tutOnLevel(i){if(tutActive)pauseTut();}
 window.addEventListener('resize',()=>{if(tutActive)renderTut();});
-$('#tutBtn').addEventListener('click',()=>{try{localStorage.removeItem(TUT_LS);}catch(e){}if(curLevel!==0)loadLevel(0);tutActive=true;tutStep=0;$('#goalOverlay').classList.remove('show');renderTut();});
+$('#tutBtn').addEventListener('click',()=>{try{localStorage.removeItem(PRAC_LS);}catch(e){}loadPractice();});
 
 /* ===== 分层提示（目标→思路→元件→参考接法）===== */
 let hintLevel=0;
@@ -2289,12 +2342,12 @@ function buildHints(lv){const m=hintLabels(lv);const sn=(lv.solution&&lv.solutio
   '<div class="hint-lv">第 2 层 · 思路</div>'+lv.desc,
   '<div class="hint-lv">第 3 层 · 需要的元件</div>'+comps+'。<br><br>从底部元件栏点击放置，再连线。',
   '<div class="hint-lv">第 4 层 · 参考接法（示意图）</div><div class="hint-wiring">'+wiring+'</div><div class="hint-note">先自己试，实在卡住再照此连线。</div>'];}
-function renderHint(){const lv=LEVELS[curLevel];const hs=buildHints(lv);$('#hintBody').innerHTML=hs.slice(0,hintLevel+1).join('<hr class="hint-hr">');$('#hintMore').textContent=hintLevel>=hs.length-1?'已是最具体 · 收起':'更具体一点 ›';}
+function renderHint(){const lv=curLv();const hs=buildHints(lv);$('#hintBody').innerHTML=hs.slice(0,hintLevel+1).join('<hr class="hint-hr">');$('#hintMore').textContent=hintLevel>=hs.length-1?'已是最具体 · 收起':'更具体一点 ›';}
 function openHint(){hintLevel=0;$('#hintOverlay').classList.add('show');renderHint();}
 $('#hintBtn').addEventListener('click',openHint);
 $('#hintClose').addEventListener('click',()=>$('#hintOverlay').classList.remove('show'));
 $('#hintOverlay').addEventListener('click',e=>{if(e.target===$('#hintOverlay'))$('#hintOverlay').classList.remove('show');});
-$('#hintMore').addEventListener('click',()=>{const hs=buildHints(LEVELS[curLevel]);if(hintLevel>=hs.length-1){$('#hintOverlay').classList.remove('show');}else{hintLevel++;renderHint();}});
+$('#hintMore').addEventListener('click',()=>{const hs=buildHints(curLv());if(hintLevel>=hs.length-1){$('#hintOverlay').classList.remove('show');}else{hintLevel++;renderHint();}});
 function updateToolbarProgressive(){const adv=curLevel>=8;document.querySelectorAll('.adv').forEach(el=>{el.style.display=adv?'':'none';});}
 /* ===== 撤销 / 重做 ===== */
 function graphSnap(){return JSON.stringify({nodes:graph.nodes.map(nn=>({id:nn.id,type:nn.type,x:nn.x,y:nn.y,params:nn.params,label:nn.label,fixed:nn.fixed})),wires:graph.wires.map(w=>({from:{node:w.from.node,port:w.from.port},to:{node:w.to.node,port:w.to.port}}))});}
@@ -2304,7 +2357,7 @@ function undo(){if(!undoStack.length){toast('没有可撤销的操作');return;}
 function redo(){if(!redoStack.length){toast('没有可重做的操作');return;}undoStack.push(graphSnap());restoreSnap(redoStack.pop());toast('已重做');}
 $('#undoBtn').addEventListener('click',undo);
 $('#redoBtn').addEventListener('click',redo);
-window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},get autoInput(){return autoInput;},set autoInput(v){autoInput=v;autoTick=0;syncAutoBtn();},get coveredVec(){return coveredVec;},get labCheck(){return labCheck;},get undoStack(){return undoStack;},get redoStack(){return redoStack;},requiredVectors,loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,rebuildSim,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;},CHIPS,openDrill,drillInto,drillTo,closeDrill,get drillStack(){return drillStack;},hrmStep,openRegDrill,openPcDrill,openAluDrill,get hrmExec(){return hrmExec;},renderMachine,buildMachine,hwRunFull,hwStepOne,get hwMachine(){return hwMachine;},get hwOut(){return hwOut;},renderHwState,openComputerDrill,renderComputer,openControlDrill,closeComputer,digitSVG,gameSVG,gameCap};
+window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},get autoInput(){return autoInput;},set autoInput(v){autoInput=v;autoTick=0;syncAutoBtn();},get coveredVec(){return coveredVec;},get labCheck(){return labCheck;},get undoStack(){return undoStack;},get redoStack(){return redoStack;},get practiceActive(){return practiceActive;},get practiceStep(){return practiceStep;},loadPractice,exitPractice,resetPractice,practiceComplete,renderPractice,requiredVectors,loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,rebuildSim,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;},CHIPS,openDrill,drillInto,drillTo,closeDrill,get drillStack(){return drillStack;},hrmStep,openRegDrill,openPcDrill,openAluDrill,get hrmExec(){return hrmExec;},renderMachine,buildMachine,hwRunFull,hwStepOne,get hwMachine(){return hwMachine;},get hwOut(){return hwOut;},renderHwState,openComputerDrill,renderComputer,openControlDrill,closeComputer,digitSVG,gameSVG,gameCap};
 Object.assign(window.__lab,{openGallery,closeGallery,loadWorks,uploadWork,copyWork,loadWorkGraph,worksFetch,WORKS_API});
 Object.assign(window.__lab,{getBp,detectBpIO,bpChipDef,placeBpChip,saveCustom,renderMyBlueprints,rebuildSim,renderAll,nodeById,deleteWire,deleteNode,undo,redo,pushUndo,clearAttempt,checkEpisode});
 Object.defineProperty(window.__lab,'customBlueprints',{get(){return customBlueprints;},configurable:true});

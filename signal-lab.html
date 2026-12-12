@@ -407,6 +407,9 @@ body.practice .output-panel{display:flex;flex-direction:column;justify-content:c
  body.practice .output-panel{position:fixed;top:auto;bottom:96px;right:8px;left:auto;width:auto;height:auto;transform:none;box-shadow:none;background:transparent;padding:0}
  body.practice .input-panel{display:none!important}
 }
+.diag-chip.bad{background:#f6d9d0;border-color:#e99079;color:#8f3a22}
+.port.err-hint{animation:errpulse 1.1s ease-in-out infinite}
+@keyframes errpulse{0%,100%{box-shadow:0 0 0 0 #e9907900}50%{box-shadow:0 0 0 8px #e99079aa}}
 </style>
 </head>
 <body>
@@ -1324,7 +1327,7 @@ let graph={nodes:[],wires:[]},sim=null,uid=0;
 let running=true,speed=1,selectedNode=null,selectedWire=null,pendingWire=null,mouseWorld={x:0,y:0};
 let tutActive=false,tutStep=0;
 let autoInput=false,autoAcc=0,autoStep=0;
-let coveredVec=new Set(),vecMatch=[],autoTick=0;
+let coveredVec=new Set(),vecMatch=[],vecFail=[],autoTick=0,errCursor=null,histStartTick=0;
 let traces=new Map(),wireSamples=[],drag=null,rafId=0,lastTs=0,acc=0;
 let matchStreak=0,passed=false,requiredHist=[],actualHist=[];
 let labCheck={last:0,age:0,seen:new Set(),error:''}; // 时序题专用验收状态（verify:startup120/edges6）
@@ -1361,7 +1364,7 @@ function loadLevel(i){curLevel=i;const lv=practiceActive?PRACTICE:LEVELS[i];uid=
  if(!lv.interactive&&!lv.requiredArr&&!lv.program&&!lv.control)lv.requiredArr=computeRequired(lv);
  selectedNode=selectedWire=pendingWire=null;matchStreak=0;passed=false;requiredHist=[];actualHist=[];
  rebuildSim();renderPalette();renderAll();updateLevelInfo();renderInputNote();
- autoInput=false;autoAcc=0;autoStep=0;coveredVec=new Set();vecMatch=[];autoTick=0;syncAutoBtn();
+ autoInput=false;autoAcc=0;autoStep=0;coveredVec=new Set();vecMatch=[];vecFail=[];autoTick=0;errCursor=null;histStartTick=0;syncAutoBtn();
  if(lv.program){enterProgramMode();}else{exitProgramMode();}
  $('#winBanner').classList.remove('show');$('#nextLevel').disabled=!solved[i];$('#bpOverlay').classList.remove('show');
  document.querySelector('.node.tgt-dot')?.classList.remove('passed');
@@ -1392,7 +1395,7 @@ function renderInputNote(){
 }
 function showGoalModal(lv){$('#gcTopic').textContent=(lv.topic||'')+' · 本关目标';$('#gcName').textContent=lv.name;
  $('#gcStory').textContent=lv.story||'';$('#gcDesc').textContent=lv.desc||'';$('#goalOverlay').classList.add('show');}
-function clearAttempt(){labCheck={last:0,age:0,seen:new Set(),error:''};coveredVec=new Set();vecMatch=[];autoTick=0;passed=false;matchStreak=0;
+function clearAttempt(){labCheck={last:0,age:0,seen:new Set(),error:''};coveredVec=new Set();vecMatch=[];vecFail=[];autoTick=0;errCursor=null;histStartTick=0;passed=false;matchStreak=0;
  $('#winBanner').classList.remove('show');document.querySelector('.node.tgt-dot')?.classList.remove('passed');
  const bar=$('#matchBar');if(bar)bar.style.width='0%';const st=$('#matchStatus');if(st){st.textContent='等待验证';st.className='match-status wait';}}
 function checkEpisode(lv,snap,act,req,connected,tol){const s=labCheck,bar=$('#matchBar'),status=$('#matchStatus');
@@ -1437,27 +1440,29 @@ function acceptanceTick(snap){const lv=curLv();
  if(lv.program)return;
  if(lv.control){const pos=snap.values.plant?.y??0;const sp=lv.control.setpoint,tol=lv.control.tol;
   if(Math.abs(pos-sp)<tol)matchStreak++;else matchStreak=0;
-  requiredHist.push(sp);actualHist.push(pos);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();}
+  requiredHist.push(sp);actualHist.push(pos);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();histStartTick++;}
   if(!passed&&matchStreak>=lv.window){passed=true;if(!practiceActive)solved[curLevel]=true;onPass();}
   updateGoalPanelControl(pos,sp,tol);return;}
  const connected=graph.wires.some(w=>w.to.node==='goal');
  const act=connected?(snap.values.goal?.y??0):0;
- if(lv.free){if(refSim)refSim.tick();requiredHist.push(0);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();}updateGoalPanelFree();return;}
+ if(lv.free){if(refSim)refSim.tick();requiredHist.push(0);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();histStartTick++;}updateGoalPanelFree();return;}
  const tol=lv.tol||((goalBits()>1)?0.5:0.02);
  let req;
  if(lv.interactive){
   if(refSim){const rs=refSim.tick();req=rs.values.goal?.y??0;}else req=act;
-  if(lv.verify==='edges6'){requiredHist.push(req);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();}return checkEpisode(lv,snap,act,req,connected,tol);}
+  if(lv.verify==='edges6'){requiredHist.push(req);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();histStartTick++;}return checkEpisode(lv,snap,act,req,connected,tol);}
   const vecs=requiredVectors(lv),ids=lv._vecIds;
   const cur=ids.map(id=>{const s=interactiveState[id];return s?(('on' in s)?(s.on?1:0):(s.pulse>0?1:0)):0;});const ck=cur.join('');
-  if(connected&&Math.abs(act-req)<tol){matchStreak++;const vi=vecs.findIndex(v=>v.join('')===ck);if(vi>=0){vecMatch[vi]=(vecMatch[vi]||0)+1;if(vecMatch[vi]>=4)coveredVec.add(vi);}}else matchStreak=0;
-  requiredHist.push(req);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();}
+  const vi=vecs.findIndex(v=>v.join('')===ck);const match=connected&&Math.abs(act-req)<tol;
+  if(match){matchStreak++;if(vi>=0){vecMatch[vi]=(vecMatch[vi]||0)+1;if(vecMatch[vi]>=4){coveredVec.add(vi);vecFail[vi]=false;}}}
+  else{matchStreak=0;if(connected){if(vi>=0&&!coveredVec.has(vi))vecFail[vi]=true;if(errCursor===null)errCursor={t:snap.t};}}
+  requiredHist.push(req);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();histStartTick++;}
   if(!passed&&coveredVec.size>=vecs.length){passed=true;if(!practiceActive)solved[curLevel]=true;onPass();}
   updateGoalPanel(connected);return;}
  const ri=snap.t-1,A=lv.requiredArr;req=ri<A.length?A[ri]:(lv.reqPeriod?A[A.length-lv.reqPeriod+((ri-A.length)%lv.reqPeriod)]:A[A.length-1]);
- if(lv.verify==='startup120'){requiredHist.push(req);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();}return checkEpisode(lv,snap,act,req,connected,tol);}
- if(connected&&Math.abs(act-req)<tol)matchStreak++;else matchStreak=0;
- requiredHist.push(req);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();}
+ if(lv.verify==='startup120'){requiredHist.push(req);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();histStartTick++;}return checkEpisode(lv,snap,act,req,connected,tol);}
+ if(connected&&Math.abs(act-req)<tol)matchStreak++;else{matchStreak=0;if(connected&&errCursor===null)errCursor={t:snap.t};}
+ requiredHist.push(req);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();histStartTick++;}
  if(!passed&&matchStreak>=lv.window){passed=true;if(!practiceActive)solved[curLevel]=true;onPass();}
  updateGoalPanel(connected);}
 function goalBits(){const g=nodeById('goal');return g?(g.params.bits||1):1;}
@@ -1493,10 +1498,13 @@ function renderDiag(){const box=$('#diagBox');if(!box)return;const lv=curLv();le
  if(lv.free||lv.program||lv.control){html='';}
  else if(lv.verify){html=labCheck.error?'<div class="diag-hint bad">'+labCheck.error+'</div>':'<div class="diag-hint">'+(lv.verify==='startup120'?'从通电起逐拍核对完整波形（含初始与上升过程），首个误差会停留在此。':'对开关的开、关两次跳变分别计时，输出须准确延迟 6 拍。')+'</div>';}
  else if(lv.interactive){const vecs=requiredVectors(lv),ids=lv._vecIds;
-  const chips=vecs.map((v,vi)=>{const cov=coveredVec.has(vi);const label=ids.map((id,k)=>{const nn=nodeById(id);return (nn&&nn.label||id)+'='+v[k];}).join(' ');return '<span class="diag-chip '+(cov?'ok':'pend')+'" data-vi="'+vi+'">'+label+' '+(cov?'✓':'…')+'</span>';}).join('');
+  const chips=vecs.map((v,vi)=>{const cov=coveredVec.has(vi),fail=vecFail[vi];const label=ids.map((id,k)=>{const nn=nodeById(id);return (nn&&nn.label||id)+'='+v[k];}).join(' ');const st=cov?'ok':fail?'bad':'pend',mark=cov?'✓ 通过':fail?'✗ 失败':'… 未测';return '<span class="diag-chip '+st+'" data-vi="'+vi+'" title="点击回放该输入组合">'+label+' · '+mark+'</span>';}).join('');
   html='<div class="diag-title">输入状态验收 · 点一项回放对比</div><div class="diag-chips">'+chips+'</div>';}
  if(html!==diagSig){box.innerHTML=html;diagSig=html;}}
-$('#diagBox').addEventListener('click',e=>{const ch=e.target.closest('.diag-chip');if(!ch)return;const lv=curLv();const vecs=requiredVectors(lv),ids=lv._vecIds;const v=vecs[+ch.dataset.vi];if(!v)return;autoInput=false;syncAutoBtn();ids.forEach((id,k)=>{const s=interactiveState[id];if(!s)return;if('on' in s)s.on=v[k]===1;else s.pulse=v[k]===1?6:0;});toast('回放输入：'+ids.map((id,k)=>{const nn=nodeById(id);return (nn&&nn.label||id)+'='+v[k];}).join(' ')+'（看右栏目标vs实际）');});
+$('#diagBox').addEventListener('click',e=>{const ch=e.target.closest('.diag-chip');if(!ch)return;const lv=curLv();const vecs=requiredVectors(lv),ids=lv._vecIds;const v=vecs[+ch.dataset.vi];if(!v)return;autoInput=false;syncAutoBtn();ids.forEach((id,k)=>{const s=interactiveState[id];if(!s)return;if('on' in s)s.on=v[k]===1;else s.pulse=v[k]===1?6:0;});
+ nodesEl.querySelectorAll('.port.err-hint').forEach(p=>p.classList.remove('err-hint'));
+ const fail=vecFail[+ch.dataset.vi];if(fail){nodesEl.querySelector('.port[data-node="goal"][data-dir="in"]')?.classList.add('err-hint');toast('回放输入：'+ids.map((id,k)=>{const nn=nodeById(id);return (nn&&nn.label||id)+'='+v[k];}).join(' ')+' · 该组合未通过，出错端口已高亮（只切换输入，不改输出）');}
+ else{toast('回放输入：'+ids.map((id,k)=>{const nn=nodeById(id);return (nn&&nn.label||id)+'='+v[k];}).join(' ')+'（看右栏目标vs实际）');}});
 function updateGoalPanel(connected){const lv=curLv();const st=$('#matchStatus'),bar=$('#matchBar');renderDiag();
  if(lv.interactive){const vecs=requiredVectors(lv);const cov=coveredVec.size,tot=vecs.length;const pct=tot?Math.min(100,Math.round(cov/tot*100)):0;bar.style.width=pct+'%';
   if(passed){st.className='match-status ok';st.textContent='✓ 达标！全部 '+tot+' 个输入状态都符合';}
@@ -1570,7 +1578,11 @@ function scopeGrid(ctx,w,h,padL,padR,padT,padB,pw,ph){ctx.fillStyle='#fffdf4';ct
 function scopeLine(ctx,data,color,dash,w,padL,padR,padT,padB,pw,ph){const n=data.length;if(!n)return;ctx.strokeStyle=color;ctx.lineWidth=2;ctx.setLineDash(dash);ctx.beginPath();let first=true;const start=Math.max(0,n-WINDOW);
  for(let i=start;i<n;i++){const x=padL+pw*(1-(n-1-i)/WINDOW);const y=padT+ph*(1-clamp(data[i]));if(first){ctx.moveTo(x,y);first=false;}else ctx.lineTo(x,y);}ctx.stroke();ctx.setLineDash([]);}
 function drawGoalScope(){if(!setupScope(goalScope,gctx))return;const w=goalScope.clientWidth,h=goalScope.clientHeight,padL=22,padR=8,padT=10,padB=12,pw=w-padL-padR,ph=h-padT-padB;
- scopeGrid(gctx,w,h,padL,padR,padT,padB,pw,ph);scopeLine(gctx,requiredHist,'#e99079',[5,4],w,padL,padR,padT,padB,pw,ph);scopeLine(gctx,actualHist,'#416c55',[],w,padL,padR,padT,padB,pw,ph);}
+ scopeGrid(gctx,w,h,padL,padR,padT,padB,pw,ph);scopeLine(gctx,requiredHist,'#e99079',[5,4],w,padL,padR,padT,padB,pw,ph);scopeLine(gctx,actualHist,'#416c55',[],w,padL,padR,padT,padB,pw,ph);
+ if(errCursor&&requiredHist.length){const nn=requiredHist.length,idx=errCursor.t-histStartTick,rel=nn-1-idx,tw=pw/WINDOW,x=rel>WINDOW?padL:padL+pw*(1-Math.max(0,rel)/WINDOW),x0=Math.max(padL,x-12*tw),x1=Math.min(padL+pw,x+12*tw);
+  gctx.fillStyle='#e9907924';gctx.fillRect(x0,padT,Math.max(2,x1-x0),ph);
+  gctx.strokeStyle='#e99079';gctx.lineWidth=1.6;gctx.beginPath();gctx.moveTo(x,padT);gctx.lineTo(x,padT+ph);gctx.stroke();
+  gctx.fillStyle='#c9603f';gctx.font='10px sans-serif';const left=x>w-74;gctx.textAlign=left?'right':'left';gctx.fillText('首个误差 第'+errCursor.t+'拍',x+(left?-4:4),padT+10);}}
 function drawInputScope(){if(!setupScope(inputScope,ictx))return;const w=inputScope.clientWidth,h=inputScope.clientHeight,padL=22,padR=8,padT=10,padB=12,pw=w-padL-padR,ph=h-padT-padB;
  scopeGrid(ictx,w,h,padL,padR,padT,padB,pw,ph);const srcs=graph.nodes.filter(n=>n.type==='source'||isInteractiveNode(n.type));
  if(!srcs.length){ictx.fillStyle='#b3a988';ictx.font='11px sans-serif';ictx.textAlign='center';ictx.fillText('无信号源',w/2,h/2);return;}
@@ -2357,7 +2369,7 @@ function undo(){if(!undoStack.length){toast('没有可撤销的操作');return;}
 function redo(){if(!redoStack.length){toast('没有可重做的操作');return;}undoStack.push(graphSnap());restoreSnap(redoStack.pop());toast('已重做');}
 $('#undoBtn').addEventListener('click',undo);
 $('#redoBtn').addEventListener('click',redo);
-window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},get autoInput(){return autoInput;},set autoInput(v){autoInput=v;autoTick=0;syncAutoBtn();},get coveredVec(){return coveredVec;},get labCheck(){return labCheck;},get undoStack(){return undoStack;},get redoStack(){return redoStack;},get practiceActive(){return practiceActive;},get practiceStep(){return practiceStep;},loadPractice,exitPractice,resetPractice,practiceComplete,renderPractice,requiredVectors,loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,rebuildSim,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;},CHIPS,openDrill,drillInto,drillTo,closeDrill,get drillStack(){return drillStack;},hrmStep,openRegDrill,openPcDrill,openAluDrill,get hrmExec(){return hrmExec;},renderMachine,buildMachine,hwRunFull,hwStepOne,get hwMachine(){return hwMachine;},get hwOut(){return hwOut;},renderHwState,openComputerDrill,renderComputer,openControlDrill,closeComputer,digitSVG,gameSVG,gameCap};
+window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},get autoInput(){return autoInput;},set autoInput(v){autoInput=v;autoTick=0;syncAutoBtn();},get coveredVec(){return coveredVec;},get labCheck(){return labCheck;},get undoStack(){return undoStack;},get redoStack(){return redoStack;},get practiceActive(){return practiceActive;},get practiceStep(){return practiceStep;},get errCursor(){return errCursor;},get vecFail(){return vecFail;},loadPractice,exitPractice,resetPractice,practiceComplete,renderPractice,requiredVectors,loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,rebuildSim,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;},CHIPS,openDrill,drillInto,drillTo,closeDrill,get drillStack(){return drillStack;},hrmStep,openRegDrill,openPcDrill,openAluDrill,get hrmExec(){return hrmExec;},renderMachine,buildMachine,hwRunFull,hwStepOne,get hwMachine(){return hwMachine;},get hwOut(){return hwOut;},renderHwState,openComputerDrill,renderComputer,openControlDrill,closeComputer,digitSVG,gameSVG,gameCap};
 Object.assign(window.__lab,{openGallery,closeGallery,loadWorks,uploadWork,copyWork,loadWorkGraph,worksFetch,WORKS_API});
 Object.assign(window.__lab,{getBp,detectBpIO,bpChipDef,placeBpChip,saveCustom,renderMyBlueprints,rebuildSim,renderAll,nodeById,deleteWire,deleteNode,undo,redo,pushUndo,clearAttempt,checkEpisode});
 Object.defineProperty(window.__lab,'customBlueprints',{get(){return customBlueprints;},configurable:true});
