@@ -6,11 +6,13 @@
 <title>矩阵工坊 · MATRIX LAB</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230e1420'/><rect x='6' y='6' width='7' height='7' fill='%23ff5a5a'/><rect x='13' y='13' width='7' height='7' fill='%23ffd166'/><rect x='20' y='20' width='7' height='7' fill='%235ec8ff'/></svg>">
 <style>
-  :root{ --bg:#0e1420; --ink:#e8eef7; --ink2:#9fb0c8; --line:#243247; --card:#161f30; --acc:#5ec8ff; --good:#6ee7a8; --bad:#ff7a7a; --warn:#ffd166; }
+  :root{ --bg:#0e1420; --ink:#e8eef7; --ink2:#9fb0c8; --line:#243247; --card:#161f30; --acc:#5ec8ff; --good:#6ee7a8; --bad:#ff7a7a; --warn:#ffd166; --slot:#1d2940; }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden;user-select:none}
-  #cv{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
+  #cv{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:default}
   .panel{position:fixed;background:rgba(22,31,48,.92);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(6px);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+  kbd{background:#0f1726;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--ink);font-family:inherit;font-size:10px}
+  /* 左上：订单（当前关卡） */
   #order{top:14px;left:14px;width:300px;padding:14px}
   #order h1{margin:0 0 2px;font-size:16px;letter-spacing:.5px}
   #order .sub{color:var(--ink2);font-size:12px;margin-bottom:10px}
@@ -22,16 +24,17 @@
   #order .prog{margin-top:6px;height:6px;background:#0a0f18;border-radius:3px;overflow:hidden}
   #order .prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .15s}
   #order .hint{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--ink2);font-size:12px}
-  #palette{left:50%;bottom:16px;transform:translateX(-50%);padding:8px;display:flex;gap:6px}
-  #palette button{background:#1d2940;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px}
-  #palette button .ic{font-size:18px;line-height:1}
-  #palette button.on{background:#24476b;border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
-  #palette button:hover{background:#22324e}
-  #top{top:14px;right:14px;padding:10px 12px;display:flex;gap:8px;align-items:center}
-  #top button{background:#1d2940;color:var(--ink2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}
-  #top button:hover{color:var(--ink);background:#22324e}
-  #parts{top:62px;right:14px;width:230px;padding:10px 12px}
-  #parts .ph{font-size:13px;color:var(--ink);margin-bottom:8px;font-weight:600}
+  #order .foot{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--ink2)}
+  #order .foot button{background:#1d2940;color:var(--ink2);border:1px solid var(--line);border-radius:6px;padding:4px 9px;font:inherit;cursor:pointer}
+  #order .foot button:hover{color:var(--ink);background:#22324e}
+  /* 右上：小地图 */
+  #mini{top:14px;right:14px;padding:8px}
+  #mini canvas{display:block;background:#0a0f18;border:1px solid var(--line);border-radius:6px;cursor:crosshair}
+  #mini .cap{margin-top:6px;font-size:11px;color:var(--ink2);display:flex;justify-content:space-between;gap:8px}
+  /* 右上（小地图下方）：蓝图库 */
+  #parts{top:240px;right:14px;width:230px;padding:10px 12px}
+  #parts.hide{display:none}
+  #parts .ph{font-size:13px;color:var(--ink);margin-bottom:8px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
   #parts .row{display:flex;gap:6px;margin-bottom:8px}
   #parts input{flex:1;min-width:0;background:#0f1726;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 7px;font:inherit}
   #parts button{background:#1d2940;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 9px;font:inherit;cursor:pointer;white-space:nowrap}
@@ -41,17 +44,37 @@
   #bpList button{text-align:left;white-space:normal}
   #bpList button.on{background:#24476b;border-color:var(--acc)}
   #parts .tip2{margin-top:8px;font-size:11px;color:var(--ink2);line-height:1.4}
-  #toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);padding:12px 18px;border-radius:10px;background:rgba(18,40,30,.95);border:1px solid var(--good);color:var(--good);font-size:15px;opacity:0;pointer-events:none;transition:opacity .3s}
+  /* 底部：快捷栏 */
+  #hotbar{left:50%;bottom:14px;transform:translateX(-50%);padding:6px;display:flex;gap:5px}
+  #hotbar .slot{position:relative;width:58px;height:58px;background:var(--slot);border:1.5px solid var(--line);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;padding-top:3px}
+  #hotbar .slot:hover{background:#22324e;border-color:#3a4d6b}
+  #hotbar .slot.on{background:#24476b;border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+  #hotbar .slot.locked{opacity:.42;cursor:not-allowed}
+  #hotbar .slot.empty{opacity:.3;cursor:default}
+  #hotbar .slot .ic{font-size:20px;line-height:1}
+  #hotbar .slot .nm{font-size:10px;color:var(--ink2);white-space:nowrap;max-width:54px;overflow:hidden;text-overflow:ellipsis}
+  #hotbar .slot .key{position:absolute;top:2px;left:5px;font-size:9px;color:var(--ink2);font-weight:700}
+  #hotbar .slot .lock{position:absolute;top:2px;right:4px;font-size:10px}
+  /* 悬停提示 */
+  #tipbox{position:fixed;pointer-events:none;z-index:20;max-width:270px;padding:9px 11px;border-radius:8px;background:rgba(10,15,24,.96);border:1px solid var(--acc);box-shadow:0 6px 20px rgba(0,0,0,.5);font-size:12px;line-height:1.5;display:none}
+  #tipbox h4{margin:0 0 3px;font-size:13px;color:var(--ink)}
+  #tipbox .d{color:var(--ink2);margin-bottom:5px}
+  #tipbox .ports{color:var(--ink2);font-size:11px}
+  #tipbox .ports b{color:var(--ink)}
+  #tipbox .warn{color:var(--warn)}
+  /* 左下：操作说明 */
+  #help{left:14px;bottom:14px;padding:9px 12px;font-size:11px;color:var(--ink2);line-height:1.65;max-width:262px}
+  #help b{color:var(--ink)}
+  #help.hide{display:none}
+  #toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);padding:12px 18px;border-radius:10px;background:rgba(18,40,30,.95);border:1px solid var(--good);color:var(--good);font-size:15px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:15}
   #toast.show{opacity:1}
-  #tip{position:fixed;left:14px;bottom:16px;color:var(--ink2);font-size:12px;pointer-events:none}
-  #tip b{color:var(--ink)}
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
 
 <div id="order" class="panel">
-  <h1>矩阵灯控工坊</h1>
+  <h1>矩阵工坊</h1>
   <div class="sub" id="lv">关卡 1</div>
   <div class="tgt">
     <canvas id="tgtCv" width="96" height="96"></canvas>
@@ -62,26 +85,37 @@
   <div class="st no" id="st">等待电路…</div>
   <div class="prog"><i id="progBar"></i></div>
   <div class="hint" id="hint"></div>
+  <div class="foot"><span id="world"></span><button id="btnReset">重置工厂</button></div>
 </div>
 
-<div id="top" class="panel">
-  <span id="world" style="color:var(--ink2);font-size:12px"></span>
-  <button id="btnReset">重置工厂</button>
+<div id="mini" class="panel">
+  <canvas id="miniCv" width="168" height="168"></canvas>
+  <div class="cap"><span id="miniPos"></span><span id="miniZoom"></span></div>
 </div>
 
 <div id="parts" class="panel">
-  <div class="ph">零件盒</div>
+  <div class="ph"><span>蓝图库</span><kbd>B</kbd></div>
   <div class="row">
-    <input id="bpName" placeholder="部件名" maxlength="12">
+    <input id="bpName" placeholder="蓝图名" maxlength="12">
     <button id="btnSaveBp">存为蓝图</button>
   </div>
   <div id="bpList"></div>
-  <div class="tip2">Shift+点击或 Shift+拖框选中一组元件 → 存为蓝图 → 之后可直接当元件用</div>
+  <div class="tip2">Shift+点击 / Shift+拖框 选中一组元件 → 存为蓝图 → 之后可直接当元件用</div>
 </div>
 
-<div id="palette" class="panel"></div>
+<div id="hotbar" class="panel"></div>
+
+<div id="help" class="panel">
+  <b>操作</b><br>
+  <kbd>1</kbd>–<kbd>0</kbd> 选物品 · <kbd>Q</kbd> 吸管/放下 · <kbd>R</kbd> 旋转<br>
+  左键放置 · 左键拖端口连线 · 右键拆除<br>
+  <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 中键 平移 · 滚轮缩放<br>
+  <kbd>Shift</kbd> 多选 · <kbd>Alt</kbd> 看信号值 · <kbd>B</kbd> 蓝图库<br>
+  双击调色器/延时器换参数 · <kbd>H</kbd> 收起本框
+</div>
+
+<div id="tipbox"></div>
 <div id="toast"></div>
-<div id="tip">拖动空白处平移 · 滚轮缩放 · 从<b>输出点</b>拖到<b>输入点</b>连线 · 选中后 <b>Delete</b> 删除</div>
 
 <script>
 'use strict';
@@ -113,14 +147,16 @@ const STARTER = [
 
 /* ============ 元件定义 ============ */
 const DEFS = {
-  miner: { name:'采矿器', ic:'⛏', in:[], out:['y'] },
-  cmp:   { name:'比较器', ic:'≥', in:['a','b'], out:['y'] },
-  sw:    { name:'开关',   ic:'⏻', in:['in','ctl'], out:['y'] },
-  mux:   { name:'选路器', ic:'⇄', in:['in0','in1','sel'], out:['y'] },
-  mem:   { name:'存储器', ic:'▣', in:['d','clk'], out:['q'] },
-  color: { name:'调色器', ic:'🎨', in:['en'], out:['r','g','b'] },
-  delay: { name:'延时器', ic:'⏱', in:['in'], out:['y'] },
+  miner: { name:'采矿器', ic:'⛏', in:[], out:['y'], desc:'必须放在矿区域上，输出该矿的波形（恒压 / 方波 / 正弦 / 锯齿 / 三角）。' },
+  cmp:   { name:'比较器', ic:'≥', in:['a','b'], out:['y'], desc:'a ≥ b 时输出 1，否则输出 0。' },
+  sw:    { name:'开关',   ic:'⏻', in:['in','ctl'], out:['y'], desc:'ctl ≥ 0.5 时把 in 原样传过去，否则输出 0（接上高电平就是与门）。' },
+  mux:   { name:'选路器', ic:'⇄', in:['in0','in1','sel'], out:['y'], desc:'sel ≥ 0.5 输出 in1，否则输出 in0（in0 接高、sel 接 q 就是反相器）。' },
+  mem:   { name:'存储器', ic:'▣', in:['d','clk'], out:['q'], desc:'D 触发器：clk 上升沿把 d 存进 q，其余时间保持。' },
+  color: { name:'调色器', ic:'🎨', in:['en'], out:['r','g','b'], desc:'en ≥ 0.5 时输出配置的颜色（R/G/B 三路），否则输出 0。双击换颜色。' },
+  delay: { name:'延时器', ic:'⏱', in:['in'], out:['y'], desc:'把输入延后 N 拍再输出。双击换 N。' },
 };
+/* 快捷栏里各元件的解锁关卡（order 索引），用于显示「通关第 N 关后解锁」 */
+const LOCK_AT = { mem:3, color:6, delay:6 };
 const PORT_LABEL = { a:'a', b:'b', in:'入', ctl:'控', in0:'0', in1:'1', sel:'选', y:'出', trig:'触发', d:'数', clk:'钟', q:'存', en:'启', r:'红', g:'绿', b:'蓝' };
 /* 调色器可选颜色（双击循环）；延时器可选拍数（双击循环） */
 const PALETTE = [[1,0,0],[0,1,0],[0,0,1],[1,1,0],[0,1,1],[1,0,1],[1,1,1],[1,0.5,0]];
@@ -160,11 +196,14 @@ let S = {
   t:0, seed:1, nodes:[], wires:[], cam:{x:0,y:0,z:1,tx:null,ty:null},
   cur:0, cleared:0, nextId:1, unlocks:{}, blueprints:[],
 };
-let tool = 'select';
+let held = null;      // 手持物品：null（空手）| {kind:'def', type} | {kind:'chip', bpId}
+let heldRot = 0;      // 手持物品的朝向 0..3
+let altMode = false;  // 按住 Alt 显示信号值
+const keysDown = new Set();
 let sel = null;
 let selSet = new Set();
 let drag = null;
-let mouse = {x:0,y:0,wx:0,wy:0};
+let mouse = {x:0,y:0,wx:0,wy:0,over:false};
 
 /* ============ 矿区域生成（按区块，随机） ============ */
 function hash2(x,y,s){ let h = (x*374761393 + y*668265263 + s*1442695041) | 0; h = (h ^ (h>>>13)) * 1274126177 | 0; return (h ^ (h>>>16)) >>> 0; }
@@ -235,8 +274,10 @@ function nodeBox(n){
     const ins = (n.ports||[]).filter(p=>p.dir==='in').length;
     const outs = (n.ports||[]).filter(p=>p.dir==='out').length;
     const cnt = Math.max(ins, outs, 1);
-    const h = Math.max(42, (cnt+1)*13);
-    return { x:n.cx*CELL + (CELL-42)/2, y:n.cy*CELL + (CELL-42)/2, w:42, h };
+    const vertical = ((n.rot||0) % 2) === 0;   // 端口在左右两侧 → 竖着排
+    const h = vertical ? Math.max(42, (cnt+1)*13) : 42;
+    const w = vertical ? 42 : Math.max(42, (cnt+1)*13);
+    return { x:n.cx*CELL + (CELL-w)/2, y:n.cy*CELL + (CELL-h)/2, w, h };
   }
   const d = DEFS[n.type];
   const x = n.cx*CELL + (CELL-42)/2, y = n.cy*CELL + (CELL-42)/2;
@@ -248,15 +289,22 @@ function portPos(n, port, dir){
     const pi = b.ports.find(q=>q.p===port);
     return { x:b.x, y:b.y + (pi?pi.y:0) };
   }
+  let list, idx;
   if (n.type==='chip'){
-    const list = (n.ports||[]).filter(p=>p.dir===dir);
-    const i = list.findIndex(p=>p.name===port), cnt = list.length;
-    return { x: dir==='in' ? b.x : b.x+b.w, y: b.y + b.h*(i+1)/(cnt+1) };
+    list = (n.ports||[]).filter(p=>p.dir===dir);
+    idx = list.findIndex(p=>p.name===port);
+  } else {
+    const d = DEFS[n.type];
+    list = dir==='in' ? d.in : d.out;
+    idx = list.indexOf(port);
   }
-  const d = DEFS[n.type];
-  const list = dir==='in' ? d.in : d.out;
-  const i = list.indexOf(port), cnt = list.length;
-  return { x: dir==='in' ? b.x : b.x+b.w, y: b.y + b.h*(i+1)/(cnt+1) };
+  const cnt = list.length || 1;
+  const frac = (idx+1)/(cnt+1);
+  const rot = n.rot||0;   // 0 输入在左 1 输入在上 2 输入在右 3 输入在下
+  if (rot===0) return { x: dir==='in' ? b.x : b.x+b.w, y: b.y + b.h*frac };
+  if (rot===2) return { x: dir==='in' ? b.x+b.w : b.x, y: b.y + b.h*frac };
+  if (rot===1) return { x: b.x + b.w*frac, y: dir==='in' ? b.y : b.y+b.h };
+  return { x: b.x + b.w*frac, y: dir==='in' ? b.y+b.h : b.y };
 }
 function allPorts(n){
   const res = [];
@@ -479,7 +527,7 @@ function onClear(idx){
     S.cur = ORDERS.length;
     toast('全部达标！'+(unlockMsg?('解锁：'+unlockMsg):''));
   }
-  refreshPalette(); refreshUI(); save();
+  refreshHotbar(); refreshUI(); save();
 }
 
 /* ============ 渲染 ============ */
@@ -545,12 +593,35 @@ function render(){
     ctx.fillStyle = 'rgba(94,200,255,.12)'; ctx.fillRect(x,y,w,h);
     ctx.strokeStyle = '#5ec8ff'; ctx.lineWidth = 1.5/z; ctx.strokeRect(x,y,w,h);
   }
-  // 放置预览
-  if (tool!=='select' && tool!=='del' && !drag){
-    const cx = Math.floor(mouse.wx/CELL), cy = Math.floor(mouse.wy/CELL);
-    const okp = tool!=='miner' || !!oreAt(cx,cy);
-    ctx.strokeStyle = okp ? '#5ec8ff' : '#ff7a7a'; ctx.lineWidth = 2/z;
-    ctx.strokeRect(cx*CELL+2, cy*CELL+2, CELL-4, CELL-4);
+  // Alt 模式：显示每个端口的信号值
+  if (altMode){
+    ctx.font = (9/z)+'px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='bottom';
+    for (const n of S.nodes){
+      for (const p of allPorts(n)){
+        const pos = portPos(n, p.port, p.dir);
+        const v = p.dir==='out' ? ((n.out&&n.out[p.port])||0) : readInPort(n, p.port);
+        ctx.fillStyle = v>0.5 ? '#ffd166' : '#7f93b3';
+        ctx.fillText(v.toFixed(2), pos.x, pos.y-6/z);
+      }
+    }
+  }
+  // 手持物品的幽灵预览（异星工厂式：吸附网格 + 绿/红可放提示）
+  if (held && !drag && mouse.over){
+    const g = ghostNode();
+    if (g){
+      const okp = canPlaceHeld(g.cx, g.cy);
+      ctx.save(); ctx.globalAlpha = 0.55; drawNode(g); ctx.restore();
+      ctx.strokeStyle = okp ? '#6ee7a8' : '#ff7a7a'; ctx.lineWidth = 2/z;
+      ctx.strokeRect(g.cx*CELL+2, g.cy*CELL+2, CELL-4, CELL-4);
+    }
+  }
+  // 光标上的手持物品图标（屏幕坐标）
+  if (held && mouse.over){
+    const dpr2 = window.devicePixelRatio||1;
+    ctx.setTransform(dpr2,0,0,dpr2,0,0);
+    ctx.font='20px sans-serif'; ctx.textAlign='left'; ctx.textBaseline='top'; ctx.globalAlpha=0.92;
+    ctx.fillText(held.kind==='chip' ? '▣' : DEFS[held.type].ic, mouse.x+12, mouse.y+12);
+    ctx.globalAlpha=1;
   }
 }
 function drawWire(p1, p2, v){
@@ -701,10 +772,10 @@ function hitNode(p){
   }
   return null;
 }
-function place(type, cx, cy){
+function place(type, cx, cy, rot){
   if (S.nodes.some(n=>n.type!=='screen' && n.cx===cx && n.cy===cy)) return null;
   if (type==='miner' && !oreAt(cx,cy)){ toast('采矿器要放在矿区域上', true); return null; }
-  const n = { id:S.nextId++, type, cx, cy, params:{}, out:{}, st:{} };
+  const n = { id:S.nextId++, type, cx, cy, rot:(rot||0)%4, params:{}, out:{}, st:{} };
   if (type==='miner') n.st.ore = oreAt(cx,cy);
   if (type==='color'){ const c=PALETTE[0]; n.params = {ci:0, cr:c[0], cg:c[1], cb:c[2]}; }
   if (type==='delay'){ n.params = {ni:0, n:NPRE[0]}; }
@@ -759,23 +830,118 @@ function makeBlueprint(name, ids){
   for (const p of ports){ p.name = p.dir==='in' ? ('I'+(ii++)) : ('O'+(oo++)); }
   return { id:S.nextId++, name, nodes, wires, ports };
 }
-function placeChip(bpId, cx, cy){
+function placeChip(bpId, cx, cy, rot){
   const bp = S.blueprints.find(b=>b.id===bpId);
   if (!bp) return null;
   if (S.nodes.some(n=>n.type!=='screen' && n.cx===cx && n.cy===cy)) return null;
   const internal = { nodes: deepCopy(bp.nodes), wires: deepCopy(bp.wires), ports: deepCopy(bp.ports), byId:{} };
   for (const nd of internal.nodes){ internal.byId[nd.id] = nd; initMinerOut(nd); }
-  const n = { id:S.nextId++, type:'chip', cx, cy, params:{bp:bpId, name:bp.name}, out:{}, st:{internal},
+  const n = { id:S.nextId++, type:'chip', cx, cy, rot:(rot||0)%4, params:{bp:bpId, name:bp.name}, out:{}, st:{internal},
     ports: bp.ports.map(p=>({name:p.name, dir:p.dir, label:p.label})) };
   S.nodes.push(n); settle(); sel = n; save(); return n;
 }
+
+/* ---- 异星工厂式操作辅助 ---- */
+function hitWire(p){
+  const R = 7/S.cam.z;
+  for (let k=S.wires.length-1;k>=0;k--){
+    const w = S.wires[k];
+    const a = byId(w.from.node), b = byId(w.to.node); if (!a||!b) continue;
+    const p1 = portPos(a, w.from.port, 'out'), p2 = portPos(b, w.to.port, 'in');
+    const mx = (p1.x+p2.x)/2;
+    for (let i=0;i<=18;i++){
+      const t = i/18, u = 1-t;
+      const x = u*u*u*p1.x + 3*u*u*t*mx + 3*u*t*t*mx + t*t*t*p2.x;
+      const y = u*u*u*p1.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p2.y;
+      if (Math.hypot(x-p.x, y-p.y) <= R) return w;
+    }
+  }
+  return null;
+}
+function removeWire(w){
+  S.wires = S.wires.filter(x=>x!==w);
+  settle(); save();
+}
+function removeAt(p){
+  const n = hitNode(p);
+  if (n && n.type!=='screen'){ removeNode(n); return; }
+  const w = hitWire(p);
+  if (w){ removeWire(w); return; }
+  if (held){ setHeld(null); return; }   // 手里有东西又点在空处：放下
+}
+function removeHovered(){   // X / Delete：先拆光标下的，没有就拆选中的
+  const mp = {x:mouse.wx, y:mouse.wy};
+  const n = hitNode(mp);
+  if (n && n.type!=='screen'){ removeNode(n); return; }
+  const w = hitWire(mp);
+  if (w){ removeWire(w); return; }
+  if (sel && sel.type!=='screen'){ removeNode(sel); }
+}
+function canPlaceHeld(cx, cy){
+  if (S.nodes.some(n=>n.type!=='screen' && n.cx===cx && n.cy===cy)) return false;
+  if (held && held.kind==='def' && held.type==='miner' && !oreAt(cx,cy)) return false;
+  return true;
+}
+function ghostParams(type){
+  if (type==='color'){ const c=PALETTE[0]; return {ci:0, cr:c[0], cg:c[1], cb:c[2]}; }
+  if (type==='delay') return {ni:0, n:NPRE[0]};
+  return {};
+}
+function ghostNode(){
+  if (!held) return null;
+  const cx = Math.floor(mouse.wx/CELL), cy = Math.floor(mouse.wy/CELL);
+  if (held.kind==='chip'){
+    const bp = S.blueprints.find(b=>b.id===held.bpId); if (!bp) return null;
+    return { id:-1, type:'chip', cx, cy, rot:heldRot, params:{name:bp.name}, out:{}, st:{},
+             ports: bp.ports.map(p=>({name:p.name, dir:p.dir, label:p.label})) };
+  }
+  const g = { id:-1, type:held.type, cx, cy, rot:heldRot, params:ghostParams(held.type), out:{}, st:{} };
+  if (held.type==='miner') g.st.ore = oreAt(cx,cy);
+  return g;
+}
+function isHeld(it){
+  if (!held || !it) return false;
+  return held.kind==='def' ? (it.kind==='def' && it.type===held.type)
+                           : (it.kind==='chip' && it.bpId===held.bpId);
+}
+function setHeld(it){
+  held = it ? {kind:it.kind, type:it.type, bpId:it.bpId} : null;
+  if (!held) heldRot = 0;
+  refreshHotbar(); refreshParts();
+}
+function pipette(){
+  const n = hitNode({x:mouse.wx, y:mouse.wy});
+  if (!n || n.type==='screen') return;
+  if (n.type==='chip'){
+    const bp = S.blueprints.find(b=>b.id===n.params.bp);
+    if (bp){ heldRot = n.rot||0; setHeld({kind:'chip', bpId:bp.id}); }
+    return;
+  }
+  heldRot = n.rot||0;
+  setHeld({kind:'def', type:n.type});
+}
+function rotate(){
+  if (held){ heldRot = (heldRot+1)%4; return; }
+  const n = hitNode({x:mouse.wx, y:mouse.wy}) || sel;
+  if (!n || n.type==='screen') return;
+  n.rot = ((n.rot||0)+1)%4;
+  settle(); save();
+}
+function pickSlot(i){
+  const it = hotbarItems()[i];
+  if (!it){ return; }
+  if (it.locked){ toast('通关第 '+(it.lockIdx+1)+' 关后解锁', true); return; }
+  setHeld(isHeld(it) ? null : it);   // 再按一次同一个键 = 放下
+}
+cv.addEventListener('contextmenu', e=>e.preventDefault());
 cv.addEventListener('mousedown', e=>{
-  if (e.button!==0) return;
   const p = toWorld(e); mouse.wx=p.x; mouse.wy=p.y;
+  if (e.button===1){ e.preventDefault(); drag = {kind:'pan', sx:e.clientX, sy:e.clientY, camx:S.cam.x, camy:S.cam.y}; return; }
+  if (e.button===2){ removeAt(p); return; }
+  if (e.button!==0) return;
   const pt = hitPort(p);
   if (pt && !e.shiftKey){ drag = {kind:'wire', from:pt}; return; }
   const n = hitNode(p);
-  if (tool==='del'){ if (n) removeNode(n); return; }
   if (e.shiftKey){
     if (n && n.type!=='screen'){
       if (selSet.has(n.id)) selSet.delete(n.id); else selSet.add(n.id);
@@ -783,31 +949,46 @@ cv.addEventListener('mousedown', e=>{
     }
     drag = {kind:'box', x0:p.x, y0:p.y, x1:p.x, y1:p.y}; return;
   }
+  if (held){   // 手里有东西：左键放置（物品留在手上，可连续放）
+    const cx = Math.floor(p.x/CELL), cy = Math.floor(p.y/CELL);
+    if (held.kind==='chip') placeChip(held.bpId, cx, cy, heldRot);
+    else place(held.type, cx, cy, heldRot);
+    return;
+  }
   if (n){
     selSet.clear(); refreshParts();
-    if (n.type==='screen'){ sel=n; return; }
-    sel = n; drag = {kind:'move', node:n, ox:p.x-n.cx*CELL, oy:p.y-n.cy*CELL}; return;
+    sel = n;
+    if (n.type==='screen') return;
+    drag = {kind:'move', node:n, ox:p.x-n.cx*CELL, oy:p.y-n.cy*CELL}; return;
   }
-  if (tool.startsWith('chip:')){ placeChip(+tool.slice(5), Math.floor(p.x/CELL), Math.floor(p.y/CELL)); return; }
-  if (tool!=='select'){ place(tool, Math.floor(p.x/CELL), Math.floor(p.y/CELL)); return; }
   sel = null; selSet.clear(); refreshParts();
   drag = {kind:'pan', sx:e.clientX, sy:e.clientY, camx:S.cam.x, camy:S.cam.y};
 });
 addEventListener('mousemove', e=>{
   const p = toWorld(e); mouse.x=e.clientX; mouse.y=e.clientY; mouse.wx=p.x; mouse.wy=p.y;
-  if (!drag) return;
-  if (drag.kind==='pan'){
-    S.cam.tx=null; S.cam.ty=null;
-    S.cam.x = drag.camx - (e.clientX-drag.sx)/S.cam.z;
-    S.cam.y = drag.camy - (e.clientY-drag.sy)/S.cam.z;
-  } else if (drag.kind==='move'){
-    const n = drag.node;
-    const cx = Math.round((p.x-drag.ox)/CELL), cy = Math.round((p.y-drag.oy)/CELL);
-    if (cx!==n.cx || cy!==n.cy){
-      if (n.type==='miner'){ const o = oreAt(cx,cy); if (!o) return; n.st.ore = o; }
-      n.cx=cx; n.cy=cy;
-    }
-  } else if (drag.kind==='box'){ drag.x1=p.x; drag.y1=p.y; }
+  mouse.over = (e.target===cv);
+  if (drag){
+    hideTip();
+    if (drag.kind==='pan'){
+      S.cam.tx=null; S.cam.ty=null;
+      S.cam.x = drag.camx - (e.clientX-drag.sx)/S.cam.z;
+      S.cam.y = drag.camy - (e.clientY-drag.sy)/S.cam.z;
+    } else if (drag.kind==='move'){
+      const n = drag.node;
+      const cx = Math.round((p.x-drag.ox)/CELL), cy = Math.round((p.y-drag.oy)/CELL);
+      if (cx!==n.cx || cy!==n.cy){
+        if (n.type==='miner'){ const o = oreAt(cx,cy); if (!o) return; n.st.ore = o; }
+        n.cx=cx; n.cy=cy;
+      }
+    } else if (drag.kind==='box'){ drag.x1=p.x; drag.y1=p.y; }
+    return;
+  }
+  if (!mouse.over){ if (tipOwner==='canvas') hideTip(); return; }
+  const n = hitNode(p);
+  if (n){ showTip(nodeTip(n), e.clientX, e.clientY, 'canvas'); return; }
+  const w = hitWire(p);
+  if (w){ showTip(wireTip(w), e.clientX, e.clientY, 'canvas'); return; }
+  if (tipOwner==='canvas') hideTip();
 });
 addEventListener('mouseup', e=>{
   if (!drag) return;
@@ -853,27 +1034,158 @@ cv.addEventListener('wheel', e=>{
   S.cam.tx=null; S.cam.ty=null;
 }, {passive:false});
 addEventListener('keydown', e=>{
-  if ((e.key==='Delete'||e.key==='Backspace') && sel && sel.type!=='screen'){ removeNode(sel); e.preventDefault(); }
-  if (e.key==='Escape'){ tool='select'; refreshPalette(); }
+  const tg = e.target;
+  if (tg && (tg.tagName==='INPUT' || tg.tagName==='TEXTAREA')) return;   // 不抢输入框
+  const k = (e.key||'').toLowerCase();
+  if (k==='q'){ if (held) setHeld(null); else pipette(); e.preventDefault(); return; }
+  if (k==='r'){ rotate(); return; }
+  if (k==='b'){ toggleParts(); return; }
+  if (k==='h'){ toggleHelp(); return; }
+  if (k==='escape'){ setHeld(null); sel=null; selSet.clear(); refreshParts(); return; }
+  if (k==='alt'){ altMode=true; return; }
+  if (k==='x'||k==='delete'||k==='backspace'){ removeHovered(); e.preventDefault(); return; }
+  if (/^[0-9]$/.test(k)){ pickSlot(k==='0'?9:(+k-1)); return; }
+  if (k==='w'||k==='a'||k==='s'||k==='d'||k.startsWith('arrow')){ keysDown.add(k); e.preventDefault(); }
 });
+addEventListener('keyup', e=>{
+  const k = (e.key||'').toLowerCase();
+  if (k==='alt') altMode=false;
+  keysDown.delete(k);
+});
+addEventListener('blur', ()=>{ keysDown.clear(); altMode=false; });
 
 /* ============ UI ============ */
-function refreshPalette(){
-  const el = document.getElementById('palette');
-  const items = [['select','选择','✥'],['miner','采矿器','⛏'],['cmp','比较器','≥'],['sw','开关','⏻'],['mux','选路器','⇄']];
-  if (S.unlocks.mem) items.push(['mem','存储器','▣']);
-  if (S.unlocks.color) items.push(['color','调色器','🎨']);
-  if (S.unlocks.delay) items.push(['delay','延时器','⏱']);
-  items.push(['del','删除','✕']);
-  el.innerHTML = '';
-  for (const [id,name,ic] of items){
-    const b = document.createElement('button');
-    b.className = tool===id ? 'on' : '';
-    b.innerHTML = '<span class="ic">'+ic+'</span><span>'+name+'</span>';
-    b.onclick = ()=>{ tool=id; refreshPalette(); refreshParts(); };
-    el.appendChild(b);
+/* ---- 快捷栏（10 格：7 个元件 + 前 3 个蓝图）---- */
+const HOTBAR_BASE = ['miner','cmp','sw','mux','mem','color','delay'];
+function hotbarItems(){
+  const items = [];
+  for (const id of HOTBAR_BASE){
+    const lockIdx = LOCK_AT[id];
+    const locked = lockIdx !== undefined && !S.unlocks[id];   // 基础元件永远可用
+    items.push({ kind:'def', type:id, name:DEFS[id].name, ic:DEFS[id].ic, locked, lockIdx });
   }
+  for (let i=0;i<3;i++){
+    const bp = S.blueprints[i];
+    items.push(bp ? { kind:'chip', bpId:bp.id, name:bp.name, ic:'▣', locked:false } : null);
+  }
+  return items;
 }
+function refreshHotbar(){
+  const el = document.getElementById('hotbar');
+  if (!el) return;
+  el.innerHTML = '';
+  hotbarItems().forEach((it, i)=>{
+    const d = document.createElement('div');
+    const key = i===9 ? '0' : String(i+1);
+    d.className = 'slot' + (it?'':' empty') + (it&&it.locked?' locked':'') + (isHeld(it)?' on':'');
+    if (!it){ d.innerHTML = '<span class="key">'+key+'</span>'; }
+    else {
+      d.innerHTML = '<span class="key">'+key+'</span>' + (it.locked?'<span class="lock">🔒</span>':'') +
+        '<span class="ic">'+it.ic+'</span><span class="nm">'+it.name+'</span>';
+      d.onclick = ()=>{ if (it.locked){ toast('通关第 '+(it.lockIdx+1)+' 关后解锁', true); return; } setHeld(isHeld(it)?null:it); };
+      d.onmouseenter = e=>{ showTip(slotTip(it), e.clientX, e.clientY, 'slot'); };
+      d.onmouseleave = ()=>{ if (tipOwner==='slot') hideTip(); };
+    }
+    el.appendChild(d);
+  });
+}
+function slotTip(it){
+  if (it.kind==='chip'){
+    const bp = S.blueprints.find(b=>b.id===it.bpId);
+    const ni = bp?bp.ports.filter(p=>p.dir==='in').length:0, no = bp?bp.ports.filter(p=>p.dir==='out').length:0;
+    return '<h4>▣ '+it.name+'</h4><div class="d">蓝图封装的元件（'+ni+'入 / '+no+'出）。</div>';
+  }
+  const d = DEFS[it.type];
+  let h = '<h4>'+d.ic+' '+d.name+'</h4><div class="d">'+(d.desc||'')+'</div>';
+  h += '<div class="ports">输入：<b>'+(d.in.map(p=>PORT_LABEL[p]||p).join('、')||'无')+'</b><br>输出：<b>'+(d.out.map(p=>PORT_LABEL[p]||p).join('、')||'无')+'</b></div>';
+  if (it.locked) h += '<div class="warn">🔒 通关第 '+(it.lockIdx+1)+' 关后解锁</div>';
+  return h;
+}
+
+/* ---- 悬停提示 ---- */
+const tipbox = document.getElementById('tipbox');
+let tipOwner = null;
+function showTip(html, x, y, owner){
+  tipOwner = owner||'canvas';
+  tipbox.innerHTML = html; tipbox.style.display = 'block';
+  const w = tipbox.offsetWidth, h = tipbox.offsetHeight;
+  let tx = x+16, ty = y+16;
+  if (tx + w > innerWidth-8) tx = x - w - 12;
+  if (ty + h > innerHeight-8) ty = y - h - 12;
+  tipbox.style.left = Math.max(4,tx)+'px'; tipbox.style.top = Math.max(4,ty)+'px';
+}
+function hideTip(){ tipOwner = null; tipbox.style.display = 'none'; }
+function nodeTip(n){
+  if (n.type==='screen'){
+    const ord = ORDERS[n.params.order];
+    return '<h4>'+(ord?ord.name:'屏幕')+' · '+n.params.n+'×'+n.params.n+'</h4>'+
+      '<div class="d">'+(ord?ord.desc:'')+'</div>'+
+      '<div class="ports">输入：每行 <b>R/G/B</b> 三根线（作用于当前列）+ <b>触发</b> 换列</div>';
+  }
+  if (n.type==='chip'){
+    const ins=(n.ports||[]).filter(p=>p.dir==='in'), outs=(n.ports||[]).filter(p=>p.dir==='out');
+    return '<h4>▣ '+(n.params.name||'芯片')+'</h4><div class="d">蓝图封装的元件，内部电路独立运行。</div>'+
+      '<div class="ports">输入：<b>'+(ins.map(p=>p.label).join('、')||'无')+'</b><br>输出：<b>'+(outs.map(p=>p.label).join('、')||'无')+'</b></div>';
+  }
+  const d = DEFS[n.type];
+  let extra = '';
+  if (n.type==='color') extra = '<div class="ports">当前颜色：<b>'+(PAL_NAME[n.params.ci||0]||'')+'</b>（双击更换）</div>';
+  if (n.type==='delay') extra = '<div class="ports">当前延时：<b>'+(n.params.n||1)+' 拍</b>（双击更换）</div>';
+  if (n.type==='miner') extra = '<div class="ports">矿种：<b>'+((ORE[n.st.ore]||{}).name||'无')+'</b></div>';
+  return '<h4>'+d.ic+' '+d.name+'</h4><div class="d">'+(d.desc||'')+'</div>'+
+    '<div class="ports">输入：<b>'+(d.in.map(p=>PORT_LABEL[p]||p).join('、')||'无')+'</b><br>输出：<b>'+(d.out.map(p=>PORT_LABEL[p]||p).join('、')||'无')+'</b></div>'+extra;
+}
+function wireTip(w){
+  const a = byId(w.from.node), b = byId(w.to.node);
+  if (!a||!b) return '<h4>导线</h4>';
+  const nm = x => x.type==='chip' ? (x.params.name||'芯片') : x.type==='screen' ? '屏幕' : DEFS[x.type].name;
+  return '<h4>导线</h4><div class="d">'+nm(a)+' → '+nm(b)+'</div><div class="ports">右键拆除</div>';
+}
+
+/* ---- 小地图 ---- */
+const miniCv = document.getElementById('miniCv'), mctx = miniCv ? miniCv.getContext('2d') : null;
+const MINI = 168, MREG = 56;
+let miniDragging = false;
+function miniOrigin(){
+  return { ox: Math.floor(S.cam.x/CELL) - MREG/2, oy: Math.floor(S.cam.y/CELL) - MREG/2, sc: MINI/MREG };
+}
+function renderMini(){
+  if (!mctx) return;
+  const { ox, oy, sc } = miniOrigin();
+  mctx.fillStyle = '#0a0f18'; mctx.fillRect(0,0,MINI,MINI);
+  for (let cx=ox; cx<ox+MREG; cx++) for (let cy=oy; cy<oy+MREG; cy++){
+    const o = oreAt(cx,cy); if (!o) continue;
+    mctx.fillStyle = ORE[o].color; mctx.globalAlpha = 0.75;
+    mctx.fillRect((cx-ox)*sc, (cy-oy)*sc, sc, sc); mctx.globalAlpha = 1;
+  }
+  for (const n of S.nodes){
+    const b = nodeBox(n);
+    const x = (b.x/CELL-ox)*sc, y = (b.y/CELL-oy)*sc;
+    const w = Math.max(b.w/CELL*sc,1.5), h = Math.max(b.h/CELL*sc,1.5);
+    mctx.fillStyle = n.type==='screen' ? (n.st.pass ? '#6ee7a8' : '#e8eef7') : '#5ec8ff';
+    mctx.fillRect(x, y, w, h);
+  }
+  const W=innerWidth, H=innerHeight, z=S.cam.z;
+  const vx0=(S.cam.x-W/2/z)/CELL, vy0=(S.cam.y-H/2/z)/CELL, vx1=(S.cam.x+W/2/z)/CELL, vy1=(S.cam.y+H/2/z)/CELL;
+  mctx.strokeStyle='#ffffff'; mctx.lineWidth=1.5;
+  mctx.strokeRect((vx0-ox)*sc, (vy0-oy)*sc, (vx1-vx0)*sc, (vy1-vy0)*sc);
+  const posEl = document.getElementById('miniPos'), zEl = document.getElementById('miniZoom');
+  if (posEl) posEl.textContent = Math.floor(S.cam.x/CELL)+', '+Math.floor(S.cam.y/CELL);
+  if (zEl) zEl.textContent = '×'+z.toFixed(2);
+}
+function miniJump(e){
+  const r = miniCv.getBoundingClientRect();
+  const { ox, oy, sc } = miniOrigin();
+  const px = (e.clientX-r.left) * (MINI/r.width), py = (e.clientY-r.top) * (MINI/r.height);
+  S.cam.tx = (ox + px/sc)*CELL; S.cam.ty = (oy + py/sc)*CELL;
+}
+if (miniCv){
+  miniCv.addEventListener('mousedown', e=>{ miniJump(e); if (e.button===0) miniDragging = true; e.preventDefault(); });
+  addEventListener('mousemove', e=>{ if (miniDragging) miniJump(e); });
+  addEventListener('mouseup', ()=>{ miniDragging = false; });
+}
+function toggleParts(){ const el=document.getElementById('parts'); if (el) el.classList.toggle('hide'); }
+function toggleHelp(){ const el=document.getElementById('help'); if (el) el.classList.toggle('hide'); }
 function refreshParts(){
   const list = document.getElementById('bpList'), btn = document.getElementById('btnSaveBp');
   if (!list || !btn) return;
@@ -882,10 +1194,10 @@ function refreshParts(){
   list.innerHTML = '';
   for (const bp of S.blueprints){
     const b = document.createElement('button');
-    b.className = tool==='chip:'+bp.id ? 'on' : '';
+    b.className = isHeld({kind:'chip', bpId:bp.id}) ? 'on' : '';
     const ni = bp.ports.filter(p=>p.dir==='in').length, no = bp.ports.filter(p=>p.dir==='out').length;
     b.textContent = '▣ '+bp.name+'  '+ni+'入/'+no+'出';
-    b.onclick = ()=>{ tool='chip:'+bp.id; refreshPalette(); refreshParts(); };
+    b.onclick = ()=>{ setHeld({kind:'chip', bpId:bp.id, name:bp.name}); };
     list.appendChild(b);
   }
   if (!S.blueprints.length) list.innerHTML = '<div style="color:var(--ink2);font-size:12px">（还没有蓝图）</div>';
@@ -898,8 +1210,8 @@ document.getElementById('btnSaveBp').onclick = ()=>{
   if (!bp){ toast('选中的元件无法存为蓝图', true); return; }
   S.blueprints.push(bp);
   inp.value = ''; selSet.clear();
-  refreshParts(); save();
-  toast('已存入零件盒：'+name+'（'+bp.ports.filter(p=>p.dir==='in').length+'入/'+bp.ports.filter(p=>p.dir==='out').length+'出）');
+  refreshParts(); refreshHotbar(); save();
+  toast('已存入蓝图库：'+name+'（'+bp.ports.filter(p=>p.dir==='in').length+'入/'+bp.ports.filter(p=>p.dir==='out').length+'出）');
 };
 function refreshUI(){
   const idx = Math.min(S.cur, ORDERS.length-1);
@@ -917,6 +1229,8 @@ function refreshUI(){
     tx.fillStyle = t ? rgbCss(t) : '#121a28';
     tx.fillRect(j*cs, i*cs, cs-1, cs-1);
   }
+  const wEl = document.getElementById('world');
+  if (wEl) wEl.textContent = '地图种子 '+S.seed;
 }
 function updateStatus(){
   const idx = Math.min(S.cur, ORDERS.length-1);
@@ -970,13 +1284,23 @@ function loop(now){
   let guard = 0;
   while (acc >= 1000/TPS && guard++ < 8){ tick(); acc -= 1000/TPS; }
   if (acc > 200) acc = 0;
+  // WASD / 方向键平移镜头（异星工厂式）
+  if (keysDown.size){
+    const sp = 900/S.cam.z * (dt/1000);
+    let dx = 0, dy = 0;
+    if (keysDown.has('w')||keysDown.has('arrowup')) dy -= sp;
+    if (keysDown.has('s')||keysDown.has('arrowdown')) dy += sp;
+    if (keysDown.has('a')||keysDown.has('arrowleft')) dx -= sp;
+    if (keysDown.has('d')||keysDown.has('arrowright')) dx += sp;
+    if (dx||dy){ S.cam.x += dx; S.cam.y += dy; S.cam.tx=null; S.cam.ty=null; }
+  }
   // 镜头动画
   if (S.cam.tx!=null){
     S.cam.x += (S.cam.tx-S.cam.x)*0.12; S.cam.y += (S.cam.ty-S.cam.y)*0.12;
     if (Math.hypot(S.cam.tx-S.cam.x, S.cam.ty-S.cam.y) < 0.5){ S.cam.x=S.cam.tx; S.cam.y=S.cam.ty; S.cam.tx=null; S.cam.ty=null; }
   }
   render();
-  uiT += dt; if (uiT > 120){ uiT = 0; updateStatus(); }
+  uiT += dt; if (uiT > 120){ uiT = 0; updateStatus(); renderMini(); }
   requestAnimationFrame(loop);
 }
 function tick(){
@@ -993,11 +1317,14 @@ function boot(){
   ensureScreen();
   settle();
   if (!had){ const s = S.nodes.find(n=>n.type==='screen'); if (s){ const b=nodeBox(s); S.cam.x=b.x+b.w/2; S.cam.y=b.y+b.h/2; } }
-  refreshPalette(); refreshUI(); refreshParts();
+  refreshHotbar(); refreshUI(); refreshParts(); renderMini();
   requestAnimationFrame(loop);
 }
 /* 测试钩子 */
-window.__ML = { S, ORDERS, DEFS, ORES, tick, place, addWire, byId, nodeBox, portPos, oreAt, placeScreen, makeBlueprint, placeChip, save, load, onClear, get tool(){return tool;}, set tool(v){tool=v;} };
+window.__ML = { S, ORDERS, DEFS, ORES, tick, place, addWire, byId, nodeBox, portPos, oreAt, placeScreen, makeBlueprint, placeChip, save, load, onClear,
+  get heldRot(){ return heldRot; }, get altMode(){ return altMode; },
+  get tool(){ return held ? (held.kind==='chip' ? 'chip:'+held.bpId : held.type) : 'select'; },
+  set tool(v){ if (!v||v==='select'||v==='del') held=null; else if (String(v).startsWith('chip:')) held={kind:'chip',bpId:+String(v).slice(5)}; else held={kind:'def',type:v}; refreshHotbar(); } };
 boot();
 </script>
 </body>
