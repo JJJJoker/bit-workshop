@@ -495,3 +495,13 @@
 - 关键bug：.tut-overlay容器默认pointer-events:auto，聚光灯空洞处容器自身拦截点击→改容器pointer-events:none，遮罩/卡片各自auto，空洞处穿透到下层目标。
 - 只首次自动运行(localStorage bw_tutorial_done)，自动触发跳过navigator.webdriver(不干扰自动化测试，真实玩家不受影响)；工具栏「新手引导」重看；跳过二次确认。
 - 验证tut-test16/0(真实DOM点击驱动全流程/持久化/重看/跳过)、核心14套0失败、campaign138/0。
+
+
+## 第 77 轮 · P0 判定可靠性修复（评测报告 4.0 分项）
+据《信号实验室试玩评测报告》(6.5/10)，判定可靠性仅4.0——三种错误接法蒙混过关。建立优化流程(P0判定/引导→P1交互成长→P2扩展)，先修P0-A。
+- A1 改线后旧验证记录残留：rebuildSim原只重置matchStreak/requiredHist，未清coveredVec/vecMatch→空输入运放靠旧覆盖蒙混4/4。修：rebuildSim清空coveredVec/vecMatch/autoTick；改参数也rebuildSim同步重放。保留通关星标。
+- A2/A3 同源「稳态匹配掩盖瞬态差异」：加全波形完整性标志analogBroken(任何瞬态失配即破坏,改线/复位重置)，交互达标需!analogBroken&&全覆盖、非交互需!analogBroken&&matchStreak>=window。模拟电路从通电(t=0)同步重放查完整波形→缓亮灯直连(瞬间满亮)失配上升过程→不达标，电容达标。
+- A2 延迟电路更深：覆盖率在跳变发生前的稳态期就凑满4tick达标(tick15达标,tick17才失配)，完整性来不及阻止。专项「按跳变沿计时」验收：单输入延迟关检测输入上升/下降沿→记expect=t+d，输出沿须精确落在expect才记riseOk/fallOk，错沿置analogBroken。直连/延迟5/7拍均失败，延迟6拍通过。
+- A4 失败信息给出下一步：输出栏加#diagBox诊断面板。交互关显示各输入状态验收芯片(可点击回放该组合,停自动输入,示波器对比目标vs实际)；模拟失配给具体提示(缓亮灯「通电瞬间亮度已最大,应逐渐上升,加电容」)；延迟关显示上升/下降沿校验状态。renderDiag签名缓存避免每tick重建,委托监听。
+- 验证：p0a-test11/0(三bug复现+修复+正确电路sanity)、p0a4-test6/0、核心14套0失败、campaign138/0(130可玩)、teach11/0、tut16/0。截图lab-diag-analog.png。
+- 经验：sim与refSim共享fixed节点引用+同读interactiveState→锁步,完整性检查成立;战役解法电路==参考电路逐tick全等→不误伤正确解。验收修复须复现报告原始bug场景验证。

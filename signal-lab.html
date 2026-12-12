@@ -333,6 +333,16 @@ button,select,input{font-family:inherit}
 .tut-next{width:100%}
 .tut-skip{font-size:11.5px;color:var(--ink2);text-align:center;margin-top:9px;cursor:pointer;text-decoration:underline}
 .tut-skip:hover{color:var(--coral)}
+.diag-box{margin-top:8px;font-size:11.5px}
+.diag-title{font-weight:800;color:var(--ink2);margin-bottom:5px}
+.diag-chips{display:flex;flex-wrap:wrap;gap:5px}
+.diag-chip{cursor:pointer;border:1.5px solid var(--line);border-radius:7px;padding:3px 7px;font-weight:700;background:#fffdf4;color:var(--ink2);transition:all .12s}
+.diag-chip:hover{border-color:var(--green);transform:translateY(-1px)}
+.diag-chip.ok{background:#416c5518;border-color:var(--green);color:var(--green)}
+.diag-chip.pend{background:#f4cf7322;border-color:#e0b95a;color:#9a7b2a}
+.diag-hint{margin-top:6px;line-height:1.55;color:var(--ink2);background:#fffdf4;border:1.5px dashed var(--line);border-radius:8px;padding:7px 9px}
+.diag-hint.bad{border-color:var(--coral);color:#b5563f;background:#e9907915}
+.diag-hint b{color:var(--green)}
 
 .bp-overlay.show{display:flex}
 .bp-card{background:var(--paper);border:3px solid var(--green);border-radius:18px;box-shadow:0 16px 50px #333c3966;width:min(440px,92vw);padding:26px 28px 24px;text-align:center;position:relative;animation:bppop .4s cubic-bezier(.2,1.3,.4,1)}
@@ -411,6 +421,7 @@ button,select,input{font-family:inherit}
       <div class="device-stage" id="deviceStage"></div>
       <div class="match-status no" id="matchStatus">目标未连接</div>
       <div class="progress"><div class="progress-bar" id="matchBar"></div></div>
+      <div id="diagBox" class="diag-box"></div>
       <div class="side-hint">红色圆点 = 目标终点<br>让当前输出对上目标即达标</div>
     </aside>
   </div>
@@ -1269,6 +1280,8 @@ let autoInput=false,autoAcc=0,autoStep=0;
 let coveredVec=new Set(),vecMatch=[],autoTick=0;
 let traces=new Map(),wireSamples=[],drag=null,rafId=0,lastTs=0,acc=0;
 let matchStreak=0,passed=false,requiredHist=[],actualHist=[];
+let analogBroken=false; // 全波形完整性：任何瞬态失配即破坏，改线/复位重置
+let delayEdge={din:null,dout:null,pending:[],riseOk:false,fallOk:false}; // 延迟电路跳变沿计时
 const nid=()=>'n'+(++uid);
 const nodeById=id=>graph.nodes.find(n=>n.id===id);
 function loadLevel(i){curLevel=i;const lv=LEVELS[i];uid=100;
@@ -1281,7 +1294,7 @@ function loadLevel(i){curLevel=i;const lv=LEVELS[i];uid=100;
  if(!lv.interactive&&!lv.requiredArr&&!lv.program&&!lv.control)lv.requiredArr=computeRequired(lv);
  selectedNode=selectedWire=pendingWire=null;matchStreak=0;passed=false;requiredHist=[];actualHist=[];
  rebuildSim();renderPalette();renderAll();updateLevelInfo();renderInputNote();
- autoInput=false;autoAcc=0;autoStep=0;coveredVec=new Set();vecMatch=[];autoTick=0;syncAutoBtn();
+ autoInput=false;autoAcc=0;autoStep=0;coveredVec=new Set();vecMatch=[];autoTick=0;analogBroken=false;syncAutoBtn();
  if(lv.program){enterProgramMode();}else{exitProgramMode();}
  $('#winBanner').classList.remove('show');$('#nextLevel').disabled=!solved[i];$('#bpOverlay').classList.remove('show');
  document.querySelector('.node.tgt-dot')?.classList.remove('passed');
@@ -1312,7 +1325,7 @@ function renderInputNote(){
 }
 function showGoalModal(lv){$('#gcTopic').textContent=(lv.topic||'')+' · 本关目标';$('#gcName').textContent=lv.name;
  $('#gcStory').textContent=lv.story||'';$('#gcDesc').textContent=lv.desc||'';$('#goalOverlay').classList.add('show');}
-function rebuildSim(){sim=createSim(graph);traces=new Map();graph.nodes.forEach((n,idx)=>traces.set(n.id,{color:TRACE_COLORS[idx%TRACE_COLORS.length],name:(n.label||DEFS[n.type].name),data:[]}));matchStreak=0;requiredHist=[];actualHist=[];
+function rebuildSim(){sim=createSim(graph);traces=new Map();graph.nodes.forEach((n,idx)=>traces.set(n.id,{color:TRACE_COLORS[idx%TRACE_COLORS.length],name:(n.label||DEFS[n.type].name),data:[]}));matchStreak=0;requiredHist=[];actualHist=[];coveredVec=new Set();vecMatch=[];autoTick=0;analogBroken=false;delayEdge={din:null,dout:null,pending:[],riseOk:false,fallOk:false};
  const lv=LEVELS[curLevel];
  if(lv&&lv.interactive){refSim=createSim({nodes:[...graph.nodes.filter(n=>n.fixed),...(lv.solution.nodes||[]).map(n=>({...n,params:{...n.params}}))],wires:(lv.solution.wires||[]).map(w=>({...w}))});}else refSim=null;}
 function recordTraces(snap){for(const n of graph.nodes){const tr=traces.get(n.id);if(!tr)continue;tr.data.push(n.out.y??0);if(tr.data.length>WINDOW+40)tr.data.splice(0,tr.data.length-WINDOW-40);}}
@@ -1339,17 +1352,28 @@ function acceptanceTick(snap){const lv=LEVELS[curLevel];
  if(lv.free){if(refSim)refSim.tick();requiredHist.push(0);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();}updateGoalPanelFree();return;}
  const tol=lv.tol||((goalBits()>1)?0.5:0.02);
  let req;
- if(lv.interactive){if(refSim){const rs=refSim.tick();req=rs.values.goal?.y??0;}else req=act;
+ if(lv.interactive){
+  const dNode=((lv.solution&&lv.solution.nodes)||[]).find(nn=>nn.type==='delay');const ids0=levelInputs(lv);
+  if(dNode&&ids0.length===1){ // 延迟电路：对上升/下降沿分别计时，直连或延迟拍数不符均失败
+   const d=dNode.params.delay||8,iid=ids0[0];const st=interactiveState[iid];const inp=st&&st.on?1:0;const out=act>=0.5?1:0;
+   const rs=refSim?refSim.tick():null;req=rs?(rs.values.goal?.y??0):act;
+   if(delayEdge.din===null){delayEdge.din=inp;delayEdge.dout=out;}
+   if(inp!==delayEdge.din){delayEdge.pending.push({expect:snap.t+d,dir:inp>delayEdge.din?'rise':'fall'});delayEdge.din=inp;}
+   if(out!==delayEdge.dout){const dir=out>delayEdge.dout?'rise':'fall';const mi=delayEdge.pending.findIndex(pe=>pe.expect===snap.t&&pe.dir===dir);if(mi>=0){delayEdge.pending.splice(mi,1);if(dir==='rise')delayEdge.riseOk=true;else delayEdge.fallOk=true;}else analogBroken=true;delayEdge.dout=out;}
+   requiredHist.push(req);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();}
+   if(!passed&&!analogBroken&&delayEdge.riseOk&&delayEdge.fallOk){passed=true;solved[curLevel]=true;onPass();}
+   updateGoalPanelDelay(connected);return;}
+  if(refSim){const rs=refSim.tick();req=rs.values.goal?.y??0;}else req=act;
   const vecs=requiredVectors(lv),ids=lv._vecIds;
   const cur=ids.map(id=>{const s=interactiveState[id];return s?(('on' in s)?(s.on?1:0):(s.pulse>0?1:0)):0;});const ck=cur.join('');
-  if(connected&&Math.abs(act-req)<tol){matchStreak++;const vi=vecs.findIndex(v=>v.join('')===ck);if(vi>=0){vecMatch[vi]=(vecMatch[vi]||0)+1;if(vecMatch[vi]>=4)coveredVec.add(vi);}}else matchStreak=0;
+  if(connected&&Math.abs(act-req)<tol){matchStreak++;const vi=vecs.findIndex(v=>v.join('')===ck);if(vi>=0){vecMatch[vi]=(vecMatch[vi]||0)+1;if(vecMatch[vi]>=4)coveredVec.add(vi);}}else{matchStreak=0;analogBroken=true;}
   requiredHist.push(req);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();}
-  if(!passed&&coveredVec.size>=vecs.length){passed=true;solved[curLevel]=true;onPass();}
+  if(!passed&&!analogBroken&&coveredVec.size>=vecs.length){passed=true;solved[curLevel]=true;onPass();}
   updateGoalPanel(connected);return;}
  const ri=snap.t-1,A=lv.requiredArr;req=ri<A.length?A[ri]:(lv.reqPeriod?A[A.length-lv.reqPeriod+((ri-A.length)%lv.reqPeriod)]:A[A.length-1]);
- if(connected&&Math.abs(act-req)<tol)matchStreak++;else matchStreak=0;
+ if(connected&&Math.abs(act-req)<tol)matchStreak++;else{matchStreak=0;analogBroken=true;}
  requiredHist.push(req);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();}
- if(!passed&&matchStreak>=lv.window){passed=true;solved[curLevel]=true;onPass();}
+ if(!passed&&!analogBroken&&matchStreak>=lv.window){passed=true;solved[curLevel]=true;onPass();}
  updateGoalPanel(connected);}
 function goalBits(){const g=nodeById('goal');return g?(g.params.bits||1):1;}
 let myBuilds={};
@@ -1379,7 +1403,24 @@ function onPass(){tutNotify('pass');const lv=LEVELS[curLevel];let newBp=null;
  saveProgress();
  $('#winBanner').classList.add('show');document.querySelector('.node.tgt-dot')?.classList.add('passed');$('#nextLevel').disabled=curLevel>=LEVELS.length-1;renderMap();
  if(newBp){showBlueprintUnlock(newBp);}else{toast('✓ 目标达标！'+(curLevel<LEVELS.length-1?' 可进入下一关':' 全部通关，波形工坊大师！'));}}
-function updateGoalPanel(connected){const lv=LEVELS[curLevel];const st=$('#matchStatus'),bar=$('#matchBar');
+let diagSig='';
+function renderDiag(){const box=$('#diagBox');if(!box)return;const lv=LEVELS[curLevel];let html='';
+ if(lv.free||lv.program){html='';}
+ else if(lv.control){html=analogBroken?'':'';}
+ else if(lv.interactive){const dNode=((lv.solution&&lv.solution.nodes)||[]).find(nn=>nn.type==='delay');
+  if(dNode&&levelInputs(lv).length===1){html='<div class="diag-hint">延迟电路：输出须在输入跳变后准确延迟 <b>'+(dNode.params.delay||8)+'</b> 拍。上升沿'+(delayEdge.riseOk?'✓':'待验')+' · 下降沿'+(delayEdge.fallOk?'✓':'待验')+(analogBroken?' · <b style="color:#b5563f">跳变时刻不符</b>':'')+'</div>';}
+  else{const vecs=requiredVectors(lv),ids=lv._vecIds;
+   const chips=vecs.map((v,vi)=>{const cov=coveredVec.has(vi);const label=ids.map((id,k)=>{const nn=nodeById(id);return (nn&&nn.label||id)+'='+v[k];}).join(' ');return '<span class="diag-chip '+(cov?'ok':'pend')+'" data-vi="'+vi+'">'+label+' '+(cov?'✓':'…')+'</span>';}).join('');
+   html='<div class="diag-title">输入状态验收 · 点一项回放对比</div><div class="diag-chips">'+chips+'</div>'+(analogBroken?'<div class="diag-hint bad">电路行为与目标不符——改线后需重新遍历验证</div>':'');}}
+ else{if(analogBroken)html='<div class="diag-hint bad">'+(lv.name==='缓亮灯'?'通电瞬间亮度已到最大——应让亮度<b>逐渐上升</b>（在电源与灯之间加电容）。':'波形与目标不符：点「复位」从通电时刻重新比对完整波形（含上升过程）。')+'</div>';else if(!passed)html='<div class="diag-hint">从通电起完整波形须与目标一致（含初始与上升过程）。</div>';}
+ if(html!==diagSig){box.innerHTML=html;diagSig=html;}}
+$('#diagBox').addEventListener('click',e=>{const ch=e.target.closest('.diag-chip');if(!ch)return;const lv=LEVELS[curLevel];const vecs=requiredVectors(lv),ids=lv._vecIds;const v=vecs[+ch.dataset.vi];if(!v)return;autoInput=false;syncAutoBtn();ids.forEach((id,k)=>{const s=interactiveState[id];if(!s)return;if('on' in s)s.on=v[k]===1;else s.pulse=v[k]===1?6:0;});toast('回放输入：'+ids.map((id,k)=>{const nn=nodeById(id);return (nn&&nn.label||id)+'='+v[k];}).join(' ')+'（看右栏目标vs实际）');});
+function updateGoalPanelDelay(connected){const st=$('#matchStatus'),bar=$('#matchBar');renderDiag();const okc=(delayEdge.riseOk?1:0)+(delayEdge.fallOk?1:0);if(bar)bar.style.width=(okc/2*100)+'%';
+ if(!connected){st.className='match-status no';st.textContent='目标未连接';return;}
+ if(analogBroken){st.className='match-status no';st.textContent='跳变时刻不符：输出须在输入跳变后准确延迟';return;}
+ if(delayEdge.riseOk&&delayEdge.fallOk){st.className='match-status ok';st.textContent='✓ 上升沿/下降沿延迟均准确';}
+ else{st.className='match-status wait';st.textContent='校验跳变沿：上升'+(delayEdge.riseOk?'✓':'…')+' 下降'+(delayEdge.fallOk?'✓':'…');}}
+function updateGoalPanel(connected){const lv=LEVELS[curLevel];const st=$('#matchStatus'),bar=$('#matchBar');renderDiag();
  if(lv.interactive){const vecs=requiredVectors(lv);const cov=coveredVec.size,tot=vecs.length;const pct=tot?Math.min(100,Math.round(cov/tot*100)):0;bar.style.width=pct+'%';
   if(passed){st.className='match-status ok';st.textContent='✓ 达标！全部 '+tot+' 个输入状态都符合';}
   else if(!connected){st.className='match-status no';st.textContent='目标未连接';}
@@ -1388,8 +1429,8 @@ function updateGoalPanel(connected){const lv=LEVELS[curLevel];const st=$('#match
  if(passed){st.className='match-status ok';st.textContent='✓ 达标！信号符合要求';}
  else if(!connected){st.className='match-status no';st.textContent='目标未连接';}
  else{st.className='match-status wait';st.textContent='匹配中 '+Math.min(matchStreak,lv.window)+' / '+lv.window+' tick';}}
-function updateGoalPanelFree(){const st=$('#matchStatus'),bar=$('#matchBar');if(st){st.className='match-status wait';st.textContent='自由搭建模式 · 随意组合';}if(bar)bar.style.width='0%';}
-function updateGoalPanelControl(pos,sp,tol){const st=$('#matchStatus'),bar=$('#matchBar');const lv=LEVELS[curLevel];
+function updateGoalPanelFree(){const st=$('#matchStatus'),bar=$('#matchBar');renderDiag();if(st){st.className='match-status wait';st.textContent='自由搭建模式 · 随意组合';}if(bar)bar.style.width='0%';}
+function updateGoalPanelControl(pos,sp,tol){const st=$('#matchStatus'),bar=$('#matchBar');const lv=LEVELS[curLevel];renderDiag();
  const pct=Math.min(100,Math.round(matchStreak/lv.window*100));if(bar)bar.style.width=pct+'%';const err=Math.abs(pos-sp);
  if(passed){st.className='match-status ok';st.textContent='✓ 控制达标！对象稳定在目标 ±'+tol;}
  else if(err<tol){st.className='match-status wait';st.textContent='锁定中 '+Math.min(matchStreak,lv.window)+' / '+lv.window+' · 偏差 '+err.toFixed(3);}
@@ -1487,7 +1528,7 @@ function renderInspector(){const ins=$('#inspector');
  else{fields=`<div class="empty">${META[n.type].desc}</div>`;}
  const del=n.fixed?'<div class="empty" style="margin-top:10px">信号源 / 目标点不可删除。</div>':`<div class="ins-actions"><button class="btn small danger" id="delNode">删除元件</button></div>`;
  ins.innerHTML=`<div class="ins-name"><span class="swatch" style="background:${d.color}"></span>${n.label||d.name} <span style="color:var(--ink2);font-weight:600;font-size:11px">${n.id}</span></div>${fields}${del}`;
- ins.querySelectorAll('[data-param]').forEach(el=>{el.addEventListener('input',()=>{const k=el.dataset.param;let v=el.type==='range'?parseFloat(el.value):el.value;n.params=n.params||{};n.params[k]=v;const rv=el.parentElement.querySelector('.rv');if(rv)rv.textContent=v+(k==='period'||k==='delay'?' tick':'');matchStreak=0;});});
+ ins.querySelectorAll('[data-param]').forEach(el=>{el.addEventListener('input',()=>{const k=el.dataset.param;let v=el.type==='range'?parseFloat(el.value):el.value;n.params=n.params||{};n.params[k]=v;const rv=el.parentElement.querySelector('.rv');if(rv)rv.textContent=v+(k==='period'||k==='delay'?' tick':'');rebuildSim();});});
  if(!n.fixed)$('#delNode').addEventListener('click',()=>deleteNode(n.id));}
 
 /* ===== 交互 ===== */
@@ -2213,7 +2254,7 @@ function tutOnLevel(i){if(i===0){setTimeout(()=>{if(!localStorage.getItem(TUT_LS
 window.addEventListener('resize',()=>{if(tutActive)renderTut();});
 $('#tutBtn').addEventListener('click',()=>{try{localStorage.removeItem(TUT_LS);}catch(e){}if(curLevel!==0)loadLevel(0);tutActive=true;tutStep=0;$('#goalOverlay').classList.remove('show');renderTut();});
 
-window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},get autoInput(){return autoInput;},set autoInput(v){autoInput=v;autoTick=0;syncAutoBtn();},get coveredVec(){return coveredVec;},requiredVectors,loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;},CHIPS,openDrill,drillInto,drillTo,closeDrill,get drillStack(){return drillStack;},hrmStep,openRegDrill,openPcDrill,openAluDrill,get hrmExec(){return hrmExec;},renderMachine,buildMachine,hwRunFull,hwStepOne,get hwMachine(){return hwMachine;},get hwOut(){return hwOut;},renderHwState,openComputerDrill,renderComputer,openControlDrill,closeComputer,digitSVG,gameSVG,gameCap};
+window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},get autoInput(){return autoInput;},set autoInput(v){autoInput=v;autoTick=0;syncAutoBtn();},get coveredVec(){return coveredVec;},requiredVectors,loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,rebuildSim,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;},CHIPS,openDrill,drillInto,drillTo,closeDrill,get drillStack(){return drillStack;},hrmStep,openRegDrill,openPcDrill,openAluDrill,get hrmExec(){return hrmExec;},renderMachine,buildMachine,hwRunFull,hwStepOne,get hwMachine(){return hwMachine;},get hwOut(){return hwOut;},renderHwState,openComputerDrill,renderComputer,openControlDrill,closeComputer,digitSVG,gameSVG,gameCap};
 Object.assign(window.__lab,{openGallery,closeGallery,loadWorks,uploadWork,copyWork,loadWorkGraph,worksFetch,WORKS_API});
 Object.assign(window.__lab,{getBp,detectBpIO,bpChipDef,placeBpChip,saveCustom,renderMyBlueprints,rebuildSim,renderAll,nodeById});
 Object.defineProperty(window.__lab,'customBlueprints',{get(){return customBlueprints;},configurable:true});
