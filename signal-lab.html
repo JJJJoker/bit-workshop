@@ -209,6 +209,19 @@ button,select,input{font-family:inherit}
 .inspector-float{position:absolute;top:12px;right:12px;width:212px;background:#fffdf4ee;backdrop-filter:blur(3px);border:2px solid var(--line);border-radius:11px;box-shadow:0 6px 18px #333c3922;padding:11px 13px;z-index:25;max-height:calc(100% - 24px);overflow-y:auto}
 .inspector-float .empty{font-size:11.5px;color:var(--ink2);line-height:1.7}
 /* 目标弹窗 */
+.hint-overlay{position:fixed;inset:0;background:#333c39aa;display:none;align-items:center;justify-content:center;z-index:96;backdrop-filter:blur(2px)}
+.hint-overlay.show{display:flex}
+.hint-card{background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:0 16px 50px #333c3966;width:min(520px,92vw);max-height:82vh;overflow:auto;padding:22px 26px;animation:bppop .3s cubic-bezier(.2,1.2,.4,1)}
+.hint-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.hint-head b{font-size:18px;color:var(--ink)}
+.hint-lv{font-size:11px;font-weight:800;color:var(--green);letter-spacing:.5px;margin-bottom:6px}
+#hintBody{font-size:13px;line-height:1.7;color:#4a544f}
+#hintBody b{color:var(--ink)}
+.hint-hr{border:none;border-top:1.5px dashed var(--line);margin:14px 0}
+.hint-wiring{background:#fffdf4;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:6px}
+.hw-line{display:block;font-family:ui-monospace,Menlo,monospace;font-size:12px;padding:2px 0;color:var(--ink)}
+.hint-note{font-size:11.5px;color:var(--ink2);margin-top:8px}
+.hint-actions{margin-top:16px;text-align:right}
 .goal-overlay{position:fixed;inset:0;background:#333c39aa;display:none;align-items:center;justify-content:center;z-index:95;backdrop-filter:blur(2px)}
 .goal-overlay.show{display:flex}
 .goal-card{background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:0 16px 50px #333c3966;width:min(480px,92vw);padding:26px 28px 24px;animation:bppop .35s cubic-bezier(.2,1.2,.4,1)}
@@ -387,8 +400,8 @@ button,select,input{font-family:inherit}
     <span class="tickcount" id="tickCount">t = 0</span>
     <button class="btn small sound-btn" id="soundBtn">声音 关</button>
     <button class="btn small" id="autoBtn" title="自动打时钟/拨开关，演示输入如何驱动输出">自动输入</button>
-    <button class="btn small" id="resetBtn" title="状态清零，计数从 0 重新开始">复位</button><button class="btn small" id="tutBtn" title="重看新手引导：手把手学基本操作">新手引导</button>
-    <button class="btn small" id="drillBtn" title="选中部件后点它，或直接双击部件，一层层点进去看内部实时状态">下钻透视</button><button class="btn small" id="worksBtn" title="作品广场：浏览并一键复制其他玩家的作品">作品广场</button><button class="btn small" id="uploadBtn" title="把当前画布电路上传到作品广场">上传作品</button>
+    <button class="btn small" id="resetBtn" title="状态清零，计数从 0 重新开始">复位</button><button class="btn small" id="tutBtn" title="重看新手引导：手把手学基本操作">新手引导</button><button class="btn small" id="hintBtn" title="卡住了？分层提示：目标→思路→元件→参考接法，由浅入深">提示</button>
+    <button class="btn small adv" id="drillBtn" title="选中部件后点它，或直接双击部件，一层层点进去看内部实时状态">下钻透视</button><button class="btn small adv" id="worksBtn" title="作品广场：浏览并一键复制其他玩家的作品">作品广场</button><button class="btn small adv" id="uploadBtn" title="把当前画布电路上传到作品广场">上传作品</button>
     
   </div>
 </header>
@@ -429,7 +442,7 @@ button,select,input{font-family:inherit}
     <span class="bb-label">组件：</span>
     <div class="palette" id="palette"></div>
     <div class="my-bps" id="myBps"></div>
-    <div class="bb-actions"><button class="btn small" id="saveBp">存为蓝图</button><button class="btn small" id="bpMgrBtn" title="蓝图管理：放入/打开编辑/另存为/重命名/删除">蓝图管理</button><button class="btn small" id="resetLevel">重置本关</button><button class="btn small next" id="nextLevel" disabled>下一关 ›</button></div>
+    <div class="bb-actions"><button class="btn small adv" id="saveBp">存为蓝图</button><button class="btn small adv" id="bpMgrBtn" title="蓝图管理：放入/打开编辑/另存为/重命名/删除">蓝图管理</button><button class="btn small" id="resetLevel">重置本关</button><button class="btn small next" id="nextLevel" disabled>下一关 ›</button></div>
   </div>
 </main>
 <div class="drill-overlay" id="drillOverlay">
@@ -500,6 +513,13 @@ button,select,input{font-family:inherit}
     <div class="gc-story" id="gcStory"></div>
     <div class="gc-desc" id="gcDesc"></div>
     <button class="bp-btn" id="gcBtn">开始搭建 ›</button>
+  </div>
+</div>
+<div class="hint-overlay" id="hintOverlay">
+  <div class="hint-card">
+    <div class="hint-head"><b>分层提示 · 由浅入深</b><button class="btn small" id="hintClose">✕</button></div>
+    <div id="hintBody"></div>
+    <div class="hint-actions"><button class="bp-btn" id="hintMore">更具体一点 ›</button></div>
   </div>
 </div>
 <script>
@@ -672,15 +692,36 @@ const W=(f,fp,t,tp)=>({from:{node:f,port:fp},to:{node:t,port:tp}});
 const SW=(id,y,label,x)=>({id,type:'switch',x:x??36,y,params:{sid:id},label});
 const TR=(id,y,label,x)=>({id,type:'trigger',x:x??36,y,params:{sid:id},label});
 const LEVELS=[
-  // ═══ 开篇 · 元件特性 · 交互实验室（逐个认识基础元件：运放/参考/求和/组合/延迟/传感器）═══
- {name:'运放比大小',topic:'元件特性',device:'led',interactive:true,story:'逻辑的起点是一个"比较器"。先认识运放：它只回答一个问题——a 比 b 高吗？',
+  // ═══ 开篇 · 光与电 · 五次独立小尝试（连线→开关→连续信号→电容→比较，10秒点亮第一盏灯）═══
+ {name:'点亮灯泡',topic:'光与电',device:'lamp',story:'你是灯光工程师。第一单很简单：把这盏灯点亮。',
+  desc:'电源持续输出高电平。点电源右侧的输出端口，再点灯泡的输入端口，连上最后一根线——灯亮即达标。导线上能看到电平在流动。',
+  fixed:[S('src','const',60,160,'电源'),G(160)],available:['probe'],
+  solution:{nodes:[],wires:[W('src','y','goal','x')]},window:60},
+ {name:'控制灯泡',topic:'光与电',device:'lamp',interactive:true,story:'灯亮了，现在要能随手开关它。',
+  desc:'把开关接到灯泡。点一下开关：输出 1 灯亮、再点输出 0 灯灭。开关就是你手动控制的 0/1 信号——数字世界的基本字母。',
+  fixed:[SW('sw',160,'开关'),G(160)],available:['probe'],
+  solution:{nodes:[],wires:[W('sw','y','goal','x')]},window:30},
+ {name:'呼吸灯',topic:'光与电',device:'lamp',story:'给卧室做一盏呼吸灯——亮度像呼吸一样起伏，暖黄、柔和、不刺眼。',
+  desc:'信号源输出连续起伏的正弦电平。直接把它接到灯泡，亮度就随之呼吸。模拟信号不是非 0 即 1，而是连续变化。',
+  fixed:[S('src','sine',120,160,'信号源'),G(160)],available:['probe'],
+  solution:{nodes:[],wires:[W('src','y','goal','x')]},window:120},
+ {name:'缓亮灯',topic:'光与电',device:'lamp',story:'这盏灯要像日出一样缓缓亮起，不能猛地一下刺眼。',
+  desc:'在电源和灯之间放一个电容。电容电压不能突变，按 rate 缓缓充电，灯就渐渐亮起来。电容是模拟电路的记忆元件。',
+  fixed:[S('src','const',60,160,'电源'),G(160)],available:['cap','probe'],
+  solution:{nodes:[N('c1','cap',340,160,{rate:0.05})],wires:[W('src','y','c1','x'),W('c1','y','goal','x')]},window:120},
+ {name:'谁更大',topic:'光与电',device:'led',interactive:true,story:'逻辑的起点是一个"比较器"。认识运放：它只回答一个问题——a 比 b 高吗？',
   desc:'运放有两个输入 a、b：a 的电平高于 b 时输出 1（灯亮），否则输出 0。把两个开关分别接 a 和 b，拨遍四种组合，你会发现只有 a=1、b=0 时灯才亮。这就是所有逻辑门的种子。',
   fixed:[SW('a',90,'信号 a'),SW('b',220,'信号 b'),G(160)],available:['opamp','probe'],
   solution:{nodes:[N('o1','opamp',360,160)],wires:[W('a','y','o1','a'),W('b','y','o1','b'),W('o1','y','goal','x')]},window:30},
+ // ═══ 元件特性 · 交互实验室（参考→光控应用→求和→组合→延迟→传感器）═══
  {name:'参考电压门槛',topic:'元件特性',device:'led',interactive:true,story:'比较需要一个基准。参考电压就是那个"门槛"。',
   desc:'参考电压输出一个固定电平（value 默认 0.5），当作比较基准。把它接运放 a、开关信号接 b：信号低于门槛时灯亮。参考电压的 value 可以调——它就是你想设定的那条线。',
   fixed:[SW('sig',90,'信号'),G(160)],available:['opamp','ref','probe'],
   solution:{nodes:[N('r1','ref',180,270,{value:0.5}),N('o1','opamp',360,160)],wires:[W('r1','y','o1','a'),W('sig','y','o1','b'),W('o1','y','goal','x')]},window:30},
+ {name:'光控小夜灯',topic:'元件特性',device:'lamp',story:'天暗了夜灯自动亮、天亮了自动灭，做一个随光线开关的小夜灯。',
+  desc:'光线信号（正弦）低于 0.5 时灯要亮。用运放比较：0.5 参考电压接 a、光线接 b，光线<0.5 时输出 1 点亮灯。',
+  fixed:[S('src','sine',120,160,'光线'),G(160)],available:['opamp','ref','probe'],
+  solution:{nodes:[N('a1','opamp',360,160),N('r1','ref',180,270,{value:0.5})],wires:[W('r1','y','a1','a'),W('src','y','a1','b'),W('a1','y','goal','x')]},window:120},
  {name:'求和器取平均',topic:'元件特性',device:'lamp',interactive:true,story:'把两个信号揉到一起——求和器按权重相加。',
   desc:'求和器输出 wa·a + wb·b，默认 wa=wb=0.5 就是取平均：两个都 0 输出 0、只有一个 1 输出 0.5、两个都 1 输出 1。拨开关看灯的亮度（灭/半亮/全亮），体会"平均"。',
   fixed:[SW('a',90,'信号 a'),SW('b',220,'信号 b'),G(160)],available:['mix','probe'],tol:0.02,
@@ -697,23 +738,6 @@ const LEVELS=[
   desc:'传感器输出 gain·x + bias：gain 是放大倍数、bias 是平移量。默认 gain=1、bias=0 原样通过。把信号接进去，调 gain/bias 看输出怎么变——后面控制关卡会用它调理信号。',
   fixed:[SW('sig',90,'信号'),G(160)],available:['sensor','probe'],tol:0.02,
   solution:{nodes:[N('s1','sensor',360,160,{gain:1,bias:0})],wires:[W('sig','y','s1','x'),W('s1','y','goal','x')]},window:30},
-// ═══ 第一弧 · 模电基础（自动信号，灯泡：导线→模拟→电容→比较器）═══
- {name:'点亮门廊灯',topic:'模电基础',device:'lamp',story:'你是灯光展示工程师。第一单：门廊的灯坏了，黑漆漆一片，先把这盏灯点亮。',
-  desc:'电源持续输出高电平。用一根导线把电源接到灯泡目标点，灯亮即达标。导线上能看到电平在流动。',
-  fixed:[S('src','const',60,160,'电源'),G(160)],available:['probe'],
-  solution:{nodes:[],wires:[W('src','y','goal','x')]},window:60},
- {name:'呼吸灯',topic:'模电基础',device:'lamp',story:'给卧室做一盏呼吸灯——亮度像呼吸一样起伏，暖黄、柔和、不刺眼。',
-  desc:'信号源输出连续起伏的正弦电平。直接把它接到灯泡，亮度就随之呼吸。模拟信号不是非 0 即 1，而是连续变化。',
-  fixed:[S('src','sine',120,160,'信号源'),G(160)],available:['probe'],
-  solution:{nodes:[],wires:[W('src','y','goal','x')]},window:120},
- {name:'缓亮灯',topic:'模电基础',device:'lamp',story:'这盏灯要像日出一样缓缓亮起，不能猛地一下刺眼。',
-  desc:'在电源和灯之间放一个电容。电容电压不能突变，按 rate 缓缓充电，灯就渐渐亮起来。电容是模拟电路的记忆元件。',
-  fixed:[S('src','const',60,160,'电源'),G(160)],available:['cap','probe'],
-  solution:{nodes:[N('c1','cap',340,160,{rate:0.05})],wires:[W('src','y','c1','x'),W('c1','y','goal','x')]},window:120},
- {name:'光控小夜灯',topic:'模电基础',device:'lamp',story:'天暗了夜灯自动亮、天亮了自动灭，做一个随光线开关的小夜灯。',
-  desc:'光线信号（正弦）低于 0.5 时灯要亮。用运放比较：0.5 参考电压接 a、光线接 b，光线<0.5 时输出 1 点亮灯。',
-  fixed:[S('src','sine',120,160,'光线'),G(160)],available:['opamp','ref','probe'],
-  solution:{nodes:[N('a1','opamp',360,160),N('r1','ref',180,270,{value:0.5})],wires:[W('r1','y','a1','a'),W('src','y','a1','b'),W('a1','y','goal','x')]},window:120},
  // ═══ 第二弧 · 记忆教学（项目驱动：会记忆的灯 → 寄存器 → 计数器）═══
  {name:'记忆开关',topic:'记忆教学',device:'led',interactive:true,story:'舞台灯要"记住"状态：按一下亮、再按一下灭、松手保持。做一个会记忆的灯。',
   desc:'左边有两个按钮：蓝色是置位开关 S，另一个是复位开关 R。让两个"比较器"互相盯着对方的输出（交叉反馈），再加一拍延迟稳住；一个比较器=运放(0.5 参考接 a)+求和器(两输入平均接 b)。点 S 灯亮、点 R 灯灭、都不点则保持。',
@@ -1479,7 +1503,7 @@ function drawWireWaves(){const w=WORLD_W,h=WORLD_H;if(wireCanvas.width!==w||wire
   wctx.strokeStyle=ws.color;wctx.lineWidth=2.2;wctx.lineJoin='round';wctx.beginPath();
   for(let i=0;i<M;i++){const f=i/(M-1);const idx=n-1-Math.round(f*WIRE_W);const v=clamp(idx>=0?hist[idx]:hist[0]);const s=ws.samples[i];const off=-v*22;const x=s.x+s.nx*off,y=s.y+s.ny*off;if(i===0||s.corner)wctx.moveTo(x,y);else wctx.lineTo(x,y);}
   wctx.stroke();}}
-function renderAll(){renderNodes();renderWires();renderInspector();}
+function renderAll(){renderNodes();renderWires();renderInspector();updateToolbarProgressive();}
 function updateLive(){for(const n of graph.nodes){const el=nodesEl.querySelector(`[data-val="${n.id}"]`);if(el)el.textContent=(n.out.y??0).toFixed(2);
  if(n.type==='target'&&(n.params.bits||1)>1){const e2=nodesEl.querySelector(`[data-dgo="${n.id}"]`);if(e2)e2.textContent=Math.round(n.out.y||0);}
  if(isInteractiveNode(n.type)){const dot=nodesEl.querySelector(`.node[data-node="${n.id}"]`);if(dot){const on=n.type==='switch'?interactiveState[n.id]?.on:(interactiveState[n.id]?.pulse>0);dot.classList.toggle('on',!!on);}}}$('#tickCount').textContent='t = '+(sim?sim.t:0);}
@@ -2217,15 +2241,10 @@ const TUT_LS='bw_tutorial_done';
 const tutOverlay=$('#tutOverlay');
 const tutOpamp=()=>graph.nodes.find(n=>n.type==='opamp'&&!n.fixed);
 const TUT_STEPS=[
- {kind:'info',title:'欢迎来到信号工坊',text:'在这里你用<b>基础元件</b>搭电路，让信号按要求流动。先花一分钟跟着引导学会基本操作——<b>每一步都要你亲手做出来</b>才会继续。',targets:()=>[],button:'开始学习'},
- {kind:'info',title:'① 认识目标',text:'右侧<b>黄色圆点</b>是「目标」，本关要让它的电平达标。右栏示波器里<b>虚线是要求、实线是你的输出</b>，下方进度条显示达标进度。',targets:()=>[document.querySelector('.node.tgt-dot'),$('#goalScope'),$('#matchStatus')],button:'下一步'},
- {kind:'info',title:'② 认识输入开关',text:'左侧<b>蓝色圆点</b>是开关，<b>点一下</b>切换高电平(1)/低电平(0)。它们是电路的输入，信号从这里出发。',targets:()=>[...document.querySelectorAll('.node.sw-dot')],button:'下一步'},
- {kind:'action',title:'③ 放置一个运放',text:'在底部元件栏点击<b>「运放」</b>把它放到画布。运放是个<b>比较器</b>：a 的电平高于 b 时输出 1，否则输出 0。',targets:()=>[document.querySelector('#palette .tool[data-add="opamp"]')],expect:{type:'add',match:d=>d==='opamp'}},
- {kind:'action',title:'④ 连线：开关 a → 运放 a',text:'连线方法：<b>先点输出端口（右侧），再点输入端口（左侧）</b>。现在点「信号 a」开关的右端口，再点运放左边标着 <b>a</b> 的端口。',targets:()=>{const o=tutOpamp();return [document.querySelector('.node[data-node="a"]'),o?document.querySelector('.node[data-node="'+o.id+'"]'):null].filter(Boolean);},expect:{type:'wire',match:d=>{const o=tutOpamp();return o&&d.from.node==='a'&&d.from.port==='y'&&d.to.node===o.id&&d.to.port==='a';}}},
- {kind:'action',title:'⑤ 连线：开关 b → 运放 b',text:'同样的方法，把「信号 b」开关连到运放的 <b>b</b> 输入端口。',targets:()=>{const o=tutOpamp();return [document.querySelector('.node[data-node="b"]'),o?document.querySelector('.node[data-node="'+o.id+'"]'):null].filter(Boolean);},expect:{type:'wire',match:d=>{const o=tutOpamp();return o&&d.from.node==='b'&&d.from.port==='y'&&d.to.node===o.id&&d.to.port==='b';}}},
- {kind:'action',title:'⑥ 连线：运放 → 目标',text:'最后，点运放右边的 <b>y</b> 输出端口，再点<b>目标</b>的输入端口，把结果送出去。',targets:()=>{const o=tutOpamp();return [document.querySelector('.node.tgt-dot'),o?document.querySelector('.node[data-node="'+o.id+'"]'):null].filter(Boolean);},expect:{type:'wire',match:d=>{const o=tutOpamp();return o&&d.from.node===o.id&&d.from.port==='y'&&d.to.node==='goal'&&d.to.port==='x';}}},
- {kind:'action',title:'⑦ 拨开关，试遍四种组合',text:'电路搭好了！现在<b>点开关</b>切换 a、b，观察灯什么时候亮。你会发现<b>只有 a=1、b=0 时灯亮</b>（a&gt;b）。把 00/01/10/11 四种组合都拨一遍，进度条满即达标。',targets:()=>[...document.querySelectorAll('.node.sw-dot')],expect:{type:'pass'}},
- {kind:'info',title:'学会啦！',text:'你已经会了<b>放元件、连线、拨开关、看目标</b>。后面每关认识一个新元件的特性，再用它们组合出逻辑、记忆，直到一台计算机。慢慢来，边玩边学。',targets:()=>[],button:'开始自由探索'},
+ {kind:'info',title:'欢迎来到信号工坊',text:'第一单很简单：<b>把这盏灯点亮</b>。跟着做，十秒搞定。在这里你用基础元件搭电路，让信号按要求流动。',targets:()=>[],button:'开始'},
+ {kind:'action',title:'① 连上最后一根线',text:'连线方法：<b>先点输出端口（右侧），再点输入端口（左侧）</b>。现在点<b>电源</b>右边的输出端口，再点<b>灯泡</b>的输入端口——连上这最后一根线，灯就亮。',targets:()=>[document.querySelector('.node.src-dot'),document.querySelector('.node.tgt-dot')].filter(Boolean),expect:{type:'wire',match:d=>d.from.node==='src'&&d.from.port==='y'&&d.to.node==='goal'&&d.to.port==='x'}},
+ {kind:'action',title:'② 看灯亮起',text:'信号流过去了！右栏示波器<b>实线（你的输出）追上虚线（要求）</b>，灯稳定亮起就达标。',targets:()=>[document.querySelector('.node.tgt-dot'),$('#goalScope'),$('#matchStatus')].filter(Boolean),expect:{type:'pass'}},
+ {kind:'info',title:'学会啦！',text:'你学会了<b>连线</b>——信号工坊的基本功。接下来每关认识一个新元件：<b>开关</b>控制 0/1、<b>信号源</b>连续起伏、<b>电容</b>缓亮、<b>运放</b>比较大小……再用它们组合出逻辑、记忆，直到一台计算机。慢慢来，边玩边学。',targets:()=>[],button:'开始自由探索'},
 ];
 function tutNotify(type,detail){if(!tutActive)return;const s=TUT_STEPS[tutStep];if(s&&s.kind==='action'&&s.expect&&s.expect.type===type&&(!s.expect.match||s.expect.match(detail))){tutStep++;renderTut();}}
 function startTut(){if(localStorage.getItem(TUT_LS))return;tutActive=true;tutStep=0;$('#goalOverlay').classList.remove('show');renderTut();}
@@ -2254,6 +2273,23 @@ function tutOnLevel(i){if(i===0){setTimeout(()=>{if(!localStorage.getItem(TUT_LS
 window.addEventListener('resize',()=>{if(tutActive)renderTut();});
 $('#tutBtn').addEventListener('click',()=>{try{localStorage.removeItem(TUT_LS);}catch(e){}if(curLevel!==0)loadLevel(0);tutActive=true;tutStep=0;$('#goalOverlay').classList.remove('show');renderTut();});
 
+/* ===== 分层提示（目标→思路→元件→参考接法）===== */
+let hintLevel=0;
+function hintLabels(lv){const m={};(lv.fixed||[]).forEach(nn=>{m[nn.id]=nn.label||(DEFS[nn.type]&&DEFS[nn.type].name)||nn.id;});((lv.solution&&lv.solution.nodes)||[]).forEach(nn=>{m[nn.id]=nn.label||(DEFS[nn.type]&&DEFS[nn.type].name)||nn.id;});return m;}
+function buildHints(lv){const m=hintLabels(lv);const sn=(lv.solution&&lv.solution.nodes)||[];const sw=(lv.solution&&lv.solution.wires)||[];
+ const comps=sn.length?sn.map(nn=>{const d=DEFS[nn.type];let s=d?d.name:nn.type;const pp=nn.params||{};if(nn.type==='ref'&&pp.value!=null)s+='（value='+pp.value+'）';if(nn.type==='delay'&&pp.delay!=null)s+='（delay='+pp.delay+'）';if(nn.type==='cap'&&pp.rate!=null)s+='（rate='+pp.rate+'）';if(nn.type==='mix'&&pp.wa!=null)s+='（wa='+pp.wa+' wb='+pp.wb+'）';if(nn.type==='sensor')s+='（gain='+pp.gain+' bias='+pp.bias+'）';return s;}).join('、'):'无需额外元件——一根导线把信号源直接连到目标即可';
+ const wiring=sw.length?sw.map(w=>'<span class="hw-line">'+(m[w.from.node]||w.from.node)+' · '+w.from.port+' &nbsp;→&nbsp; '+(m[w.to.node]||w.to.node)+' · '+w.to.port+'</span>').join(''):'（无导线）';
+ return ['<div class="hint-lv">第 1 层 · 目标</div><b>'+lv.name+'</b>：'+lv.story+'<br><br>让右栏示波器<b>实线（你的输出）追上虚线（要求）</b>，进度条满即达标。',
+  '<div class="hint-lv">第 2 层 · 思路</div>'+lv.desc,
+  '<div class="hint-lv">第 3 层 · 需要的元件</div>'+comps+'。<br><br>从底部元件栏点击放置，再连线。',
+  '<div class="hint-lv">第 4 层 · 参考接法（示意图）</div><div class="hint-wiring">'+wiring+'</div><div class="hint-note">先自己试，实在卡住再照此连线。</div>'];}
+function renderHint(){const lv=LEVELS[curLevel];const hs=buildHints(lv);$('#hintBody').innerHTML=hs.slice(0,hintLevel+1).join('<hr class="hint-hr">');$('#hintMore').textContent=hintLevel>=hs.length-1?'已是最具体 · 收起':'更具体一点 ›';}
+function openHint(){hintLevel=0;$('#hintOverlay').classList.add('show');renderHint();}
+$('#hintBtn').addEventListener('click',openHint);
+$('#hintClose').addEventListener('click',()=>$('#hintOverlay').classList.remove('show'));
+$('#hintOverlay').addEventListener('click',e=>{if(e.target===$('#hintOverlay'))$('#hintOverlay').classList.remove('show');});
+$('#hintMore').addEventListener('click',()=>{const hs=buildHints(LEVELS[curLevel]);if(hintLevel>=hs.length-1){$('#hintOverlay').classList.remove('show');}else{hintLevel++;renderHint();}});
+function updateToolbarProgressive(){const adv=curLevel>=8;document.querySelectorAll('.adv').forEach(el=>{el.style.display=adv?'':'none';});}
 window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},get autoInput(){return autoInput;},set autoInput(v){autoInput=v;autoTick=0;syncAutoBtn();},get coveredVec(){return coveredVec;},requiredVectors,loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,rebuildSim,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;},CHIPS,openDrill,drillInto,drillTo,closeDrill,get drillStack(){return drillStack;},hrmStep,openRegDrill,openPcDrill,openAluDrill,get hrmExec(){return hrmExec;},renderMachine,buildMachine,hwRunFull,hwStepOne,get hwMachine(){return hwMachine;},get hwOut(){return hwOut;},renderHwState,openComputerDrill,renderComputer,openControlDrill,closeComputer,digitSVG,gameSVG,gameCap};
 Object.assign(window.__lab,{openGallery,closeGallery,loadWorks,uploadWork,copyWork,loadWorkGraph,worksFetch,WORKS_API});
 Object.assign(window.__lab,{getBp,detectBpIO,bpChipDef,placeBpChip,saveCustom,renderMyBlueprints,rebuildSim,renderAll,nodeById});
