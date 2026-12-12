@@ -578,6 +578,9 @@ const DEFS={
  delay:{name:'延迟器',icon:'⏱',color:'#f4cf73',inputs:[{name:'x'}],outputs:[{name:'y'}],params:{delay:8},phase:'stateful',
   init(p){const d=Math.max(1,Math.round(p.delay||8));return{buf:new Array(d).fill(0),at:0};},out(s){return s.buf[s.at];},
   update(s,ins,p){const d=Math.max(1,Math.round(p.delay||8));if(s.buf.length!==d){s.buf=new Array(d).fill(0);s.at=0;}s.buf[s.at]=clamp(ins.x??0);s.at=(s.at+1)%d;}},
+ timer:{name:'可重触发定时器',icon:'⏲',color:'#86b9c4',inputs:[{name:'x'}],outputs:[{name:'y'}],params:{hold:300},phase:'stateful',
+  init(p){return{count:0};},out(s){return s.count>0?1:0;},
+  update(s,ins,p){const h=Math.max(1,Math.round(p.hold||300));if((ins.x??0)>=0.5)s.count=h;else if(s.count>0)s.count--;}},
  sampler:{name:'采样器',icon:'⊏',color:'#f0a8c0',inputs:[{name:'x'},{name:'clk'}],outputs:[{name:'y'}],params:{},phase:'stateful',
   init(){return{held:0,prev:1};},out(s){return s.held;},
   update(s,ins){const c=ins.clk??0;if(c>=0.5&&s.prev<0.5)s.held=clamp(ins.x??0);s.prev=c;}},
@@ -631,6 +634,7 @@ const META={
  source:{cat:'信号源',desc:'持续输出起伏的电平，是电路的起点。'},
  ref:{cat:'信号源',desc:'输出一个固定电平，当作比较的基准。'},
  delay:{cat:'时序',desc:'把信号推迟一段时间再输出，像回声。'},
+ timer:{cat:'时序',desc:'可重触发定时器：输入高就点亮并保持 hold 拍，中途再触发会重置计时不闪烁。'},
  sampler:{cat:'时序',desc:'时钟节拍到来时抓住当前信号并一直保持，把起伏的波形定格成阶梯。'},
  sr:{cat:'时序',desc:'会记住的开关：置位记高、复位记低、平时保持不动。'},
  dff:{cat:'时序',desc:'时钟节拍到来时记住输入，平时保持。寄存器和计数器都用它搭。'},
@@ -729,7 +733,7 @@ const LEVELS=[
   solution:{nodes:[N('o1','opamp',360,160)],wires:[W('a','y','o1','a'),W('b','y','o1','b'),W('o1','y','goal','x')]},window:30},
  {name:'参考电压门槛',topic:'元件特性',device:'led',interactive:true,story:'比较需要一个基准。参考电压就是那个"门槛"。',
   desc:'参考电压输出一个固定电平（value 默认 0.5），当作比较基准。把它接运放 a、开关信号接 b：信号低于门槛时灯亮。参考电压的 value 可以调——它就是你想设定的那条线。',
-  fixed:[SW('sig',90,'信号'),G(160)],available:['opamp','ref','probe'],
+  fixed:[SW('sig',90,'信号'),G(160)],available:['opamp','ref','probe'],builds:'not',
   solution:{nodes:[N('r1','ref',180,270,{value:0.5}),N('o1','opamp',360,160)],wires:[W('r1','y','o1','a'),W('sig','y','o1','b'),W('o1','y','goal','x')]},window:30},
  {name:'求和器取平均',topic:'元件特性',device:'lamp',interactive:true,story:'把两个信号揉到一起——求和器按权重相加。',
   desc:'求和器输出 wa·a + wb·b，默认 wa=wb=0.5 就是取平均：两个都 0 输出 0、只有一个 1 输出 0.5、两个都 1 输出 1。拨开关看灯的亮度（灭/半亮/全亮），体会"平均"。',
@@ -737,7 +741,7 @@ const LEVELS=[
   solution:{nodes:[N('m1','mix',360,160,{wa:0.5,wb:0.5})],wires:[W('a','y','m1','a'),W('b','y','m1','b'),W('m1','y','goal','x')]},window:30},
  {name:'平均加门槛是与门',topic:'元件特性',device:'led',interactive:true,story:'现在把刚认识的元件组合起来——第一次"搭出逻辑"。',
   desc:'两信号取平均后，只有"两个都是 1"平均才到 1。把平均接运放 a、0.75 参考接 b：平均超过 0.75（即两输入都 1）灯才亮——这就是与门。基础元件就这样组合出了逻辑。',
-  fixed:[SW('a',90,'信号 a'),SW('b',220,'信号 b'),G(160)],available:['mix','opamp','ref','probe'],
+  fixed:[SW('a',90,'信号 a'),SW('b',220,'信号 b'),G(160)],available:['mix','opamp','ref','probe'],builds:'and',
   solution:{nodes:[N('m1','mix',300,160,{wa:0.5,wb:0.5}),N('r1','ref',180,280,{value:0.75}),N('o1','opamp',460,160)],wires:[W('a','y','m1','a'),W('b','y','m1','b'),W('m1','y','o1','a'),W('r1','y','o1','b'),W('o1','y','goal','x')]},window:30},
  {name:'延迟器回声',verify:'edges6',topic:'元件特性',device:'led',interactive:true,story:'信号的回声——延迟器让输出慢半拍。',
   desc:'延迟器把输入推迟 delay 拍再输出（默认 8）。放一个延迟器、delay 设 6，开关拨动后灯要过 6 拍才跟着变。盯住输入和输出的时间差——时序电路全靠它打拍子。',
@@ -763,7 +767,13 @@ const LEVELS=[
  {name:'光控小夜灯',topic:'模电基础',device:'lamp',story:'天暗了夜灯自动亮、天亮了自动灭，做一个随光线开关的小夜灯。',
   desc:'光线信号（正弦）低于 0.5 时灯要亮。用运放比较：0.5 参考电压接 a、光线接 b，光线<0.5 时输出 1 点亮灯。',
   fixed:[S('src','sine',120,160,'光线'),G(160)],available:['opamp','ref','probe'],
-  solution:{nodes:[N('a1','opamp',360,160),N('r1','ref',180,270,{value:0.5})],wires:[W('r1','y','a1','a'),W('src','y','a1','b'),W('a1','y','goal','x')]},window:120},
+     solution:{nodes:[N('a1','opamp',360,160),N('r1','ref',180,270,{value:0.5})],wires:[W('r1','y','a1','a'),W('src','y','a1','b'),W('a1','y','goal','x')]},window:120},
+ {name:'智能楼道灯',verify:'stair300',topic:'模电基础',device:'lamp',interactive:true,story:'楼道灯要聪明：白天有人也不亮，夜里有人就亮，人走了还亮满 5 秒才灭——中途再来人不能闪。',
+  desc:'用可重触发定时器（hold=300 拍=5 秒）。先判天黑（0.5 参考接 a、天亮接 b），再和"有人"取与（平均>0.75），把结果接定时器 x。定时器输入高就点亮并保持 300 拍，中途再有人会重置计时不闪烁。',
+  fixed:[SW('person',90,'有人'),SW('light',220,'天亮'),G(160)],available:['opamp','mix','ref','timer','probe'],
+  stairKeys:[[25,0],[75,1],[300,1],[399,1],[449,1],[700,1],[790,0]],
+  solution:{nodes:[N('r05','ref',150,60,{value:0.5}),N('n1','opamp',280,80),N('m1','mix',280,200,{wa:0.5,wb:0.5}),N('r075','ref',150,320,{value:0.75}),N('a1','opamp',420,200),N('t1','timer',560,200,{hold:300})],
+   wires:[W('r05','y','n1','a'),W('light','y','n1','b'),W('person','y','m1','a'),W('n1','y','m1','b'),W('m1','y','a1','a'),W('r075','y','a1','b'),W('a1','y','t1','x'),W('t1','y','goal','x')]},window:800},
  // ═══ 第二弧 · 记忆教学（项目驱动：会记忆的灯 → 寄存器 → 计数器）═══
  {name:'记忆开关',topic:'记忆教学',device:'led',interactive:true,story:'舞台灯要"记住"状态：按一下亮、再按一下灭、松手保持。做一个会记忆的灯。',
   desc:'左边有两个按钮：蓝色是置位开关 S，另一个是复位开关 R。让两个"比较器"互相盯着对方的输出（交叉反馈），再加一拍延迟稳住；一个比较器=运放(0.5 参考接 a)+求和器(两输入平均接 b)。点 S 灯亮、点 R 灯灭、都不点则保持。',
@@ -1298,7 +1308,7 @@ function loadCustom(){try{const c=JSON.parse(localStorage.getItem(LS.custom)||'[
  let migrated=false;customBlueprints.forEach((b,i)=>{if(!b.id){b.id='bp_legacy_'+i+'_'+Date.now().toString(36);migrated=true;}if(!b.inputs||!b.outputs){const io=detectBpIO(b.nodes||[],b.wires||[]);b.inputs=io.inputs;b.outputs=io.outputs;migrated=true;}});if(migrated)saveCustom();}
 function saveCustom(){try{localStorage.setItem(LS.custom,JSON.stringify(customBlueprints));}catch(e){}}
 /* 构造式 progression：元件栏一开始只有原子元件，高级功能要靠关卡亲手搭出来再解锁为蓝图 */
-const PRIMITIVES=['opamp','mix','cap','ref','delay','sensor'];
+const PRIMITIVES=['opamp','mix','cap','ref','delay','sensor','timer'];
 let unlocked=new Set();
 /* 蓝图揭示：搭出目标电路后，点明它的标准名称与原理 */
 const REVEAL={
@@ -1449,6 +1459,11 @@ function acceptanceTick(snap){const lv=curLv();
  const tol=lv.tol||((goalBits()>1)?0.5:0.02);
  let req;
  if(lv.interactive){
+  if(lv.verify==='stair300'){const bit=snap.values.goal?.y>=0.5?1:0;const s=labCheck;const k=lv.stairKeys.find(kk=>kk[0]===snap.t);
+   if(k&&!s.seen.has(k[0])){s.seen.add(k[0]);if(bit!==k[1]&&!s.error)s.error='第 '+snap.t+' 拍灯应'+(k[1]?'亮':'灭')+'，实际'+(bit?'亮':'灭')+'。检查：白天不触发(与门)、定时器 hold=300、中途再有人重置不闪烁';}
+   const frac=s.error?0:s.seen.size/lv.stairKeys.length;const bar=$('#matchBar'),st=$('#matchStatus');if(bar)bar.style.width=(frac*100)+'%';if(st){st.className='match-status '+(s.error?'no':frac===1?'ok':'wait');st.textContent=s.error||(frac===1?'✓ 楼道灯四场景全部通过':'场景验证 '+s.seen.size+' / '+lv.stairKeys.length);}renderDiag();
+   requiredHist.push(req);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();histStartTick++;}
+   if(frac===1){passed=true;if(!practiceActive)solved[curLevel]=true;onPass();}return;}
   if(refSim){const rs=refSim.tick();req=rs.values.goal?.y??0;}else req=act;
   if(lv.verify==='edges6'){requiredHist.push(req);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();histStartTick++;}return checkEpisode(lv,snap,act,req,connected,tol);}
   const vecs=requiredVectors(lv),ids=lv._vecIds;
@@ -1489,13 +1504,14 @@ function capturePlayerBuild(type){const d=DEFS[type];if(!d)return null;
  return{ins,outs,nodes,wires,inRef,out:{[outs[0]]:[outNode,outPort]},desc:'✦ 你自己搭的「'+d.name+'」——不是标准答案，是你的作品。下钻看到的每一根线都是你连的。',mine:true};}
 function onPass(){if(practiceActive){practiceComplete();return;}tutNotify('pass');const lv=curLv();let newBp=null;
  if(lv.builds&&!unlocked.has(lv.builds)){unlocked.add(lv.builds);renderPalette();newBp=lv.builds;}
- if(lv.builds){const cap=capturePlayerBuild(lv.builds);if(cap){CHIPS[lv.builds]=cap;myBuilds[lv.builds]=cap;saveMyBuilds();}}
+ if(newBp){const cap=capturePlayerBuild(newBp);if(cap){CHIPS[newBp]=cap;myBuilds[newBp]=cap;saveMyBuilds();}}
  saveProgress();
  $('#winBanner').classList.add('show');document.querySelector('.node.tgt-dot')?.classList.add('passed');$('#nextLevel').disabled=curLevel>=LEVELS.length-1;renderMap();
  if(newBp){showBlueprintUnlock(newBp);}else{toast('✓ 目标达标！'+(curLevel<LEVELS.length-1?' 可进入下一关':' 全部通关，波形工坊大师！'));}}
 let diagSig='';
 function renderDiag(){const box=$('#diagBox');if(!box)return;const lv=curLv();let html='';
  if(lv.free||lv.program||lv.control){html='';}
+ else if(lv.verify==='stair300'){html=labCheck.error?'<div class="diag-hint bad">'+labCheck.error+'</div>':'<div class="diag-hint">自动跑四场景：白天有人不亮 / 夜里有人亮 / 人走保持 300 拍(5秒) / 第 300 拍灭 / 中途再来人不闪。逐项核对。</div>';}
  else if(lv.verify){html=labCheck.error?'<div class="diag-hint bad">'+labCheck.error+'</div>':'<div class="diag-hint">'+(lv.verify==='startup120'?'从通电起逐拍核对完整波形（含初始与上升过程），首个误差会停留在此。':'对开关的开、关两次跳变分别计时，输出须准确延迟 6 拍。')+'</div>';}
  else if(lv.interactive){const vecs=requiredVectors(lv),ids=lv._vecIds;
   const chips=vecs.map((v,vi)=>{const cov=coveredVec.has(vi),fail=vecFail[vi];const label=ids.map((id,k)=>{const nn=nodeById(id);return (nn&&nn.label||id)+'='+v[k];}).join(' ');const st=cov?'ok':fail?'bad':'pend',mark=cov?'✓ 通过':fail?'✗ 失败':'… 未测';return '<span class="diag-chip '+st+'" data-vi="'+vi+'" title="点击回放该输入组合">'+label+' · '+mark+'</span>';}).join('');
@@ -1610,6 +1626,7 @@ function renderInspector(){const ins=$('#inspector');
   return;}
  if(n.type==='source'){fields=`<div class="field"><label>波形</label><select data-param="wave"><option value="sine"${p.wave==='sine'?' selected':''}>正弦</option><option value="square"${p.wave==='square'?' selected':''}>方波 / 时钟</option><option value="triangle"${p.wave==='triangle'?' selected':''}>三角</option><option value="const"${p.wave==='const'?' selected':''}>常量</option></select></div><div class="field"><label>周期 <span class="rv">${p.period} tick</span></label><input type="range" data-param="period" min="4" max="240" step="2" value="${p.period}"></div><div class="field"><label>幅度 <span class="rv">${p.amp}</span></label><input type="range" data-param="amp" min="0" max="1" step="0.05" value="${p.amp}"></div><div class="field"><label>偏置 <span class="rv">${p.offset}</span></label><input type="range" data-param="offset" min="0" max="1" step="0.05" value="${p.offset}"></div>`;}
  else if(n.type==='delay'){fields=`<div class="field"><label>延迟 <span class="rv">${p.delay} tick</span></label><input type="range" data-param="delay" min="1" max="120" step="1" value="${p.delay}"></div>`;}
+ else if(n.type==='timer'){fields=`<div class="field"><label>保持 <span class="rv">${p.hold} 拍</span></label><input type="range" data-param="hold" min="1" max="600" step="1" value="${p.hold}"></div>`;}
  else if(n.type==='ref'){fields=`<div class="field"><label>电平 <span class="rv">${p.value}</span></label><input type="range" data-param="value" min="0" max="1" step="0.05" value="${p.value}"></div>`;}
  else if(n.type==='cap'){fields=`<div class="field"><label>充电速率 rate <span class="rv">${p.rate}</span></label><input type="range" data-param="rate" min="0.01" max="0.3" step="0.01" value="${p.rate}"></div><div class="empty">数值越小，充放电越慢，信号变化越平缓。</div>`;}
  else if(n.type==='schmitt'){fields=`<div class="field"><label>下门槛 <span class="rv">${p.lo}</span></label><input type="range" data-param="lo" min="0.05" max="0.45" step="0.01" value="${p.lo}"></div><div class="field"><label>上门槛 <span class="rv">${p.hi}</span></label><input type="range" data-param="hi" min="0.55" max="0.95" step="0.01" value="${p.hi}"></div>`;}
@@ -1789,6 +1806,7 @@ function updateDevice(){const lv=curLv();if(lv.program)return;const dev=lv.devic
 $('#soundBtn').addEventListener('click',()=>{soundOn=!soundOn;if(soundOn)ensureAudio();const b=$('#soundBtn');b.textContent=soundOn?'声音 开':'声音 关';b.classList.toggle('on',soundOn);if(!soundOn&&spkGain)spkGain.gain.value=0;});
 
 /* ===== 主循环 ===== */
+function stairScene(t){return{person:(t<100||(t>=399&&t<450))?1:0,light:t<50?1:0};}
 function loop(ts){rafId=requestAnimationFrame(loop);
  if(sim&&running){const dt=lastTs?Math.min(100,ts-lastTs):16;acc+=dt*TPS*speed/1000;let n=Math.floor(acc);acc-=n;n=Math.min(n,24);
   const lvA=curLv();
@@ -1796,6 +1814,7 @@ function loop(ts){rafId=requestAnimationFrame(loop);
   for(let i=0;i<n;i++){
    if(vecsA&&idsA){autoTick++;const vi=Math.floor(autoTick/12)%vecsA.length;const v=vecsA[vi];
     idsA.forEach((id,k)=>{const s=interactiveState[id];if(!s)return;if('on' in s)s.on=v[k]===1;else s.pulse=v[k]===1?6:0;});}
+   if(lvA&&lvA.verify==='stair300'){const sc=stairScene(sim.t);for(const id in interactiveState){const s=interactiveState[id];if(!s)continue;if(id==='person')s.on=sc.person===1;else if(id==='light')s.on=sc.light===1;}}
    for(const id in interactiveState){const s=interactiveState[id];if(s.pulse>0)s.pulse--;}const snap=sim.tick();recordTraces(snap);acceptanceTick(snap);}updateLive();}
  lastTs=ts;drawWireWaves();drawGoalScope();drawInputScope();updateDevice();tickDrill();updateDrillValues();}
 $('#goalBtn').addEventListener('click',()=>showGoalModal(curLv()));

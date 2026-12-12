@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>信号实验室 · SIGNAL LAB</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230f1714'/><path d='M5 16h4l3-8 4 16 3-8h8' fill='none' stroke='%237fe0b0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="assets/motion.css">
 <style>
 :root{
  --paper:#f7f0df;--paper2:#efe6d2;--ink:#333c39;--ink2:#67716c;--line:#cdc4b1;
@@ -267,6 +268,7 @@ button,select,input{font-family:inherit}
 .node.dragging{cursor:grabbing;z-index:20;box-shadow:0 8px 18px #333c3933}
 .node-head{display:flex;align-items:center;gap:6px;padding:6px 9px;border-bottom:2px solid var(--line);background:var(--nc,var(--mint));border-radius:8px 8px 0 0}
 .node-icon{font-size:15px;font-weight:800;color:#22302b}
+.svg-ico{width:17px;height:17px;vertical-align:-3px;display:inline-block}
 .node-name{font-size:12px;font-weight:800;color:#22302b;flex:1}
 .node-badge{font-size:9px;font-weight:800;background:#22302b22;color:#22302b;border-radius:4px;padding:1px 5px}
 .node-body{position:relative;height:46px}
@@ -1328,7 +1330,7 @@ const REVEAL={
  seg7:{std:'七段译码器',en:'7-Segment Decoder',tag:'显示译码',text:'把 4 位 BCD 数字译成 a~g 七段的亮灭：每个数字对应一组段。内部是 10 个数字检测门(与门)加 7 个或门树——数码管背后就是这堆组合逻辑。点进去能看到全是与/或/非门。'}
 };
 function showBlueprintUnlock(key){const r=REVEAL[key],d=DEFS[key];if(!r||!d)return;
- $('#bpIcon').textContent=d.icon;$('#bpIcon').style.color=d.color;$('#bpIcon').style.borderColor=d.color;
+ $('#bpIcon').classList.add('sl-unlock');$('#bpIcon').textContent=d.icon;$('#bpIcon').style.color=d.color;$('#bpIcon').style.borderColor=d.color;
  $('#bpName').innerHTML=r.std+' <span style="font-size:13px;font-weight:600;color:#8a948f">'+r.en+'</span>';
  $('#bpTag').textContent=r.tag;$('#bpText').textContent=r.text;
  $('#bpUnlock').textContent='已加入蓝图库「'+d.name+'」· 后续关卡可直接复用'+(myBuilds[key]?' · ✦ 下钻看到的是你自己搭的电路':'');
@@ -1506,8 +1508,8 @@ function onPass(){if(practiceActive){practiceComplete();return;}tutNotify('pass'
  if(lv.builds&&!unlocked.has(lv.builds)){unlocked.add(lv.builds);renderPalette();newBp=lv.builds;}
  if(newBp){const cap=capturePlayerBuild(newBp);if(cap){CHIPS[newBp]=cap;myBuilds[newBp]=cap;saveMyBuilds();}}
  saveProgress();
- $('#winBanner').classList.add('show');document.querySelector('.node.tgt-dot')?.classList.add('passed');$('#nextLevel').disabled=curLevel>=LEVELS.length-1;renderMap();
- if(newBp){showBlueprintUnlock(newBp);}else{toast('✓ 目标达标！'+(curLevel<LEVELS.length-1?' 可进入下一关':' 全部通关，波形工坊大师！'));}}
+ $('#winBanner').classList.add('show');document.querySelector('.node.tgt-dot')?.classList.add('passed','sl-pass');$('#nextLevel').disabled=curLevel>=LEVELS.length-1;renderMap();
+ if(newBp){playCue('blueprint');showBlueprintUnlock(newBp);}else{playCue('pass');toast('✓ 目标达标！'+(curLevel<LEVELS.length-1?' 可进入下一关':' 全部通关，波形工坊大师！'));}}
 let diagSig='';
 function renderDiag(){const box=$('#diagBox');if(!box)return;const lv=curLv();let html='';
  if(lv.free||lv.program||lv.control){html='';}
@@ -1564,7 +1566,7 @@ function nodeMarkup(n){const d=DEFS[n.type];
  const outs=d.outputs.map((p,i)=>`<div class="port out" data-node="${n.id}" data-port="${p.name}" data-dir="out" style="top:${portTop(d.outputs.length,i)}px"></div><span class="port-label out" style="top:${portTop(d.outputs.length,i)}px">${p.name}</span>`).join('');
  const badge=n.fixed?`<span class="node-badge" title="固定${n.type==='target'?'终点':'起点'}，不可修改">▣ ${n.type==='target'?'目标':'源'}</span>`:'';
  return `<div class="node${n.fixed?' fixed':''}${n.type==='target'?' goal':''}${selectedNode===n.id?' selected':''}" data-node="${n.id}" style="left:${n.x}px;top:${n.y}px;--nc:${d.color}">
-  <div class="node-head"><span class="node-icon">${d.icon}</span><span class="node-name">${n.label||d.name}</span>${badge}</div>
+  <div class="node-head"><span class="node-icon">${ico(n.type,d.icon)}</span><span class="node-name">${n.label||d.name}</span>${badge}</div>
   <div class="node-body">${ins}${outs}</div><div class="node-val" data-val="${n.id}">0.00</div></div>`;}
 function renderNodes(){nodesEl.innerHTML=graph.nodes.map(nodeMarkup).join('');}
 function portPos(id,port,dir){const el=nodesEl.querySelector(`.port[data-node="${id}"][data-port="${port}"][data-dir="${dir}"]`);if(!el)return null;const r=el.getBoundingClientRect(),w=wrap.getBoundingClientRect();return{x:(r.left+r.width/2-w.left-worldX)/worldK,y:(r.top+r.height/2-w.top-worldY)/worldK};}
@@ -1644,13 +1646,13 @@ function addNode(type){pushUndo();const x=230+((graph.nodes.length*53)%260),y=70
 function deleteNode(id){const n=nodeById(id);if(n&&n.fixed){toast('信号源 / 目标不可删除');return;}pushUndo();graph.nodes=graph.nodes.filter(n=>n.id!==id);graph.wires=graph.wires.filter(w=>w.from.node!==id&&w.to.node!==id);if(selectedNode===id)selectedNode=null;rebuildSim();renderAll();}
 function deleteWire(idx){pushUndo();graph.wires.splice(idx,1);selectedWire=null;rebuildSim();renderAll();}
 function tryWire(id,port,dir){
- if(dir==='out'){pendingWire={node:id,port};nodesEl.querySelectorAll('.port').forEach(p=>p.classList.remove('pending'));nodesEl.querySelector(`.port[data-node="${id}"][data-port="${port}"][data-dir="out"]`)?.classList.add('pending');if(practiceActive){practiceStep=2;renderPractice();}else{toast('选择目标输入端口');}return;}
+ if(dir==='out'){pendingWire={node:id,port};nodesEl.querySelectorAll('.port').forEach(p=>p.classList.remove('pending'));nodesEl.querySelector(`.port[data-node="${id}"][data-port="${port}"][data-dir="out"]`)?.classList.add('pending','sl-port');if(practiceActive){practiceStep=2;renderPractice();}else{toast('选择目标输入端口');}return;}
  if(!pendingWire){if(practiceActive){practiceStep=1;renderPractice();}const ei=graph.wires.findIndex(w=>w.to.node===id&&w.to.port===port);
   if(ei>=0){pushUndo();const old=graph.wires[ei];graph.wires.splice(ei,1);pendingWire={node:old.from.node,port:old.from.port};nodesEl.querySelectorAll('.port').forEach(p=>p.classList.remove('pending'));nodesEl.querySelector('.port[data-node="'+old.from.node+'"][data-port="'+old.from.port+'"][data-dir="out"]')?.classList.add('pending');rebuildSim();renderAll();toast('已断开旧线 · 点新的输入端口改接（Ctrl+Z 撤销）');return;}
   toast('先点一个输出端口（右侧）');return;}
  if(pendingWire.node===id){toast('不能连到自身');return;}
  const ei=graph.wires.findIndex(w=>w.to.node===id&&w.to.port===port);pushUndo();if(ei>=0)graph.wires.splice(ei,1);
- const _wf={node:pendingWire.node,port:pendingWire.port};graph.wires.push({from:_wf,to:{node:id,port}});pendingWire=null;nodesEl.querySelectorAll('.port').forEach(p=>p.classList.remove('pending'));rebuildSim();renderAll();tutNotify('wire',{from:_wf,to:{node:id,port}});if(practiceActive){practiceStep=3;renderPractice();}else{toast(ei>=0?'已改接':'已连线');}}
+ const _wf={node:pendingWire.node,port:pendingWire.port};graph.wires.push({from:_wf,to:{node:id,port}});pendingWire=null;nodesEl.querySelectorAll('.port').forEach(p=>p.classList.remove('pending'));rebuildSim();renderAll();playCue('link');{const wp=wiresEl.querySelector('path.wire[data-wire="'+(graph.wires.length-1)+'"]');if(wp){wp.setAttribute('pathLength','1');wp.classList.add('sl-link');}}tutNotify('wire',{from:_wf,to:{node:id,port}});if(practiceActive){practiceStep=3;renderPractice();}else{toast(ei>=0?'已改接':'已连线');}}
 nodesEl.addEventListener('pointerdown',e=>{
  const port=e.target.closest('.port');if(port){e.stopPropagation();tryWire(port.dataset.node,port.dataset.port,port.dataset.dir);return;}
  const nodeEl=e.target.closest('.node');if(!nodeEl)return;const id=nodeEl.dataset.node,n=nodeById(id);if(!n)return;
@@ -1717,6 +1719,12 @@ window.addEventListener('resize',()=>{renderWires();});
 /* ===== 声音 + 可感知设备 ===== */
 let audioCtx=null,soundOn=false,spkOsc=null,spkGain=null,prevGoal=0,bellCool=0,lastDevShown=null;
 function ensureAudio(){if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=new AC();}if(audioCtx.state==='suspended')audioCtx.resume();}
+const SVG_ICO={source:'power',opamp:'compare',delay:'delay',cap:'cap',chip:'chip'};
+function ico(k,emoji){const s=SVG_ICO[k];return s?'<img class="svg-ico" src="assets/'+s+'.svg" alt="">':(emoji||'');}
+const cues=Object.fromEntries(['link','retry','pass','blueprint'].map(k=>[k,new Audio('assets/'+k+'.wav')]));let lastRetry=0,_prevErr=null,_prevFail=0;
+function playCue(k){if(!soundOn)return;const a=cues[k];if(!a)return;const now=performance.now();if(k==='retry'){if(now-lastRetry<600)return;lastRetry=now;}try{a.currentTime=0;a.volume=0.55;a.play().catch(()=>{});}catch(e){}}
+const bench=new Audio('assets/bench.wav');bench.loop=true;bench.volume=0.18;let benchOn=false;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){bench.pause();}else if(benchOn&&soundOn){bench.play().catch(()=>{});}});
 function ding(){if(!soundOn||!audioCtx)return;const t=audioCtx.currentTime;[880,1318].forEach((f,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.25/(i+1),t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+0.7);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+0.75);});}
 function setSpeaker(v){if(!soundOn||!audioCtx){if(spkGain)spkGain.gain.value=0;return;}if(!spkOsc){spkOsc=audioCtx.createOscillator();spkGain=audioCtx.createGain();spkOsc.type='triangle';spkOsc.connect(spkGain);spkGain.connect(audioCtx.destination);spkOsc.start();}spkOsc.frequency.value=220+v*660;spkGain.gain.value=v*0.18;}
 function lampSVG(v){const g=clamp(v);const rays=g>0.55?Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;const x1=60+Math.cos(a)*40,y1=50+Math.sin(a)*40,x2=60+Math.cos(a)*(46+g*8),y2=50+Math.sin(a)*(46+g*8);return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#f4cf73" stroke-width="3" stroke-linecap="round" opacity="${g.toFixed(2)}"/>`;}).join(''):'';
@@ -1815,7 +1823,7 @@ function loop(ts){rafId=requestAnimationFrame(loop);
    if(vecsA&&idsA){autoTick++;const vi=Math.floor(autoTick/12)%vecsA.length;const v=vecsA[vi];
     idsA.forEach((id,k)=>{const s=interactiveState[id];if(!s)return;if('on' in s)s.on=v[k]===1;else s.pulse=v[k]===1?6:0;});}
    if(lvA&&lvA.verify==='stair300'){const sc=stairScene(sim.t);for(const id in interactiveState){const s=interactiveState[id];if(!s)continue;if(id==='person')s.on=sc.person===1;else if(id==='light')s.on=sc.light===1;}}
-   for(const id in interactiveState){const s=interactiveState[id];if(s.pulse>0)s.pulse--;}const snap=sim.tick();recordTraces(snap);acceptanceTick(snap);}updateLive();}
+   for(const id in interactiveState){const s=interactiveState[id];if(s.pulse>0)s.pulse--;}const snap=sim.tick();recordTraces(snap);acceptanceTick(snap);const _f=vecFail.filter(x=>x).length;if((labCheck.error&&!_prevErr)||_f>_prevFail){playCue('retry');document.querySelector('.node.goal,.node.tgt-dot')?.classList.add('sl-retry');}_prevErr=labCheck.error;_prevFail=_f;}updateLive();}
  lastTs=ts;drawWireWaves();drawGoalScope();drawInputScope();updateDevice();tickDrill();updateDrillValues();}
 $('#goalBtn').addEventListener('click',()=>showGoalModal(curLv()));
 $('#gcBtn').addEventListener('click',()=>$('#goalOverlay').classList.remove('show'));

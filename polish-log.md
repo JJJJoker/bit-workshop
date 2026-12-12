@@ -554,3 +554,12 @@
 - 光控小夜灯：goal 本就是「天暗亮天亮灭」(0.5参考接a/光线接b)，核对无需改。
 - 验证：阶段4测试5/0(非门/与门解锁+专门关不重复授予+光控达标)、楼道灯5/0(正确四场景/hold不足失败/直连失败/定时器在栏)、核心14套0失败、stage1-3全绿、campaign139/0(133关131可玩)、p0系列+teach全绿。
 - 经验：锚点缩进混用1/2/3空格，多行锚点易失配，一律用无前导空格子串锚点；脚本化验收的拍点要避开引擎 out/update 边界的±2拍，用相位中段更稳。
+
+
+## 第 83 轮 · 修改单05视听素材(动效/WAV音效/SVG图标)
+- motion.css：链接 assets/motion.css（sl-port 端口脉冲1.45s / sl-link 连线绘制.28s / sl-retry 抖动.32s / sl-pass 达标发光.58s / sl-unlock 解锁进入.46s，含 prefers-reduced-motion）。
+- 触发：选中输出端口加 sl-port；新连线加 sl-link(pathLength=1，仅创建时播放，renderWires 重绘自动清除)；达标加 sl-pass；失配(交互vecFail增加 或 verify的labCheck.error新设)加 sl-retry；蓝图解锁 #bpIcon 加 sl-unlock。
+- WAV音效：cues=link/retry/pass/blueprint 四条，playCue 统一受 soundOn 门控、音量0.55、retry 600ms防重复。连线成功link、达标pass、解锁blueprint(替代pass)、失配retry。bench.wav 环境音默认关、音量0.18、loop，visibilitychange 隐藏时暂停。
+- SVG图标：ico() 把 source→power/opamp→compare/delay→delay/cap→cap/chip→chip 换成 assets/*.svg（.svg-ico 17px），其余仍用原字符图标。
+- 验证：阶段5测试9/0(motion.css载入/SVG渲染/sl-port/sl-link/sl-pass/sl-retry/sl-unlock/开声不报错/无JS错误)、核心14套0失败、stage1-4全绿、campaign139/0(133关131可玩)、p0系列+teach全绿。
+- 经验：目标节点 class 是「node dot tgt-dot」(无 goal)，断言选择器要用 .node.tgt-dot；交互关失配记在 vecFail 不设 labCheck.error，retry 检测需同时看 vecFail 增量；goalOverlay 会拦截点击，测声音按钮用 evaluate。
