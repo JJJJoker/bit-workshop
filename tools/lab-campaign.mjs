@@ -28,7 +28,7 @@ await page.evaluate(()=>window.__lab.loadLevel(window.__lab.LEVELS.findIndex(l=>
 await page.evaluate(()=>window.__lab.buildSolution());
 await page.waitForTimeout(1200);
 const lamp=await page.evaluate(()=>{const s=document.querySelector('#deviceStage');return{hasSvg:!!s.querySelector('.dev-svg'),cap:s.querySelector('.dev-cap')?.textContent||''};});
-ok(lamp.hasSvg&&lamp.cap.includes('灯泡'),'闪烁灯塔渲染灯泡设备');
+ok(lamp.hasSvg&&lamp.cap.includes('彩灯'),'闪烁灯塔渲染彩灯设备');
 const osc=await page.evaluate(()=>{const d=window.__lab.traces.get('goal').data;const mn=Math.min(...d),mx=Math.max(...d);return{min:mn,max:mx,oscillates:mx-mn>0.5};});
 ok(osc.oscillates,`弛张振荡器自激振荡 (电平 ${osc.min.toFixed(2)}~${osc.max.toFixed(2)})`);
 await page.screenshot({path:'/Users/tongtianhao/Desktop/myfile/deepseek/developed/bit-workshop/tools/lab-analog-lamp.png'});
