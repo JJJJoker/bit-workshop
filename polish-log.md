@@ -515,3 +515,13 @@
 - B3 工作台精简：下钻/作品广场/上传/存为蓝图/蓝图管理加.adv类，curLevel<8隐藏，与门关(8)起显示——玩家搭出与门即可封装蓝图(C1蓝图提前解锁由此实现)。renderAll调updateToolbarProgressive。
 - 验证：p0b-test6/0、tut13/0、teach11/0、p0a11/0、核心14套0失败、campaign139/0(131可玩)。live-verify改133、首页chip改光与电开局。截图lab-hint-layers.png。
 - 经验：loadLevel会自动弹目标模态,测试DOM点击前须先关#gcBtn；引导挖洞检测须在action步(有targets)而非info欢迎步(全屏遮罩)。
+
+
+## 第 79 轮 · 修改单01验收逻辑（kit补丁设计）+ 还原B1关卡重排
+用户上传《信号实验室第一轮修改单》+SignalLab-kit.zip，确认「还原原顺序+独立门廊灯练习」。
+- 还原B1重排：从HEAD~1提取原始开局块，恢复132关原顺序(运放比大小居首/元件特性6关→模电基础4关含点亮门廊灯/缓亮灯)，删控制灯泡。保留分层提示/渐进工具栏/撤销重做。
+- 01验收采用kit/patch.py设计(锚点与已做A1/A3冲突故手工合入)：LEVELS加verify标记(缓亮灯startup120/延迟器回声edges6，不依赖序号)；clearAttempt()重建时清空coveredVec/vecMatch/autoTick/passed/matchStreak+横幅+进度条+状态(保留solved与已解锁蓝图)；checkEpisode()时序专用分支——startup120从通电逐拍核对前120拍首个误差停留侧栏，edges6对开关开/关两次跳变各观察8拍(过快拨动提示复位)；其余关卡沿用原规则(移除广谱analogBroken/delayEdge)。参数变化→rebuildSim；拖动/平移/缩放不清验证。
+- 关键bug：Object.assign(window.__lab,{get labCheck(){...}})会立即调用getter把返回值快照成静态数据属性，clearAttempt重新赋值labCheck后快照失效(getterSeen恒0而内部seen2)。修复：labCheck/undoStack/redoStack getter移入主__lab字面量(保留活引用)。
+- 验证：修改单11项回归表12/0(01第12拍/02第17拍/03seen2通过/04改7拍清pass保solved第18拍/05第18拍/06第1拍应0实1/07电容通过/08运放a直连3/4/09悬空运放不拼接/10四组通过/11点亮门廊灯达标)；核心14套0失败；campaign138/0(130可玩)；p0a4 6/0、p1c2 8/0、p0b 6/0、teach11/0。
+- live-verify改132、首页chip还原元件特性开局。B1引导(4步连线)与还原后level0(运放)不符，暂禁自动启动，待阶段2重做为门廊灯练习。
+- 经验：Object.assign复制getter会求值快照(须用对象字面量或Object.defineProperty保留活getter)；验收时序题用verify字段标记而非关卡序号，避免重排存档错位。

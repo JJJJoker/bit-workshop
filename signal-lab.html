@@ -400,7 +400,7 @@ button,select,input{font-family:inherit}
     <span class="tickcount" id="tickCount">t = 0</span>
     <button class="btn small sound-btn" id="soundBtn">声音 关</button>
     <button class="btn small" id="autoBtn" title="自动打时钟/拨开关，演示输入如何驱动输出">自动输入</button>
-    <button class="btn small" id="resetBtn" title="状态清零，计数从 0 重新开始">复位</button><button class="btn small" id="tutBtn" title="重看新手引导：手把手学基本操作">新手引导</button><button class="btn small" id="hintBtn" title="卡住了？分层提示：目标→思路→元件→参考接法，由浅入深">提示</button>
+    <button class="btn small" id="resetBtn" title="状态清零，计数从 0 重新开始">复位</button><button class="btn small" id="tutBtn" title="重看新手引导：手把手学基本操作">新手引导</button><button class="btn small" id="hintBtn" title="卡住了？分层提示：目标→思路→元件→参考接法，由浅入深">提示</button><button class="btn small" id="undoBtn" title="撤销上一步 (Ctrl+Z)">↶ 撤销</button><button class="btn small" id="redoBtn" title="重做 (Ctrl+Y / Ctrl+Shift+Z)">↷ 重做</button>
     <button class="btn small adv" id="drillBtn" title="选中部件后点它，或直接双击部件，一层层点进去看内部实时状态">下钻透视</button><button class="btn small adv" id="worksBtn" title="作品广场：浏览并一键复制其他玩家的作品">作品广场</button><button class="btn small adv" id="uploadBtn" title="把当前画布电路上传到作品广场">上传作品</button>
     
   </div>
@@ -681,7 +681,7 @@ function bpChipDef(bp){
   else{wires.push({from:{node:vid,port:'y'},to:{node:inp.node,port:inp.port}});}});
  return{nodes,wires,ins,inRef,desc:'玩家自定义蓝图「'+bp.name+'」的内部电路 · '+bp.inputs.length+' 输入 / '+bp.outputs.length+' 输出。双击内部元件可继续下钻。'};
 }
-function placeBpChip(idx){const bp=customBlueprints[idx];if(!bp)return;const x=280+((graph.nodes.length*53)%220),y=100+((graph.nodes.length*67)%200);const n={id:nid(),type:'bp',x,y,params:{bpId:bp.id},label:bp.name};graph.nodes.push(n);selectedNode=n.id;rebuildSim();renderAll();toast('已放入蓝图「'+bp.name+'」· '+bp.inputs.length+' 输入 / '+bp.outputs.length+' 输出');}
+function placeBpChip(idx){const bp=customBlueprints[idx];if(!bp)return;pushUndo();const x=280+((graph.nodes.length*53)%220),y=100+((graph.nodes.length*67)%200);const n={id:nid(),type:'bp',x,y,params:{bpId:bp.id},label:bp.name};graph.nodes.push(n);selectedNode=n.id;rebuildSim();renderAll();toast('已放入蓝图「'+bp.name+'」· '+bp.inputs.length+' 输入 / '+bp.outputs.length+' 输出');}
 
 /* ===== 关卡 ===== */
 /* ===== 战役：6 主题 × 3 阶段 = 18 关，由易到难 ===== */
@@ -692,36 +692,15 @@ const W=(f,fp,t,tp)=>({from:{node:f,port:fp},to:{node:t,port:tp}});
 const SW=(id,y,label,x)=>({id,type:'switch',x:x??36,y,params:{sid:id},label});
 const TR=(id,y,label,x)=>({id,type:'trigger',x:x??36,y,params:{sid:id},label});
 const LEVELS=[
-  // ═══ 开篇 · 光与电 · 五次独立小尝试（连线→开关→连续信号→电容→比较，10秒点亮第一盏灯）═══
- {name:'点亮灯泡',topic:'光与电',device:'lamp',story:'你是灯光工程师。第一单很简单：把这盏灯点亮。',
-  desc:'电源持续输出高电平。点电源右侧的输出端口，再点灯泡的输入端口，连上最后一根线——灯亮即达标。导线上能看到电平在流动。',
-  fixed:[S('src','const',60,160,'电源'),G(160)],available:['probe'],
-  solution:{nodes:[],wires:[W('src','y','goal','x')]},window:60},
- {name:'控制灯泡',topic:'光与电',device:'lamp',interactive:true,story:'灯亮了，现在要能随手开关它。',
-  desc:'把开关接到灯泡。点一下开关：输出 1 灯亮、再点输出 0 灯灭。开关就是你手动控制的 0/1 信号——数字世界的基本字母。',
-  fixed:[SW('sw',160,'开关'),G(160)],available:['probe'],
-  solution:{nodes:[],wires:[W('sw','y','goal','x')]},window:30},
- {name:'呼吸灯',topic:'光与电',device:'lamp',story:'给卧室做一盏呼吸灯——亮度像呼吸一样起伏，暖黄、柔和、不刺眼。',
-  desc:'信号源输出连续起伏的正弦电平。直接把它接到灯泡，亮度就随之呼吸。模拟信号不是非 0 即 1，而是连续变化。',
-  fixed:[S('src','sine',120,160,'信号源'),G(160)],available:['probe'],
-  solution:{nodes:[],wires:[W('src','y','goal','x')]},window:120},
- {name:'缓亮灯',topic:'光与电',device:'lamp',story:'这盏灯要像日出一样缓缓亮起，不能猛地一下刺眼。',
-  desc:'在电源和灯之间放一个电容。电容电压不能突变，按 rate 缓缓充电，灯就渐渐亮起来。电容是模拟电路的记忆元件。',
-  fixed:[S('src','const',60,160,'电源'),G(160)],available:['cap','probe'],
-  solution:{nodes:[N('c1','cap',340,160,{rate:0.05})],wires:[W('src','y','c1','x'),W('c1','y','goal','x')]},window:120},
- {name:'谁更大',topic:'光与电',device:'led',interactive:true,story:'逻辑的起点是一个"比较器"。认识运放：它只回答一个问题——a 比 b 高吗？',
+  // ═══ 开篇 · 元件特性 · 交互实验室（逐个认识基础元件：运放/参考/求和/组合/延迟/传感器）═══
+ {name:'运放比大小',topic:'元件特性',device:'led',interactive:true,story:'逻辑的起点是一个"比较器"。先认识运放：它只回答一个问题——a 比 b 高吗？',
   desc:'运放有两个输入 a、b：a 的电平高于 b 时输出 1（灯亮），否则输出 0。把两个开关分别接 a 和 b，拨遍四种组合，你会发现只有 a=1、b=0 时灯才亮。这就是所有逻辑门的种子。',
   fixed:[SW('a',90,'信号 a'),SW('b',220,'信号 b'),G(160)],available:['opamp','probe'],
   solution:{nodes:[N('o1','opamp',360,160)],wires:[W('a','y','o1','a'),W('b','y','o1','b'),W('o1','y','goal','x')]},window:30},
- // ═══ 元件特性 · 交互实验室（参考→光控应用→求和→组合→延迟→传感器）═══
  {name:'参考电压门槛',topic:'元件特性',device:'led',interactive:true,story:'比较需要一个基准。参考电压就是那个"门槛"。',
   desc:'参考电压输出一个固定电平（value 默认 0.5），当作比较基准。把它接运放 a、开关信号接 b：信号低于门槛时灯亮。参考电压的 value 可以调——它就是你想设定的那条线。',
   fixed:[SW('sig',90,'信号'),G(160)],available:['opamp','ref','probe'],
   solution:{nodes:[N('r1','ref',180,270,{value:0.5}),N('o1','opamp',360,160)],wires:[W('r1','y','o1','a'),W('sig','y','o1','b'),W('o1','y','goal','x')]},window:30},
- {name:'光控小夜灯',topic:'元件特性',device:'lamp',story:'天暗了夜灯自动亮、天亮了自动灭，做一个随光线开关的小夜灯。',
-  desc:'光线信号（正弦）低于 0.5 时灯要亮。用运放比较：0.5 参考电压接 a、光线接 b，光线<0.5 时输出 1 点亮灯。',
-  fixed:[S('src','sine',120,160,'光线'),G(160)],available:['opamp','ref','probe'],
-  solution:{nodes:[N('a1','opamp',360,160),N('r1','ref',180,270,{value:0.5})],wires:[W('r1','y','a1','a'),W('src','y','a1','b'),W('a1','y','goal','x')]},window:120},
  {name:'求和器取平均',topic:'元件特性',device:'lamp',interactive:true,story:'把两个信号揉到一起——求和器按权重相加。',
   desc:'求和器输出 wa·a + wb·b，默认 wa=wb=0.5 就是取平均：两个都 0 输出 0、只有一个 1 输出 0.5、两个都 1 输出 1。拨开关看灯的亮度（灭/半亮/全亮），体会"平均"。',
   fixed:[SW('a',90,'信号 a'),SW('b',220,'信号 b'),G(160)],available:['mix','probe'],tol:0.02,
@@ -730,7 +709,7 @@ const LEVELS=[
   desc:'两信号取平均后，只有"两个都是 1"平均才到 1。把平均接运放 a、0.75 参考接 b：平均超过 0.75（即两输入都 1）灯才亮——这就是与门。基础元件就这样组合出了逻辑。',
   fixed:[SW('a',90,'信号 a'),SW('b',220,'信号 b'),G(160)],available:['mix','opamp','ref','probe'],
   solution:{nodes:[N('m1','mix',300,160,{wa:0.5,wb:0.5}),N('r1','ref',180,280,{value:0.75}),N('o1','opamp',460,160)],wires:[W('a','y','m1','a'),W('b','y','m1','b'),W('m1','y','o1','a'),W('r1','y','o1','b'),W('o1','y','goal','x')]},window:30},
- {name:'延迟器回声',topic:'元件特性',device:'led',interactive:true,story:'信号的回声——延迟器让输出慢半拍。',
+ {name:'延迟器回声',verify:'edges6',topic:'元件特性',device:'led',interactive:true,story:'信号的回声——延迟器让输出慢半拍。',
   desc:'延迟器把输入推迟 delay 拍再输出（默认 8）。放一个延迟器、delay 设 6，开关拨动后灯要过 6 拍才跟着变。盯住输入和输出的时间差——时序电路全靠它打拍子。',
   fixed:[SW('sig',90,'信号'),G(160)],available:['delay','probe'],
   solution:{nodes:[N('d1','delay',360,160,{delay:6})],wires:[W('sig','y','d1','x'),W('d1','y','goal','x')]},window:30},
@@ -738,6 +717,23 @@ const LEVELS=[
   desc:'传感器输出 gain·x + bias：gain 是放大倍数、bias 是平移量。默认 gain=1、bias=0 原样通过。把信号接进去，调 gain/bias 看输出怎么变——后面控制关卡会用它调理信号。',
   fixed:[SW('sig',90,'信号'),G(160)],available:['sensor','probe'],tol:0.02,
   solution:{nodes:[N('s1','sensor',360,160,{gain:1,bias:0})],wires:[W('sig','y','s1','x'),W('s1','y','goal','x')]},window:30},
+// ═══ 第一弧 · 模电基础（自动信号，灯泡：导线→模拟→电容→比较器）═══
+ {name:'点亮门廊灯',topic:'模电基础',device:'lamp',story:'你是灯光展示工程师。第一单：门廊的灯坏了，黑漆漆一片，先把这盏灯点亮。',
+  desc:'电源持续输出高电平。用一根导线把电源接到灯泡目标点，灯亮即达标。导线上能看到电平在流动。',
+  fixed:[S('src','const',60,160,'电源'),G(160)],available:['probe'],
+  solution:{nodes:[],wires:[W('src','y','goal','x')]},window:60},
+ {name:'呼吸灯',topic:'模电基础',device:'lamp',story:'给卧室做一盏呼吸灯——亮度像呼吸一样起伏，暖黄、柔和、不刺眼。',
+  desc:'信号源输出连续起伏的正弦电平。直接把它接到灯泡，亮度就随之呼吸。模拟信号不是非 0 即 1，而是连续变化。',
+  fixed:[S('src','sine',120,160,'信号源'),G(160)],available:['probe'],
+  solution:{nodes:[],wires:[W('src','y','goal','x')]},window:120},
+ {name:'缓亮灯',verify:'startup120',topic:'模电基础',device:'lamp',story:'这盏灯要像日出一样缓缓亮起，不能猛地一下刺眼。',
+  desc:'在电源和灯之间放一个电容。电容电压不能突变，按 rate 缓缓充电，灯就渐渐亮起来。电容是模拟电路的记忆元件。',
+  fixed:[S('src','const',60,160,'电源'),G(160)],available:['cap','probe'],
+  solution:{nodes:[N('c1','cap',340,160,{rate:0.05})],wires:[W('src','y','c1','x'),W('c1','y','goal','x')]},window:120},
+ {name:'光控小夜灯',topic:'模电基础',device:'lamp',story:'天暗了夜灯自动亮、天亮了自动灭，做一个随光线开关的小夜灯。',
+  desc:'光线信号（正弦）低于 0.5 时灯要亮。用运放比较：0.5 参考电压接 a、光线接 b，光线<0.5 时输出 1 点亮灯。',
+  fixed:[S('src','sine',120,160,'光线'),G(160)],available:['opamp','ref','probe'],
+  solution:{nodes:[N('a1','opamp',360,160),N('r1','ref',180,270,{value:0.5})],wires:[W('r1','y','a1','a'),W('src','y','a1','b'),W('a1','y','goal','x')]},window:120},
  // ═══ 第二弧 · 记忆教学（项目驱动：会记忆的灯 → 寄存器 → 计数器）═══
  {name:'记忆开关',topic:'记忆教学',device:'led',interactive:true,story:'舞台灯要"记住"状态：按一下亮、再按一下灭、松手保持。做一个会记忆的灯。',
   desc:'左边有两个按钮：蓝色是置位开关 S，另一个是复位开关 R。让两个"比较器"互相盯着对方的输出（交叉反馈），再加一拍延迟稳住；一个比较器=运放(0.5 参考接 a)+求和器(两输入平均接 b)。点 S 灯亮、点 R 灯灭、都不点则保持。',
@@ -1304,11 +1300,11 @@ let autoInput=false,autoAcc=0,autoStep=0;
 let coveredVec=new Set(),vecMatch=[],autoTick=0;
 let traces=new Map(),wireSamples=[],drag=null,rafId=0,lastTs=0,acc=0;
 let matchStreak=0,passed=false,requiredHist=[],actualHist=[];
-let analogBroken=false; // 全波形完整性：任何瞬态失配即破坏，改线/复位重置
-let delayEdge={din:null,dout:null,pending:[],riseOk:false,fallOk:false}; // 延迟电路跳变沿计时
+let labCheck={last:0,age:0,seen:new Set(),error:''}; // 时序题专用验收状态（verify:startup120/edges6）
+let undoStack=[],redoStack=[]; // 撤销/重做快照栈
 const nid=()=>'n'+(++uid);
 const nodeById=id=>graph.nodes.find(n=>n.id===id);
-function loadLevel(i){curLevel=i;const lv=LEVELS[i];uid=100;
+function loadLevel(i){curLevel=i;const lv=LEVELS[i];uid=100;undoStack.length=0;redoStack.length=0;
  worldK=1;worldX=0;worldY=0;applyWorld();updateZoomHud();
  graph={nodes:(lv.fixed||[]).map(f=>({...f,params:{...f.params},fixed:true})),wires:[]};
  interactiveState={};digitCount=0;prevDigitGoal=0;
@@ -1318,7 +1314,7 @@ function loadLevel(i){curLevel=i;const lv=LEVELS[i];uid=100;
  if(!lv.interactive&&!lv.requiredArr&&!lv.program&&!lv.control)lv.requiredArr=computeRequired(lv);
  selectedNode=selectedWire=pendingWire=null;matchStreak=0;passed=false;requiredHist=[];actualHist=[];
  rebuildSim();renderPalette();renderAll();updateLevelInfo();renderInputNote();
- autoInput=false;autoAcc=0;autoStep=0;coveredVec=new Set();vecMatch=[];autoTick=0;analogBroken=false;syncAutoBtn();
+ autoInput=false;autoAcc=0;autoStep=0;coveredVec=new Set();vecMatch=[];autoTick=0;syncAutoBtn();
  if(lv.program){enterProgramMode();}else{exitProgramMode();}
  $('#winBanner').classList.remove('show');$('#nextLevel').disabled=!solved[i];$('#bpOverlay').classList.remove('show');
  document.querySelector('.node.tgt-dot')?.classList.remove('passed');
@@ -1349,7 +1345,33 @@ function renderInputNote(){
 }
 function showGoalModal(lv){$('#gcTopic').textContent=(lv.topic||'')+' · 本关目标';$('#gcName').textContent=lv.name;
  $('#gcStory').textContent=lv.story||'';$('#gcDesc').textContent=lv.desc||'';$('#goalOverlay').classList.add('show');}
-function rebuildSim(){sim=createSim(graph);traces=new Map();graph.nodes.forEach((n,idx)=>traces.set(n.id,{color:TRACE_COLORS[idx%TRACE_COLORS.length],name:(n.label||DEFS[n.type].name),data:[]}));matchStreak=0;requiredHist=[];actualHist=[];coveredVec=new Set();vecMatch=[];autoTick=0;analogBroken=false;delayEdge={din:null,dout:null,pending:[],riseOk:false,fallOk:false};
+function clearAttempt(){labCheck={last:0,age:0,seen:new Set(),error:''};coveredVec=new Set();vecMatch=[];autoTick=0;passed=false;matchStreak=0;
+ $('#winBanner').classList.remove('show');document.querySelector('.node.tgt-dot')?.classList.remove('passed');
+ const bar=$('#matchBar');if(bar)bar.style.width='0%';const st=$('#matchStatus');if(st){st.textContent='等待验证';st.className='match-status wait';}}
+function checkEpisode(lv,snap,act,req,connected,tol){const s=labCheck,bar=$('#matchBar'),status=$('#matchStatus');
+ if(passed)return;
+ let label='',fraction=0;
+ if(!connected){label='目标未连接';}
+ else if(lv.verify==='startup120'){
+  if(!s.error&&Math.abs(act-req)>=tol){s.error='第 '+snap.t+' 拍应为 '+req.toFixed(2)+'，实际 '+act.toFixed(2)+'。调整后重新验证';}
+  fraction=s.error?0:Math.min(1,snap.t/lv.window);
+  label='正在核对从通电开始的 '+lv.window+' 拍';
+ }else{
+  const bit=snap.values.sig.y>=0.5?1:0;
+  if(!s.error){
+   if(bit!==s.last){if(s.age>0&&s.age<8)s.error='切换过快，请复位后使用自动输入';s.age=1;s.last=bit;}
+   else if(s.age)s.age++;
+   if(Math.abs(act-req)>=tol)s.error='第 '+snap.t+' 拍输出不符，应为 '+req.toFixed(0)+'。检查是否延迟 6 拍，再复位';
+   if(!s.error&&s.age===8)s.seen.add(bit);
+  }
+  fraction=s.error?0:s.seen.size/2;
+  label=s.seen.has(1)?'请关掉开关，验证下降沿':'请打开开关或点击自动输入';
+ }
+ if(bar)bar.style.width=(fraction*100)+'%';
+ if(status){status.className='match-status '+(s.error||!connected?'no':fraction===1?'ok':'wait');status.textContent=s.error||(fraction===1?'✓ 时序验证通过':label);}
+ renderDiag();
+ if(fraction===1){passed=true;solved[curLevel]=true;onPass();}}
+function rebuildSim(){if(!LEVELS[curLevel].program)clearAttempt();sim=createSim(graph);traces=new Map();graph.nodes.forEach((n,idx)=>traces.set(n.id,{color:TRACE_COLORS[idx%TRACE_COLORS.length],name:(n.label||DEFS[n.type].name),data:[]}));requiredHist=[];actualHist=[];
  const lv=LEVELS[curLevel];
  if(lv&&lv.interactive){refSim=createSim({nodes:[...graph.nodes.filter(n=>n.fixed),...(lv.solution.nodes||[]).map(n=>({...n,params:{...n.params}}))],wires:(lv.solution.wires||[]).map(w=>({...w}))});}else refSim=null;}
 function recordTraces(snap){for(const n of graph.nodes){const tr=traces.get(n.id);if(!tr)continue;tr.data.push(n.out.y??0);if(tr.data.length>WINDOW+40)tr.data.splice(0,tr.data.length-WINDOW-40);}}
@@ -1377,27 +1399,19 @@ function acceptanceTick(snap){const lv=LEVELS[curLevel];
  const tol=lv.tol||((goalBits()>1)?0.5:0.02);
  let req;
  if(lv.interactive){
-  const dNode=((lv.solution&&lv.solution.nodes)||[]).find(nn=>nn.type==='delay');const ids0=levelInputs(lv);
-  if(dNode&&ids0.length===1){ // 延迟电路：对上升/下降沿分别计时，直连或延迟拍数不符均失败
-   const d=dNode.params.delay||8,iid=ids0[0];const st=interactiveState[iid];const inp=st&&st.on?1:0;const out=act>=0.5?1:0;
-   const rs=refSim?refSim.tick():null;req=rs?(rs.values.goal?.y??0):act;
-   if(delayEdge.din===null){delayEdge.din=inp;delayEdge.dout=out;}
-   if(inp!==delayEdge.din){delayEdge.pending.push({expect:snap.t+d,dir:inp>delayEdge.din?'rise':'fall'});delayEdge.din=inp;}
-   if(out!==delayEdge.dout){const dir=out>delayEdge.dout?'rise':'fall';const mi=delayEdge.pending.findIndex(pe=>pe.expect===snap.t&&pe.dir===dir);if(mi>=0){delayEdge.pending.splice(mi,1);if(dir==='rise')delayEdge.riseOk=true;else delayEdge.fallOk=true;}else analogBroken=true;delayEdge.dout=out;}
-   requiredHist.push(req);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();}
-   if(!passed&&!analogBroken&&delayEdge.riseOk&&delayEdge.fallOk){passed=true;solved[curLevel]=true;onPass();}
-   updateGoalPanelDelay(connected);return;}
   if(refSim){const rs=refSim.tick();req=rs.values.goal?.y??0;}else req=act;
+  if(lv.verify==='edges6'){requiredHist.push(req);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();}return checkEpisode(lv,snap,act,req,connected,tol);}
   const vecs=requiredVectors(lv),ids=lv._vecIds;
   const cur=ids.map(id=>{const s=interactiveState[id];return s?(('on' in s)?(s.on?1:0):(s.pulse>0?1:0)):0;});const ck=cur.join('');
-  if(connected&&Math.abs(act-req)<tol){matchStreak++;const vi=vecs.findIndex(v=>v.join('')===ck);if(vi>=0){vecMatch[vi]=(vecMatch[vi]||0)+1;if(vecMatch[vi]>=4)coveredVec.add(vi);}}else{matchStreak=0;analogBroken=true;}
+  if(connected&&Math.abs(act-req)<tol){matchStreak++;const vi=vecs.findIndex(v=>v.join('')===ck);if(vi>=0){vecMatch[vi]=(vecMatch[vi]||0)+1;if(vecMatch[vi]>=4)coveredVec.add(vi);}}else matchStreak=0;
   requiredHist.push(req);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();}
-  if(!passed&&!analogBroken&&coveredVec.size>=vecs.length){passed=true;solved[curLevel]=true;onPass();}
+  if(!passed&&coveredVec.size>=vecs.length){passed=true;solved[curLevel]=true;onPass();}
   updateGoalPanel(connected);return;}
  const ri=snap.t-1,A=lv.requiredArr;req=ri<A.length?A[ri]:(lv.reqPeriod?A[A.length-lv.reqPeriod+((ri-A.length)%lv.reqPeriod)]:A[A.length-1]);
- if(connected&&Math.abs(act-req)<tol)matchStreak++;else{matchStreak=0;analogBroken=true;}
+ if(lv.verify==='startup120'){requiredHist.push(req);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();}return checkEpisode(lv,snap,act,req,connected,tol);}
+ if(connected&&Math.abs(act-req)<tol)matchStreak++;else matchStreak=0;
  requiredHist.push(req);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();}
- if(!passed&&!analogBroken&&matchStreak>=lv.window){passed=true;solved[curLevel]=true;onPass();}
+ if(!passed&&matchStreak>=lv.window){passed=true;solved[curLevel]=true;onPass();}
  updateGoalPanel(connected);}
 function goalBits(){const g=nodeById('goal');return g?(g.params.bits||1):1;}
 let myBuilds={};
@@ -1429,21 +1443,13 @@ function onPass(){tutNotify('pass');const lv=LEVELS[curLevel];let newBp=null;
  if(newBp){showBlueprintUnlock(newBp);}else{toast('✓ 目标达标！'+(curLevel<LEVELS.length-1?' 可进入下一关':' 全部通关，波形工坊大师！'));}}
 let diagSig='';
 function renderDiag(){const box=$('#diagBox');if(!box)return;const lv=LEVELS[curLevel];let html='';
- if(lv.free||lv.program){html='';}
- else if(lv.control){html=analogBroken?'':'';}
- else if(lv.interactive){const dNode=((lv.solution&&lv.solution.nodes)||[]).find(nn=>nn.type==='delay');
-  if(dNode&&levelInputs(lv).length===1){html='<div class="diag-hint">延迟电路：输出须在输入跳变后准确延迟 <b>'+(dNode.params.delay||8)+'</b> 拍。上升沿'+(delayEdge.riseOk?'✓':'待验')+' · 下降沿'+(delayEdge.fallOk?'✓':'待验')+(analogBroken?' · <b style="color:#b5563f">跳变时刻不符</b>':'')+'</div>';}
-  else{const vecs=requiredVectors(lv),ids=lv._vecIds;
-   const chips=vecs.map((v,vi)=>{const cov=coveredVec.has(vi);const label=ids.map((id,k)=>{const nn=nodeById(id);return (nn&&nn.label||id)+'='+v[k];}).join(' ');return '<span class="diag-chip '+(cov?'ok':'pend')+'" data-vi="'+vi+'">'+label+' '+(cov?'✓':'…')+'</span>';}).join('');
-   html='<div class="diag-title">输入状态验收 · 点一项回放对比</div><div class="diag-chips">'+chips+'</div>'+(analogBroken?'<div class="diag-hint bad">电路行为与目标不符——改线后需重新遍历验证</div>':'');}}
- else{if(analogBroken)html='<div class="diag-hint bad">'+(lv.name==='缓亮灯'?'通电瞬间亮度已到最大——应让亮度<b>逐渐上升</b>（在电源与灯之间加电容）。':'波形与目标不符：点「复位」从通电时刻重新比对完整波形（含上升过程）。')+'</div>';else if(!passed)html='<div class="diag-hint">从通电起完整波形须与目标一致（含初始与上升过程）。</div>';}
+ if(lv.free||lv.program||lv.control){html='';}
+ else if(lv.verify){html=labCheck.error?'<div class="diag-hint bad">'+labCheck.error+'</div>':'<div class="diag-hint">'+(lv.verify==='startup120'?'从通电起逐拍核对完整波形（含初始与上升过程），首个误差会停留在此。':'对开关的开、关两次跳变分别计时，输出须准确延迟 6 拍。')+'</div>';}
+ else if(lv.interactive){const vecs=requiredVectors(lv),ids=lv._vecIds;
+  const chips=vecs.map((v,vi)=>{const cov=coveredVec.has(vi);const label=ids.map((id,k)=>{const nn=nodeById(id);return (nn&&nn.label||id)+'='+v[k];}).join(' ');return '<span class="diag-chip '+(cov?'ok':'pend')+'" data-vi="'+vi+'">'+label+' '+(cov?'✓':'…')+'</span>';}).join('');
+  html='<div class="diag-title">输入状态验收 · 点一项回放对比</div><div class="diag-chips">'+chips+'</div>';}
  if(html!==diagSig){box.innerHTML=html;diagSig=html;}}
 $('#diagBox').addEventListener('click',e=>{const ch=e.target.closest('.diag-chip');if(!ch)return;const lv=LEVELS[curLevel];const vecs=requiredVectors(lv),ids=lv._vecIds;const v=vecs[+ch.dataset.vi];if(!v)return;autoInput=false;syncAutoBtn();ids.forEach((id,k)=>{const s=interactiveState[id];if(!s)return;if('on' in s)s.on=v[k]===1;else s.pulse=v[k]===1?6:0;});toast('回放输入：'+ids.map((id,k)=>{const nn=nodeById(id);return (nn&&nn.label||id)+'='+v[k];}).join(' ')+'（看右栏目标vs实际）');});
-function updateGoalPanelDelay(connected){const st=$('#matchStatus'),bar=$('#matchBar');renderDiag();const okc=(delayEdge.riseOk?1:0)+(delayEdge.fallOk?1:0);if(bar)bar.style.width=(okc/2*100)+'%';
- if(!connected){st.className='match-status no';st.textContent='目标未连接';return;}
- if(analogBroken){st.className='match-status no';st.textContent='跳变时刻不符：输出须在输入跳变后准确延迟';return;}
- if(delayEdge.riseOk&&delayEdge.fallOk){st.className='match-status ok';st.textContent='✓ 上升沿/下降沿延迟均准确';}
- else{st.className='match-status wait';st.textContent='校验跳变沿：上升'+(delayEdge.riseOk?'✓':'…')+' 下降'+(delayEdge.fallOk?'✓':'…');}}
 function updateGoalPanel(connected){const lv=LEVELS[curLevel];const st=$('#matchStatus'),bar=$('#matchBar');renderDiag();
  if(lv.interactive){const vecs=requiredVectors(lv);const cov=coveredVec.size,tot=vecs.length;const pct=tot?Math.min(100,Math.round(cov/tot*100)):0;bar.style.width=pct+'%';
   if(passed){st.className='match-status ok';st.textContent='✓ 达标！全部 '+tot+' 个输入状态都符合';}
@@ -1552,32 +1558,32 @@ function renderInspector(){const ins=$('#inspector');
  else{fields=`<div class="empty">${META[n.type].desc}</div>`;}
  const del=n.fixed?'<div class="empty" style="margin-top:10px">信号源 / 目标点不可删除。</div>':`<div class="ins-actions"><button class="btn small danger" id="delNode">删除元件</button></div>`;
  ins.innerHTML=`<div class="ins-name"><span class="swatch" style="background:${d.color}"></span>${n.label||d.name} <span style="color:var(--ink2);font-weight:600;font-size:11px">${n.id}</span></div>${fields}${del}`;
- ins.querySelectorAll('[data-param]').forEach(el=>{el.addEventListener('input',()=>{const k=el.dataset.param;let v=el.type==='range'?parseFloat(el.value):el.value;n.params=n.params||{};n.params[k]=v;const rv=el.parentElement.querySelector('.rv');if(rv)rv.textContent=v+(k==='period'||k==='delay'?' tick':'');rebuildSim();});});
+ ins.querySelectorAll('[data-param]').forEach(el=>{el.addEventListener('input',()=>{const k=el.dataset.param;let v=el.type==='range'?parseFloat(el.value):el.value;n.params=n.params||{};n.params[k]=v;const rv=el.parentElement.querySelector('.rv');if(rv)rv.textContent=v+(k==='period'||k==='delay'?' tick':'');rebuildSim();});el.addEventListener('focus',()=>{el._us=graphSnap();});el.addEventListener('change',()=>{if(el._us){undoStack.push(el._us);if(undoStack.length>60)undoStack.shift();redoStack.length=0;el._us=null;}});});
  if(!n.fixed)$('#delNode').addEventListener('click',()=>deleteNode(n.id));}
 
 /* ===== 交互 ===== */
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1800);}
-function addNode(type){const x=230+((graph.nodes.length*53)%260),y=70+((graph.nodes.length*67)%240);const n={id:nid(),type,x,y,params:JSON.parse(JSON.stringify(DEFS[type].params))};graph.nodes.push(n);selectedNode=n.id;rebuildSim();renderAll();toast('已添加：'+DEFS[type].name);tutNotify('add',type);}
-function deleteNode(id){const n=nodeById(id);if(n&&n.fixed){toast('信号源 / 目标不可删除');return;}graph.nodes=graph.nodes.filter(n=>n.id!==id);graph.wires=graph.wires.filter(w=>w.from.node!==id&&w.to.node!==id);if(selectedNode===id)selectedNode=null;rebuildSim();renderAll();}
-function deleteWire(idx){graph.wires.splice(idx,1);selectedWire=null;rebuildSim();renderAll();}
+function addNode(type){pushUndo();const x=230+((graph.nodes.length*53)%260),y=70+((graph.nodes.length*67)%240);const n={id:nid(),type,x,y,params:JSON.parse(JSON.stringify(DEFS[type].params))};graph.nodes.push(n);selectedNode=n.id;rebuildSim();renderAll();toast('已添加：'+DEFS[type].name);tutNotify('add',type);}
+function deleteNode(id){const n=nodeById(id);if(n&&n.fixed){toast('信号源 / 目标不可删除');return;}pushUndo();graph.nodes=graph.nodes.filter(n=>n.id!==id);graph.wires=graph.wires.filter(w=>w.from.node!==id&&w.to.node!==id);if(selectedNode===id)selectedNode=null;rebuildSim();renderAll();}
+function deleteWire(idx){pushUndo();graph.wires.splice(idx,1);selectedWire=null;rebuildSim();renderAll();}
 function tryWire(id,port,dir){
  if(dir==='out'){pendingWire={node:id,port};nodesEl.querySelectorAll('.port').forEach(p=>p.classList.remove('pending'));nodesEl.querySelector(`.port[data-node="${id}"][data-port="${port}"][data-dir="out"]`)?.classList.add('pending');toast('选择目标输入端口');return;}
  if(!pendingWire){toast('先点一个输出端口（右侧）');return;}
  if(pendingWire.node===id){toast('不能连到自身');return;}
  if(graph.wires.some(w=>w.to.node===id&&w.to.port===port)){toast('该输入已有连线');return;}
- const _wf={node:pendingWire.node,port:pendingWire.port};graph.wires.push({from:_wf,to:{node:id,port}});pendingWire=null;nodesEl.querySelectorAll('.port').forEach(p=>p.classList.remove('pending'));rebuildSim();renderAll();tutNotify('wire',{from:_wf,to:{node:id,port}});toast('已连线');}
+ pushUndo();const _wf={node:pendingWire.node,port:pendingWire.port};graph.wires.push({from:_wf,to:{node:id,port}});pendingWire=null;nodesEl.querySelectorAll('.port').forEach(p=>p.classList.remove('pending'));rebuildSim();renderAll();tutNotify('wire',{from:_wf,to:{node:id,port}});toast('已连线');}
 nodesEl.addEventListener('pointerdown',e=>{
  const port=e.target.closest('.port');if(port){e.stopPropagation();tryWire(port.dataset.node,port.dataset.port,port.dataset.dir);return;}
  const nodeEl=e.target.closest('.node');if(!nodeEl)return;const id=nodeEl.dataset.node,n=nodeById(id);if(!n)return;
  selectedNode=id;selectedWire=null;nodesEl.querySelectorAll('.node').forEach(x=>x.classList.toggle('selected',x.dataset.node===id));renderWires();renderInspector();
  const el2=nodesEl.querySelector(`.node[data-node="${id}"]`);
- drag={id,startX:e.clientX,startY:e.clientY,ox:n.x,oy:n.y,moved:false};
+ drag={id,startX:e.clientX,startY:e.clientY,ox:n.x,oy:n.y,moved:false,undoSnap:graphSnap()};
  if(el2){el2.classList.add('dragging');try{el2.setPointerCapture(e.pointerId);}catch(_){}}});
 nodesEl.addEventListener('pointermove',e=>{if(!drag)return;const n=nodeById(drag.id);if(!n)return;const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;if(!drag.moved&&Math.hypot(dx,dy)>3)drag.moved=true;let nx=drag.ox+dx/worldK,ny=drag.oy+dy/worldK;const cw=WORLD_W,ch=WORLD_H;
  if(n.type==='source'||isInteractiveNode(n.type)){nx=Math.max(8,Math.min(110,nx));}else if(n.type==='target'){const dg=(n.params.bits||1)>1;const w2=dg?126:46;nx=Math.max(400,Math.min(cw-w2-8,nx));}ny=Math.max(8,Math.min(ch-44,ny));n.x=nx;n.y=ny;const el=nodesEl.querySelector(`.node[data-node="${drag.id}"]`);if(el){el.style.left=n.x+'px';el.style.top=n.y+'px';}renderWires();});
 nodesEl.addEventListener('pointerup',()=>{if(!drag)return;const n=nodeById(drag.id),moved=drag.moved;nodesEl.querySelector(`.node[data-node="${drag.id}"]`)?.classList.remove('dragging');
  if(n&&!moved){if(n.type==='switch'){const s=interactiveState[n.id];if(s){s.on=!s.on;matchStreak=0;tutNotify('switch',n.id);}}else if(n.type==='trigger'){const s=interactiveState[n.id];if(s){s.pulse=6;matchStreak=0;}}}
- drag=null;});
+ if(moved&&drag.undoSnap){undoStack.push(drag.undoSnap);if(undoStack.length>60)undoStack.shift();redoStack.length=0;}drag=null;});
 wiresEl.addEventListener('click',e=>{const p=e.target.closest('[data-wire]');if(!p)return;selectedWire=+p.dataset.wire;selectedNode=null;renderNodes();updateWireSel();renderInspector();toast('已选中导线：右侧「删除导线」/ 双击 / Delete 键');});
 wiresEl.addEventListener('dblclick',e=>{const p=e.target.closest('[data-wire]');if(!p)return;deleteWire(+p.dataset.wire);toast('导线已删除');});
 let pan=null;
@@ -1594,7 +1600,7 @@ $('#zoomIn').addEventListener('click',()=>{const wr=wrap.getBoundingClientRect()
 $('#zoomOut').addEventListener('click',()=>{const wr=wrap.getBoundingClientRect();zoomAt(wr.width/2,wr.height/2,1/1.2);});
 $('#zoomReset').addEventListener('click',()=>{worldK=1;worldX=0;worldY=0;applyWorld();renderWires();updateZoomHud();});
 applyWorld();updateZoomHud();
-document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key==='Delete'||e.key==='Backspace'){if(selectedWire!=null)deleteWire(selectedWire);else if(selectedNode)deleteNode(selectedNode);}if(e.key===' '){e.preventDefault();toggleRun();}});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if((e.ctrlKey||e.metaKey)&&(e.key==='z'||e.key==='Z')){e.preventDefault();if(e.shiftKey)redo();else undo();return;}if((e.ctrlKey||e.metaKey)&&(e.key==='y'||e.key==='Y')){e.preventDefault();redo();return;}if(e.key==='Delete'||e.key==='Backspace'){if(selectedWire!=null)deleteWire(selectedWire);else if(selectedNode)deleteNode(selectedNode);}if(e.key===' '){e.preventDefault();toggleRun();}});
 $('#palette').addEventListener('click',e=>{const t=e.target.closest('[data-add]');if(t)addNode(t.dataset.add);});
 function toggleRun(){running=!running;const b=$('#runBtn');b.textContent=running?'暂停':'运行';b.classList.toggle('paused',!running);}
 $('#runBtn').addEventListener('click',toggleRun);
@@ -1872,7 +1878,7 @@ function exitProgramMode(){
  $('#progWorkbench').style.display='none';}
 function buildSolution(){const lv=LEVELS[curLevel];
  if(lv.program){hrmProg=lv.program.sol.map(x=>({...x}));renderProgramEditor();hrmExecute();return;}
- for(const n of lv.solution.nodes)graph.nodes.push({...n,params:{...n.params}});for(const w of lv.solution.wires)graph.wires.push({...w});rebuildSim();renderAll();}
+ pushUndo();for(const n of lv.solution.nodes)graph.nodes.push({...n,params:{...n.params}});for(const w of lv.solution.wires)graph.wires.push({...w});rebuildSim();renderAll();}
 /* ===== 芯片层级下钻（Nand2Tetris 式：每个部件=前期搭过的子电路，可一层层点进去看实时状态）===== */
 const CHIPS={
  not:{ins:['x'],outs:['y'],desc:'非门 = 一个运放：0.5 参考接 a、信号接 b。信号低于 0.5 就输出 1。这是你在「爬升锯齿」里搭的。',
@@ -2269,7 +2275,7 @@ function renderTut(){
  const nb=tutOverlay.querySelector('.tut-next');if(nb)nb.addEventListener('click',()=>{tutStep++;renderTut();});
  const sk=$('#tutSkip');if(sk)sk.addEventListener('click',skipTut);
 }
-function tutOnLevel(i){if(i===0){setTimeout(()=>{if(!localStorage.getItem(TUT_LS)&&!tutActive&&!navigator.webdriver)startTut();else if(tutActive)resumeTut();},250);}else{pauseTut();}}
+function tutOnLevel(i){if(tutActive)pauseTut();}
 window.addEventListener('resize',()=>{if(tutActive)renderTut();});
 $('#tutBtn').addEventListener('click',()=>{try{localStorage.removeItem(TUT_LS);}catch(e){}if(curLevel!==0)loadLevel(0);tutActive=true;tutStep=0;$('#goalOverlay').classList.remove('show');renderTut();});
 
@@ -2290,9 +2296,17 @@ $('#hintClose').addEventListener('click',()=>$('#hintOverlay').classList.remove(
 $('#hintOverlay').addEventListener('click',e=>{if(e.target===$('#hintOverlay'))$('#hintOverlay').classList.remove('show');});
 $('#hintMore').addEventListener('click',()=>{const hs=buildHints(LEVELS[curLevel]);if(hintLevel>=hs.length-1){$('#hintOverlay').classList.remove('show');}else{hintLevel++;renderHint();}});
 function updateToolbarProgressive(){const adv=curLevel>=8;document.querySelectorAll('.adv').forEach(el=>{el.style.display=adv?'':'none';});}
-window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},get autoInput(){return autoInput;},set autoInput(v){autoInput=v;autoTick=0;syncAutoBtn();},get coveredVec(){return coveredVec;},requiredVectors,loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,rebuildSim,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;},CHIPS,openDrill,drillInto,drillTo,closeDrill,get drillStack(){return drillStack;},hrmStep,openRegDrill,openPcDrill,openAluDrill,get hrmExec(){return hrmExec;},renderMachine,buildMachine,hwRunFull,hwStepOne,get hwMachine(){return hwMachine;},get hwOut(){return hwOut;},renderHwState,openComputerDrill,renderComputer,openControlDrill,closeComputer,digitSVG,gameSVG,gameCap};
+/* ===== 撤销 / 重做 ===== */
+function graphSnap(){return JSON.stringify({nodes:graph.nodes.map(nn=>({id:nn.id,type:nn.type,x:nn.x,y:nn.y,params:nn.params,label:nn.label,fixed:nn.fixed})),wires:graph.wires.map(w=>({from:{node:w.from.node,port:w.from.port},to:{node:w.to.node,port:w.to.port}}))});}
+function pushUndo(){undoStack.push(graphSnap());if(undoStack.length>60)undoStack.shift();redoStack.length=0;}
+function restoreSnap(s){const o=JSON.parse(s);graph.nodes=o.nodes;graph.wires=o.wires;for(const nn of graph.nodes){if(isInteractiveNode(nn.type)){nn.params.sid=nn.id;if(!interactiveState[nn.id])interactiveState[nn.id]=nn.type==='switch'?{on:false}:{pulse:0};}}selectedNode=selectedWire=null;rebuildSim();renderAll();}
+function undo(){if(!undoStack.length){toast('没有可撤销的操作');return;}redoStack.push(graphSnap());restoreSnap(undoStack.pop());toast('已撤销');}
+function redo(){if(!redoStack.length){toast('没有可重做的操作');return;}undoStack.push(graphSnap());restoreSnap(redoStack.pop());toast('已重做');}
+$('#undoBtn').addEventListener('click',undo);
+$('#redoBtn').addEventListener('click',redo);
+window.__lab={get graph(){return graph;},get sim(){return sim;},get traces(){return traces;},get running(){return running;},get passed(){return passed;},get matchStreak(){return matchStreak;},get curLevel(){return curLevel;},get solved(){return solved;},get interactiveState(){return interactiveState;},get autoInput(){return autoInput;},set autoInput(v){autoInput=v;autoTick=0;syncAutoBtn();},get coveredVec(){return coveredVec;},get labCheck(){return labCheck;},get undoStack(){return undoStack;},get redoStack(){return redoStack;},requiredVectors,loadLevel,DEFS,createSim,LEVELS,TOPICS,PRIMITIVES,toggleRun,addNode,tryWire,buildSolution,rebuildSim,renderMap,hrmRun,hrmExecute,renderProgramEditor,get hrmProg(){return hrmProg;},set hrmProg(v){hrmProg=v;},get hrmResult(){return hrmResult;},CHIPS,openDrill,drillInto,drillTo,closeDrill,get drillStack(){return drillStack;},hrmStep,openRegDrill,openPcDrill,openAluDrill,get hrmExec(){return hrmExec;},renderMachine,buildMachine,hwRunFull,hwStepOne,get hwMachine(){return hwMachine;},get hwOut(){return hwOut;},renderHwState,openComputerDrill,renderComputer,openControlDrill,closeComputer,digitSVG,gameSVG,gameCap};
 Object.assign(window.__lab,{openGallery,closeGallery,loadWorks,uploadWork,copyWork,loadWorkGraph,worksFetch,WORKS_API});
-Object.assign(window.__lab,{getBp,detectBpIO,bpChipDef,placeBpChip,saveCustom,renderMyBlueprints,rebuildSim,renderAll,nodeById});
+Object.assign(window.__lab,{getBp,detectBpIO,bpChipDef,placeBpChip,saveCustom,renderMyBlueprints,rebuildSim,renderAll,nodeById,deleteWire,deleteNode,undo,redo,pushUndo,clearAttempt,checkEpisode});
 Object.defineProperty(window.__lab,'customBlueprints',{get(){return customBlueprints;},configurable:true});
 Object.assign(window.__lab,{openBpSave,closeBpSave,doSaveBp,openBpMgr,closeBpMgr,openBpEdit,saveAsBp,renameBp,deleteBp,currentCircuit});
 Object.defineProperty(window.__lab,'editingBpId',{get(){return editingBpId;},set(v){editingBpId=v;},configurable:true});
