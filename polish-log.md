@@ -525,3 +525,14 @@
 - 验证：修改单11项回归表12/0(01第12拍/02第17拍/03seen2通过/04改7拍清pass保solved第18拍/05第18拍/06第1拍应0实1/07电容通过/08运放a直连3/4/09悬空运放不拼接/10四组通过/11点亮门廊灯达标)；核心14套0失败；campaign138/0(130可玩)；p0a4 6/0、p1c2 8/0、p0b 6/0、teach11/0。
 - live-verify改132、首页chip还原元件特性开局。B1引导(4步连线)与还原后level0(运放)不符，暂禁自动启动，待阶段2重做为门廊灯练习。
 - 经验：Object.assign复制getter会求值快照(须用对象字面量或Object.defineProperty保留活getter)；验收时序题用verify字段标记而非关卡序号，避免重排存档错位。
+
+
+## 第 80 轮 · 修改单02独立门廊灯练习首次体验（替换B1引导）
+- 独立练习关：PRACTICE定义(电源+灯泡/window20)不写入LEVELS、不写主线星级。curLv()helper全局替换32处LEVELS[curLevel]（正常模式行为不变），practiceActive时返回PRACTICE。
+- 五状态机 practiceStep：0未接线(点电源/端口脉冲高亮)→1先点了灯(先选电源再点灯泡)→2选中电源(待连+预览线+灯泡高亮)→3已接通(真实验收达标)→4教学完成(试试两个开关/再接一次)。tryWire驱动转移，onPass门控practiceComplete不写solved(另门控7处solved[curLevel]=true)。跳过/Esc均安全退出。
+- 完成或跳过直接loadLevel(0)进运放挑战，不弹菜单；写本地标记bw_practice_done；帮助菜单「新手练习」可重放。
+- body.practice隐藏输入面板/工具栏/高级按钮/输出面板非设备区，只留电源、灯(deviceStage)、练习卡片、声音键。
+- 新增待连预览线(wireCanvas虚线跟随指针)+Esc取消待连+拖线改接(此前p1c2-rewire未运行,本次补上)。
+- 390×844窄屏：输入/输出面板改fixed抽屉，顶部「输入」「输出」按钮开关；练习时灯固定右下。
+- 验证：stage2练习10/0(五状态/不写星级/Esc/重放/退出进运放/窄屏抽屉)、核心14套0失败、stage1验收12/0、campaign138/0(130可玩)、p0a4 6/0、p1c2 8/0、p0b 6/0、teach11/0。
+- 经验：验收直接写solved[curLevel]=true的位置(7处)需与onPass一并门控,否则练习仍污染主线进度；curLv()全局替换比逐点加practice分支更省且正常模式零风险。
