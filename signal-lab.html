@@ -269,6 +269,8 @@ button,select,input{font-family:inherit}
 .node-head{display:flex;align-items:center;gap:6px;padding:6px 9px;border-bottom:2px solid var(--line);background:var(--nc,var(--mint));border-radius:8px 8px 0 0}
 .node-icon{font-size:15px;font-weight:800;color:#22302b}
 .svg-ico{width:17px;height:17px;vertical-align:-3px;display:inline-block}
+.tool .ti .svg-ico{width:24px;height:24px;vertical-align:middle}
+.prac-ico{width:48px;height:48px;display:block;margin:0 auto 8px}
 .node-name{font-size:12px;font-weight:800;color:#22302b;flex:1}
 .node-badge{font-size:9px;font-weight:800;background:#22302b22;color:#22302b;border-radius:4px;padding:1px 5px}
 .node-body{position:relative;height:46px}
@@ -746,6 +748,10 @@ const LEVELS=[
   desc:'两信号取平均后，只有"两个都是 1"平均才到 1。把平均接运放 a、0.75 参考接 b：平均超过 0.75（即两输入都 1）灯才亮——这就是与门。基础元件就这样组合出了逻辑。',
   fixed:[SW('a',90,'信号 a'),SW('b',220,'信号 b'),G(160)],available:['mix','opamp','ref','probe'],builds:'and',
   solution:{nodes:[N('m1','mix',300,160,{wa:0.5,wb:0.5}),N('r1','ref',180,280,{value:0.75}),N('o1','opamp',460,160)],wires:[W('a','y','m1','a'),W('b','y','m1','b'),W('m1','y','o1','a'),W('r1','y','o1','b'),W('o1','y','goal','x')]},window:30},
+ {name:'双开关安全灯',topic:'元件特性',device:'lamp',interactive:true,story:'两个开关都打开，灯才亮——用刚拿到的与门蓝图，搭一个双开关安全灯。',
+  desc:'把刚解锁的「与门」蓝图放进电路：开关 a 接与门 a、开关 b 接与门 b，与门输出接灯泡。两个开关都打开，灯才亮。',
+  fixed:[SW('a',90,'开关 a'),SW('b',220,'开关 b'),G(160)],available:['and','probe'],
+  solution:{nodes:[N('g1','and',360,160)],wires:[W('a','y','g1','a'),W('b','y','g1','b'),W('g1','y','goal','x')]},window:30},
  {name:'延迟器回声',verify:'edges6',topic:'元件特性',device:'led',interactive:true,story:'信号的回声——延迟器让输出慢半拍。',
   desc:'延迟器把输入推迟 delay 拍再输出（默认 8）。放一个延迟器、delay 设 6，开关拨动后灯要过 6 拍才跟着变。盯住输入和输出的时间差——时序电路全靠它打拍子。',
   fixed:[SW('sig',90,'信号'),G(160)],available:['delay','probe'],
@@ -1305,7 +1311,7 @@ function computeRequired(lv){const nodes=[...lv.fixed.map(f=>({...f,params:{...f
 let curLevel=0,solved=LEVELS.map(()=>false);
 const LS={solved:'bw_solved',unlocked:'bw_unlocked',custom:'bw_custom',mybuilds:'bw_mybuilds'};
 let customBlueprints=[];
-function loadProgress(){try{const s=JSON.parse(localStorage.getItem(LS.solved)||'[]');if(Array.isArray(s))s.forEach((v,i)=>{if(v&&i<LEVELS.length)solved[i]=true;});}catch(e){}try{const u=JSON.parse(localStorage.getItem(LS.unlocked)||'[]');if(Array.isArray(u))u.forEach(k=>unlocked.add(k));}catch(e){}}
+function loadProgress(){try{let s=JSON.parse(localStorage.getItem(LS.solved)||'[]');if(Array.isArray(s)){if(s.length===133&&LEVELS.length===134){s=[...s.slice(0,4),false,...s.slice(4)];}s.forEach((v,i)=>{if(v&&i<LEVELS.length)solved[i]=true;});}}catch(e){}try{const u=JSON.parse(localStorage.getItem(LS.unlocked)||'[]');if(Array.isArray(u))u.forEach(k=>unlocked.add(k));}catch(e){}}
 function saveProgress(){try{localStorage.setItem(LS.solved,JSON.stringify(solved));localStorage.setItem(LS.unlocked,JSON.stringify([...unlocked]));}catch(e){}}
 function loadCustom(){try{const c=JSON.parse(localStorage.getItem(LS.custom)||'[]');customBlueprints=Array.isArray(c)?c:[];}catch(e){customBlueprints=[];}
  let migrated=false;customBlueprints.forEach((b,i)=>{if(!b.id){b.id='bp_legacy_'+i+'_'+Date.now().toString(36);migrated=true;}if(!b.inputs||!b.outputs){const io=detectBpIO(b.nodes||[],b.wires||[]);b.inputs=io.inputs;b.outputs=io.outputs;migrated=true;}});if(migrated)saveCustom();}
@@ -1331,7 +1337,7 @@ const REVEAL={
  seg7:{std:'七段译码器',en:'7-Segment Decoder',tag:'显示译码',text:'把 4 位 BCD 数字译成 a~g 七段的亮灭：每个数字对应一组段。内部是 10 个数字检测门(与门)加 7 个或门树——数码管背后就是这堆组合逻辑。点进去能看到全是与/或/非门。'}
 };
 function showBlueprintUnlock(key){const r=REVEAL[key],d=DEFS[key];if(!r||!d)return;
- $('#bpIcon').classList.add('sl-unlock');$('#bpIcon').textContent=d.icon;$('#bpIcon').style.color=d.color;$('#bpIcon').style.borderColor=d.color;
+ $('#bpIcon').classList.add('sl-unlock');$('#bpIcon').innerHTML='<img class="svg-ico" src="assets/chip.svg" alt="">';$('#bpIcon').style.color=d.color;$('#bpIcon').style.borderColor=d.color;
  $('#bpName').innerHTML=r.std+' <span style="font-size:13px;font-weight:600;color:#8a948f">'+r.en+'</span>';
  $('#bpTag').textContent=r.tag;$('#bpText').textContent=r.text;
  $('#bpUnlock').textContent='已加入蓝图库「'+d.name+'」· 后续关卡可直接复用'+(myBuilds[key]?' · ✦ 下钻看到的是你自己搭的电路':'');
@@ -1362,7 +1368,7 @@ function renderPractice(){const card=$('#practiceCard');if(!card)return;card.cla
  const names=['拖动','放置元件','连线','再连一根','完成'];
  let btns='<button class="btn small" id="pracSkip">跳过</button>';
  if(st===4){btns='<button class="bp-btn" id="pracGo">开始第一关 ›</button><button class="btn small" id="pracAgain">再练一次</button>';}
- card.innerHTML='<div class="prac-step">操作引导 · '+names[st]+'</div><div class="prac-copy">'+copy[st]+'</div><div class="prac-btns">'+btns+'</div>';
+ const pic=['power','delay','power','delay','lamp'][st];card.innerHTML='<img class="prac-ico" src="assets/'+pic+'.svg" alt=""><div class="prac-step">操作引导 · '+names[st]+'</div><div class="prac-copy">'+copy[st]+'</div><div class="prac-btns">'+btns+'</div>';
  const sk=$('#pracSkip');if(sk)sk.addEventListener('click',exitPractice);
  const go=$('#pracGo');if(go)go.addEventListener('click',exitPractice);
  const ag=$('#pracAgain');if(ag)ag.addEventListener('click',resetPractice);
@@ -1613,9 +1619,9 @@ function drawInputScope(){if(!setupScope(inputScope,ictx))return;const w=inputSc
  srcs.forEach((n,k)=>{const tr=traces.get(n.id);const data=tr?tr.data:[];const color=srcs.length===1?'#86b9c4':TRACE_COLORS[k%TRACE_COLORS.length];scopeLine(ictx,data,color,[],w,padL,padR,padT,padB,pw,ph);});}
 
 /* ===== 元件库 + 检查器 ===== */
-function renderPalette(){const lv=curLv();const freeAll=lv&&lv.free?[...new Set(LEVELS.filter(l=>l.builds).map(l=>l.builds))]:[];const avail=[...new Set([...PRIMITIVES,...unlocked,...freeAll])];
+function renderPalette(){const lv=curLv();const freeAll=lv&&lv.free?[...new Set(LEVELS.filter(l=>l.builds).map(l=>l.builds))]:[];const avail=[...new Set([...PRIMITIVES,...unlocked,...freeAll])].filter(k=>!(lv&&lv.builds&&k===lv.builds));
  $('#palette').innerHTML=CATS.map(cat=>{const items=Object.entries(DEFS).filter(([k])=>avail.includes(k)&&META[k].cat===cat);if(!items.length)return '';
-  return `<div class="cat-group"><div class="cat-title">${cat}</div><div class="cat-tools">${items.map(([k,d])=>`<div class="tool${unlocked.has(k)?' blueprint':''}" data-add="${k}" style="--tc:${d.color}"><div class="ti">${d.icon}</div><div class="tn">${d.name}</div>${unlocked.has(k)?'<div class="bp-tag">蓝图</div>':''}</div>`).join('')}</div></div>`;}).join('');
+  return `<div class="cat-group"><div class="cat-title">${cat}</div><div class="cat-tools">${items.map(([k,d])=>`<div class="tool${unlocked.has(k)?' blueprint':''}" data-add="${k}" style="--tc:${d.color}"><div class="ti">${ico(k,d.icon)}</div><div class="tn">${d.name}</div>${unlocked.has(k)?'<div class="bp-tag">蓝图</div>':''}</div>`).join('')}</div></div>`;}).join('');
  $('#palette').querySelectorAll('.tool').forEach(tool=>{tool.addEventListener('mouseenter',()=>showTip(tool));tool.addEventListener('mouseleave',hideTip);});}
 const tip=$('#tooltip');
 function showTip(tool){const k=tool.dataset.add,d=DEFS[k],m=META[k];tip.innerHTML=`<div class="tt-name"><span class="sw" style="background:${d.color}"></span>${d.name}<span class="tt-cat">${m.cat}</span></div><div class="tt-desc">${m.desc}</div>`;tip.classList.add('show');const r=tool.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;let x=r.right+10,y=r.top;if(x+tw>window.innerWidth-8)x=r.left-tw-10;if(x<8)x=8;if(y+th>window.innerHeight-8)y=window.innerHeight-th-8;if(y<8)y=8;tip.style.left=x+'px';tip.style.top=y+'px';}

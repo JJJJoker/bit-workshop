@@ -573,3 +573,13 @@
 - 集成：addNode→placed、节点 pointerup moved→dragged、tryWire 成功后 syncPracWires 重算 w1(有源出发的线)/w2(非源→goal 的线)。tryWire/Esc 不再直接改 practiceStep。
 - 验证：stage6-test 6/0(初始拖动步+高亮/拖动→放置/放置→连线/连线1→连线2/完成/无JS错误)、stage2-test 重写 5/0(启动隐藏高级栏/走完不写星级/退出第一关+本地标记/390抽屉/无JS错误)、核心14套0失败、stage1/3/4/4b/5全绿、campaign139/0。
 - 经验：源节点中心被输出端口覆盖，测拖动要从节点主体(左上角)按下而非中心；练习模式 body.practice 隐藏 .drawer-toggle，测抽屉要在普通模式。
+
+
+## 第 85 轮 · 修改单04/05补齐:双开关安全灯+教学关禁用目标蓝图+SVG全接入
+- 回看修改清单发现三处未落实，补齐：
+- ① 双开关安全灯（新关 idx4，紧跟平均加门槛是与门）：用刚解锁的与门蓝图搭双开关安全灯（两个开关都开灯才亮）。available:["and","probe"]，解法=与门芯片。关卡 133→134（132 可玩）。
+- ② 教学关禁用目标蓝图自身：renderPalette 的 avail 过滤掉 lv.builds（防止直接套用正在搭建的蓝图）。与门关不显示与门、非门关不显示非门；双开关安全灯无 builds 故可用与门。
+- ③ SVG 全接入：元件栏 .ti 用 ico()（24px）、蓝图卡片 #bpIcon 用 chip.svg、教学卡片每步配 48px 图标（拖动→power/放置→delay/连线→power/再连→delay/完成→lamp）。
+- 进度迁移：双开关安全灯插入 idx4 使后续索引+1；loadProgress 对 133 长度旧存档在 idx4 补 false（保持已通关关卡不错位）。loadProgress 括号易错——替换时勿多闭函数括号。
+- 验证：stage7-test 6/0(安全灯达标/教学关禁用目标蓝图/元件栏SVG+教学图标/蓝图卡片chip.svg/进度迁移/无JS错误)、stage4-test 断言更新 5/0、核心14套0失败、stage1/2/3/4b/5/6全绿、campaign140/0(134关132可玩)。
+- 经验：插入关卡到数组中部会移动已通关标记，须写一次性迁移(旧长度→插入点补false)；教学关排除 lv.builds 后，原「本关调色板含蓝图」类断言要改为「已解锁且本关不可见」。
