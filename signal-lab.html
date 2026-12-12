@@ -634,6 +634,8 @@ const DEFS={
  trigger:{name:'触发',icon:'⚡',color:'#e99079',inputs:[],outputs:[{name:'y'}],params:{sid:''},phase:'source',value(p){const s=interactiveState[p.sid];return (s&&s.pulse>0)?1:0;}},
  target:{name:'目标',icon:'⊙',color:'#f4cf73',inputs:[{name:'x'},{name:'b1'},{name:'b2'},{name:'b3'},{name:'b4'},{name:'b5'},{name:'b6'},{name:'b7'}],outputs:[{name:'y'}],params:{bits:1},phase:'comb',calc(i,p){const bits=(p&&p.bits)||1;if(bits<=1)return{y:clamp(i.x??0)};const nm=['x','b1','b2','b3','b4','b5','b6','b7'];let v=0;for(let k=0;k<bits&&k<8;k++){if((i[nm[k]]??0)>=0.5)v+=1<<k;}return{y:v};}},
  clamp:{name:'彩灯',icon:'◐',color:'#f4cf73',inputs:[{name:'v'},{name:'r'},{name:'g'},{name:'b'}],outputs:[{name:'y'}],params:{},phase:'comb',calc(i){return{y:clamp(i.v??0),r:clamp(i.r??0),g:clamp(i.g??0),b:clamp(i.b??0)};}},
+ lamparr:{name:'灯泡阵列',icon:'▭',color:'#f4cf73',inputs:[{name:'v'},{name:'l0'},{name:'l1'},{name:'l2'},{name:'l3'}],outputs:[{name:'y'}],params:{},phase:'comb',calc(i){return{y:clamp(i.v??0),l0:clamp(i.l0??0),l1:clamp(i.l1??0),l2:clamp(i.l2??0),l3:clamp(i.l3??0)};}},
+ lampmat:{name:'灯泡矩阵',icon:'▦',color:'#f4cf73',inputs:[{name:'v'},{name:'m0'},{name:'m1'}],outputs:[{name:'y'}],params:{},phase:'comb',calc(i){return{y:clamp(i.v??0),m0:clamp(i.m0??0),m1:clamp(i.m1??0)};}},
  bp:{name:'蓝图',icon:'▣',color:'#c9a7eb',inputs:[],outputs:[],params:{bpId:null},phase:'stateful',init(){return{sub:null,bp:null};},out(){return 0;},update(){}}
 };
 const CATS=['信号源','时序','逻辑','模拟','测量'];
@@ -729,6 +731,8 @@ function placeBpChip(idx){const bp=customBlueprints[idx];if(!bp)return;pushUndo(
 const S=(id,wave,period,y,label,x)=>({id,type:'source',x:x??36,y,params:{wave,period,amp:1,offset:0},label});
 const G=(y,bits)=>({id:'goal',type:'target',x:600,y:y??160,params:{bits:bits||1},label:'目标'});
 const GC=(y,x)=>({id:'goal',type:'clamp',x:x??600,y:y??160,params:{},label:'彩灯'});
+const GA=(y,x)=>({id:'goal',type:'lamparr',x:x??600,y:y??160,params:{},label:'灯泡阵列'});
+const GM=(y,x)=>({id:'goal',type:'lampmat',x:x??600,y:y??160,params:{},label:'灯泡矩阵'});
 const SRC=(id,x,y,wave,label)=>({id,type:'source',x,y,params:{wave,period:60,amp:1,offset:0},label});
 const N=(id,type,x,y,params)=>({id,type,x,y,params:params||{}});
 const W=(f,fp,t,tp)=>({from:{node:f,port:fp},to:{node:t,port:tp}});
@@ -925,6 +929,22 @@ const LEVELS=[
   solution:{nodes:[N('n0','nor',140,40),N('n1','not',140,140),N('a1','and',140,240),N('q0','dff',290,60),N('q1','dff',290,200),N('nr','nor',440,40),N('ng1','not',440,140),N('ng','and',440,240),N('nb1','not',440,340),N('nb','and',440,440)],
    wires:[W('btn','y','q0','clk'),W('btn','y','q1','clk'),W('q0','y','n0','a'),W('q1','y','n0','b'),W('n0','y','q0','d'),W('q1','y','n1','x'),W('n1','y','a1','a'),W('q0','y','a1','b'),W('a1','y','q1','d'),W('hi','y','goal','v'),W('q0','y','nr','a'),W('q1','y','nr','b'),W('nr','y','goal','r'),W('q1','y','ng1','x'),W('ng1','y','ng','a'),W('q0','y','ng','b'),W('ng','y','goal','g'),W('q0','y','nb1','x'),W('q1','y','nb','a'),W('nb1','y','nb','b'),W('nb','y','goal','b')]},
   colorKeys:[[20,[1,0,0]],[45,[0,1,0]],[105,[0,0,1]],[165,[1,0,0]]],window:200},
+ {name:'跑马灯',topic:'灯控工坊',device:'lamparr',interactive:true,verify:'arrcycle',story:'按一下按钮，点亮的灯从第1盏跑到第4盏，再回到第1盏——循环往复。这需要"记住现在跑到第几盏"：用两个 JK 触发器搭一个 2 位计数器，再把计数译码成四盏灯的独热信号。',
+  desc:'每按一次按钮，计数器 +1（0→1→2→3→0）。两个 JK 触发器 J、K 都接高电平：q0 时钟接按钮（每按翻转），q1 时钟接"非 q0"（q0 下降沿翻转）。独热译码：灯1=NOR(q0,q1)、灯2=AND(q0,¬q1)、灯3=AND(¬q0,q1)、灯4=AND(q0,q1)；亮度端接高电平。',
+  fixed:[TR('btn',160,'按钮'),SRC('hi',36,330,'const','高电平'),GA(160,780)],available:['jk','dff','and','or','not','nor','probe'],
+  solution:{nodes:[N('nq0','not',150,40),N('q0','jk',300,60),N('q1','jk',300,220),N('nr','nor',470,40),N('nq1','not',470,140),N('a1','and',620,140),N('nq0d','not',470,240),N('a2','and',620,240),N('a3','and',470,340)],
+   wires:[W('hi','y','q0','j'),W('hi','y','q0','k'),W('hi','y','q1','j'),W('hi','y','q1','k'),W('hi','y','goal','v'),W('btn','y','q0','clk'),W('q0','y','nq0','x'),W('nq0','y','q1','clk'),W('q0','y','nr','a'),W('q1','y','nr','b'),W('nr','y','goal','l0'),W('q1','y','nq1','x'),W('q0','y','a1','a'),W('nq1','y','a1','b'),W('a1','y','goal','l1'),W('q0','y','nq0d','x'),W('nq0d','y','a2','a'),W('q1','y','a2','b'),W('a2','y','goal','l2'),W('q0','y','a3','a'),W('q1','y','a3','b'),W('a3','y','goal','l3')]},
+  arrKeys:[[20,0],[45,1],[105,2],[165,3],[225,0]],window:260},
+ {name:'点阵图案',topic:'灯控工坊',device:'lampmat',interactive:true,story:'灯泡矩阵用两根模式线选图案：只按 a 显示箭头、只按 b 显示爱心，都不按或都按则全灭。',
+  desc:'模式线 m0/m1 选图案（00 全灭、01 箭头、10 爱心、11 方框）。要"只按 a"显示箭头(01)、"只按 b"显示爱心(10)：m0 = a 且非 b、m1 = 非 a 且 b。亮度端接高电平。',
+  fixed:[SW('a',120,'按钮 a'),SW('b',230,'按钮 b'),SRC('hi',36,330,'const','高电平'),GM(160)],available:['and','or','not','nor','probe'],
+  solution:{nodes:[N('nb','not',180,120),N('na','not',180,230),N('m0','and',360,120),N('m1','and',360,230)],
+   wires:[W('hi','y','goal','v'),W('b','y','nb','x'),W('a','y','m0','a'),W('nb','y','m0','b'),W('m0','y','goal','m0'),W('a','y','na','x'),W('na','y','m1','a'),W('b','y','m1','b'),W('m1','y','goal','m1')]},window:30},
+ {name:'彩灯闪烁',topic:'灯控工坊',device:'clamp',story:'彩灯要按目标序列闪烁：亮 30 拍、灭 30 拍，循环。电网插座给的是正弦电压，用运放把它和参考电压比较，切出方波。',
+  desc:'目标序列：亮度每 60 拍一个周期，前半周亮、后半周灭（方波）。把电网插座接到运放 a、参考电压(0.5)接到 b，运放输出接彩灯的 v——正弦高于 0.5 时亮、低于时灭。',
+  fixed:[SRC('sock',36,120,'sine','电网插座'),N('rv','ref',36,240,{value:0.5}),GC(160)],available:['opamp','probe'],
+  solution:{nodes:[N('cmp','opamp',280,160)],wires:[W('sock','y','cmp','a'),W('rv','y','cmp','b'),W('cmp','y','goal','v')]},
+  requiredArr:Array.from({length:60},(_,k)=>(((Math.sin(((k+1)%60)/60*2*Math.PI-Math.PI/2)+1)/2)>0.5?1:0)),reqPeriod:60,tol:0.05,window:120},
  {name:'光控报警',topic:'模拟进阶',device:'led',story:'路灯/报警的核心：光线超过阈值就触发。传感器把光转成电压，运放比较器判断是否超阈——这是模拟世界通往数字决策的第一道门。',
   desc:'传感器输出接比较器 a、0.5 参考接 b，超过就亮。',
   fixed:[S('src','sine',120,160,'光线'),G(160)],
@@ -1329,7 +1349,7 @@ function computeRequired(lv){const nodes=[...lv.fixed.map(f=>({...f,params:{...f
 let curLevel=0,solved=LEVELS.map(()=>false);
 const LS={solved:'bw_solved',unlocked:'bw_unlocked',custom:'bw_custom',mybuilds:'bw_mybuilds'};
 let customBlueprints=[];
-function loadProgress(){try{let s=JSON.parse(localStorage.getItem(LS.solved)||'[]');if(Array.isArray(s)){if(s.length===133){s=[...s.slice(0,4),false,...s.slice(4)];}if(s.length===134){s=[...s.slice(0,41),false,false,false,...s.slice(41)];}s.forEach((v,i)=>{if(v&&i<LEVELS.length)solved[i]=true;});}}catch(e){}try{const u=JSON.parse(localStorage.getItem(LS.unlocked)||'[]');if(Array.isArray(u))u.forEach(k=>unlocked.add(k));}catch(e){}}
+function loadProgress(){try{let s=JSON.parse(localStorage.getItem(LS.solved)||'[]');if(Array.isArray(s)){if(s.length===133){s=[...s.slice(0,4),false,...s.slice(4)];}if(s.length===134){s=[...s.slice(0,41),false,false,false,...s.slice(41)];}if(s.length===137){s=[...s.slice(0,44),false,false,false,...s.slice(44)];}s.forEach((v,i)=>{if(v&&i<LEVELS.length)solved[i]=true;});}}catch(e){}try{const u=JSON.parse(localStorage.getItem(LS.unlocked)||'[]');if(Array.isArray(u))u.forEach(k=>unlocked.add(k));}catch(e){}}
 function saveProgress(){try{localStorage.setItem(LS.solved,JSON.stringify(solved));localStorage.setItem(LS.unlocked,JSON.stringify([...unlocked]));}catch(e){}}
 function loadCustom(){try{const c=JSON.parse(localStorage.getItem(LS.custom)||'[]');customBlueprints=Array.isArray(c)?c:[];}catch(e){customBlueprints=[];}
  let migrated=false;customBlueprints.forEach((b,i)=>{if(!b.id){b.id='bp_legacy_'+i+'_'+Date.now().toString(36);migrated=true;}if(!b.inputs||!b.outputs){const io=detectBpIO(b.nodes||[],b.wires||[]);b.inputs=io.inputs;b.outputs=io.outputs;migrated=true;}});if(migrated)saveCustom();}
@@ -1496,6 +1516,11 @@ function acceptanceTick(snap){const lv=curLv();
    const frac=s.error?0:s.seen.size/lv.colorKeys.length;const bar=$('#matchBar'),st=$('#matchStatus');if(bar)bar.style.width=(frac*100)+'%';if(st){st.className='match-status '+(s.error?'no':frac===1?'ok':'wait');st.textContent=s.error||(frac===1?'✓ 三色循环全部通过':'颜色验证 '+s.seen.size+' / '+lv.colorKeys.length);}renderDiag();
    requiredHist.push(act);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();histStartTick++;}
    if(frac===1){passed=true;if(!practiceActive)solved[curLevel]=true;onPass();}return;}
+  if(lv.verify==='arrcycle'){const s=labCheck;const g=snap.values.goal||{};const k=lv.arrKeys.find(kk=>kk[0]===snap.t);
+   if(k&&!s.seen.has(k[0])){s.seen.add(k[0]);const lit=[0,1,2,3].filter(i=>(g['l'+i]??0)>=0.5);const got=lit.length===1?lit[0]:(lit.length===0?-1:9);if(got!==k[1]&&!s.error)s.error='第 '+snap.t+' 拍应只亮第 '+(k[1]+1)+' 盏，实际 '+(got===-1?'全灭':got===9?'亮了 '+lit.length+' 盏':'第 '+(got+1)+' 盏')+'。检查：2位计数器(q0 每拍翻转、q1 在 q0 下降沿翻转) + 独热译码(每盏只在一个状态亮)';}
+   const frac=s.error?0:s.seen.size/lv.arrKeys.length;const bar=$('#matchBar'),st=$('#matchStatus');if(bar)bar.style.width=(frac*100)+'%';if(st){st.className='match-status '+(s.error?'no':frac===1?'ok':'wait');st.textContent=s.error||(frac===1?'✓ 跑马灯循环全部通过':'跑马灯验证 '+s.seen.size+' / '+lv.arrKeys.length);}renderDiag();
+   requiredHist.push(act);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();histStartTick++;}
+   if(frac===1){passed=true;if(!practiceActive)solved[curLevel]=true;onPass();}return;}
   if(lv.verify==='stair300'){const bit=snap.values.goal?.y>=0.5?1:0;const s=labCheck;const k=lv.stairKeys.find(kk=>kk[0]===snap.t);
    if(k&&!s.seen.has(k[0])){s.seen.add(k[0]);if(bit!==k[1]&&!s.error)s.error='第 '+snap.t+' 拍灯应'+(k[1]?'亮':'灭')+'，实际'+(bit?'亮':'灭')+'。检查：白天不触发(与门)、定时器 hold=300、中途再有人重置不闪烁';}
    const frac=s.error?0:s.seen.size/lv.stairKeys.length;const bar=$('#matchBar'),st=$('#matchStatus');if(bar)bar.style.width=(frac*100)+'%';if(st){st.className='match-status '+(s.error?'no':frac===1?'ok':'wait');st.textContent=s.error||(frac===1?'✓ 楼道灯四场景全部通过':'场景验证 '+s.seen.size+' / '+lv.stairKeys.length);}renderDiag();
@@ -1505,7 +1530,7 @@ function acceptanceTick(snap){const lv=curLv();
   if(lv.verify==='edges6'){requiredHist.push(req);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();histStartTick++;}return checkEpisode(lv,snap,act,req,connected,tol);}
   const vecs=requiredVectors(lv),ids=lv._vecIds;
   const cur=ids.map(id=>{const s=interactiveState[id];return s?(('on' in s)?(s.on?1:0):(s.pulse>0?1:0)):0;});const ck=cur.join('');
-  const vi=vecs.findIndex(v=>v.join('')===ck);let match;if(lv.device==='clamp'){const ag=snap.values.goal||{},rg2=rg||{};match=connected&&Math.abs((ag.y??0)-(rg2.y??0))<tol&&Math.abs((ag.r??0)-(rg2.r??0))<tol&&Math.abs((ag.g??0)-(rg2.g??0))<tol&&Math.abs((ag.b??0)-(rg2.b??0))<tol;}else match=connected&&Math.abs(act-req)<tol;
+  const vi=vecs.findIndex(v=>v.join('')===ck);let match;if(lv.device==='clamp'){const ag=snap.values.goal||{},rg2=rg||{};match=connected&&Math.abs((ag.y??0)-(rg2.y??0))<tol&&Math.abs((ag.r??0)-(rg2.r??0))<tol&&Math.abs((ag.g??0)-(rg2.g??0))<tol&&Math.abs((ag.b??0)-(rg2.b??0))<tol;}else if(lv.device==='lamparr'){const ag=snap.values.goal||{},rg2=rg||{};match=connected&&['y','l0','l1','l2','l3'].every(k=>Math.abs((ag[k]??0)-(rg2[k]??0))<tol);}else if(lv.device==='lampmat'){const ag=snap.values.goal||{},rg2=rg||{};match=connected&&['y','m0','m1'].every(k=>Math.abs((ag[k]??0)-(rg2[k]??0))<tol);}else match=connected&&Math.abs(act-req)<tol;
   if(match){matchStreak++;if(vi>=0){vecMatch[vi]=(vecMatch[vi]||0)+1;if(vecMatch[vi]>=4){coveredVec.add(vi);vecFail[vi]=false;}}}
   else{matchStreak=0;if(connected){if(vi>=0&&!coveredVec.has(vi))vecFail[vi]=true;if(errCursor===null)errCursor={t:snap.t};}}
   requiredHist.push(req);actualHist.push(act);if(requiredHist.length>WINDOW+40){requiredHist.shift();actualHist.shift();histStartTick++;}
@@ -1769,6 +1794,9 @@ function lampSVG(v){const g=clamp(v);const rays=g>0.55?Array.from({length:8},(_,
 function colorName(e){const r=e[0],g=e[1],b=e[2];if(!r&&!g&&!b)return'无色';if(r&&g&&b)return'白';if(r&&g)return'黄';if(g&&b)return'青';if(r&&b)return'品红';if(r)return'红';if(g)return'绿';return'蓝';}
 function colorLampSVG(v,r,g,b){const g2=clamp(v);const R=Math.round(255*clamp(r)),G=Math.round(255*clamp(g)),B=Math.round(255*clamp(b));const col='rgb('+R+','+G+','+B+')';const any=(clamp(r)+clamp(g)+clamp(b))>0.02;const rays=(g2>0.55&&any)?Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;const x1=60+Math.cos(a)*40,y1=50+Math.sin(a)*40,x2=60+Math.cos(a)*(46+g2*8),y2=50+Math.sin(a)*(46+g2*8);return '<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="'+col+'" stroke-width="3" stroke-linecap="round" opacity="'+g2.toFixed(2)+'"/>';}).join(''):'';
  return '<svg class="dev-svg" viewBox="0 0 120 110">'+rays+'<circle cx="60" cy="50" r="'+(34+g2*10).toFixed(1)+'" fill="'+col+'" opacity="'+(any?g2*0.25:0).toFixed(2)+'"/><circle cx="60" cy="50" r="28" fill="#d9d3c2" stroke="#333c39" stroke-width="3"/><circle cx="60" cy="50" r="28" fill="'+col+'" opacity="'+(any?g2:0).toFixed(2)+'" stroke="#333c39" stroke-width="3"/><path d="M50 76h20v8a4 4 0 0 1-4 4h-12a4 4 0 0 1-4-4z" fill="#9aa39d" stroke="#333c39" stroke-width="2.5"/></svg>';}
+const MAT_PATTERNS=[null,[[0,0,1,0],[1,1,1,1],[0,0,1,0],[0,0,0,0]],[[0,1,1,0],[1,1,1,1],[1,1,1,1],[0,1,1,0]],[[1,1,1,1],[1,0,0,1],[1,0,0,1],[1,1,1,1]]];
+function arrSVG(v,ls){const g=clamp(v);let s='<svg class="dev-svg" viewBox="0 0 240 110">';for(let i=0;i<4;i++){const on=(ls[i]??0)>=0.5;const cx=30+i*60,cy=50;const col=on?'#f4cf73':'#d9d3c2';s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(on?(20+g*8).toFixed(1):20)+'" fill="'+col+'" opacity="'+(on?(0.2+g*0.8).toFixed(2):1)+'" stroke="#333c39" stroke-width="2.5"/>';if(on&&g>0.55){for(let k=0;k<8;k++){const a=k*Math.PI/4;const x1=cx+Math.cos(a)*28,y1=cy+Math.sin(a)*28,x2=cx+Math.cos(a)*(33+g*8),y2=cy+Math.sin(a)*(33+g*8);s+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="#f4cf73" stroke-width="2.5" stroke-linecap="round" opacity="'+g.toFixed(2)+'"/>';}}s+='<text x="'+cx+'" y="98" fill="#8a948f" font-size="9" text-anchor="middle">灯'+(i+1)+'</text>';}return s+'</svg>';}
+function matSVG(v,mode){const g=clamp(v);const pat=MAT_PATTERNS[mode]||MAT_PATTERNS[0];let s='<svg class="dev-svg" viewBox="0 0 160 160">';for(let r=0;r<4;r++)for(let c=0;c<4;c++){const on=pat?pat[r][c]:0;const x=20+c*32,y=20+r*32;s+='<rect x="'+x+'" y="'+y+'" width="26" height="26" rx="4" fill="'+(on?'#f4cf73':'#e8e2d0')+'" opacity="'+(on?(0.25+g*0.75).toFixed(2):1)+'" stroke="#333c39" stroke-width="2"/>';}return s+'</svg>';}
 function bellSVG(ring){return `<svg class="dev-svg${ring?' bell-ring':''}" viewBox="0 0 120 110"><path d="M60 18a6 6 0 0 1 6 6c14 4 22 16 22 32v18l8 10H24l8-10V56c0-16 8-28 22-32a6 6 0 0 1 6-6z" fill="#f4cf73" stroke="#333c39" stroke-width="3" stroke-linejoin="round"/><circle cx="60" cy="92" r="7" fill="#e99079" stroke="#333c39" stroke-width="2.5"/></svg>`;}
 function spkSVG(v){const g=clamp(v);const waves=[0,1,2].map(i=>`<path d="M${74+i*10} ${40-i*4} q${8+i*3} ${15+i*4} 0 ${30+i*8}" fill="none" stroke="#7fe0b0" stroke-width="3" stroke-linecap="round" opacity="${g>i*0.25?g.toFixed(2):0.08}"/>`).join('');
  return `<svg class="dev-svg" viewBox="0 0 120 110"><path d="M22 44h16l20-16v54l-20-16H22z" fill="#86b9c4" stroke="#333c39" stroke-width="3" stroke-linejoin="round"/>${waves}</svg>`;}
@@ -1834,6 +1862,8 @@ function TEXT_DIGIT(ch){const k='0123456789'.indexOf(ch);return k<0?0:k;}
 function updateDevice(){const lv=curLv();if(lv.program)return;const dev=lv.device||'scope';const stage=$('#deviceStage');const gn=nodeById('goal');const v=gn?(gn.out.y??0):0;
  if(dev==='lamp'){stage.innerHTML='<div>'+lampSVG(v)+'<div class="dev-cap">灯泡 · 亮度随电平</div></div>';}
  else if(dev==='clamp'){const r=gn?.out.r??0,g=gn?.out.g??0,b=gn?.out.b??0;stage.innerHTML='<div>'+colorLampSVG(v,r,g,b)+'<div class="dev-cap">彩灯 · 亮度 '+Math.round(clamp(v)*100)+'% · 颜色 '+colorName([r>=0.5?1:0,g>=0.5?1:0,b>=0.5?1:0])+'</div></div>';}
+ else if(dev==='lamparr'){const ls=[0,1,2,3].map(i=>gn?.out['l'+i]??0);stage.innerHTML='<div>'+arrSVG(v,ls)+'<div class="dev-cap">灯泡阵列 · 亮度 '+Math.round(clamp(v)*100)+'% · 亮 '+ls.filter(x=>x>=0.5).length+' / 4</div></div>';}
+ else if(dev==='lampmat'){const m0=gn?.out.m0??0,m1=gn?.out.m1??0;const mode=(m0>=0.5?1:0)+(m1>=0.5?2:0);stage.innerHTML='<div>'+matSVG(v,mode)+'<div class="dev-cap">灯泡矩阵 · 亮度 '+Math.round(clamp(v)*100)+'% · 图案 '+['全灭','箭头','爱心','方框'][mode]+'</div></div>';}
  else if(dev==='led'){stage.innerHTML='<div>'+ledSVG(v>=0.5)+'<div class="dev-cap">指示灯 · 亮=1 灭=0</div></div>';}
  else if(dev==='digit'){const d=Math.max(0,Math.round(v));stage.innerHTML='<div>'+digitSVG(d)+'<div class="dev-cap">数码管 · 显示 '+d+'</div></div>';}
  else if(dev==='matrix'){const lit=Math.round(clamp(v)*16);stage.innerHTML='<div>'+matrixSVG(v)+'<div class="dev-cap">LED 阵列 · 亮 '+lit+'/16</div></div>';}
@@ -1857,6 +1887,7 @@ $('#soundBtn').addEventListener('click',()=>{soundOn=!soundOn;if(soundOn)ensureA
 /* ===== 主循环 ===== */
 function stairScene(t){return{person:(t<100||(t>=399&&t<450))?1:0,light:t<50?1:0};}
 function colorScene(t){return{press:(t===30||t===90||t===150)?1:0};}
+function arrScene(t){return{press:(t===30||t===90||t===150||t===210)?1:0};}
 function loop(ts){rafId=requestAnimationFrame(loop);
  if(sim&&running){const dt=lastTs?Math.min(100,ts-lastTs):16;acc+=dt*TPS*speed/1000;let n=Math.floor(acc);acc-=n;n=Math.min(n,24);
   const lvA=curLv();
@@ -1866,6 +1897,7 @@ function loop(ts){rafId=requestAnimationFrame(loop);
     idsA.forEach((id,k)=>{const s=interactiveState[id];if(!s)return;if('on' in s)s.on=v[k]===1;else s.pulse=v[k]===1?6:0;});}
    if(lvA&&lvA.verify==='stair300'){const sc=stairScene(sim.t);for(const id in interactiveState){const s=interactiveState[id];if(!s)continue;if(id==='person')s.on=sc.person===1;else if(id==='light')s.on=sc.light===1;}}
    if(lvA&&lvA.verify==='colorcycle'){const sc=colorScene(sim.t);for(const id in interactiveState){const s=interactiveState[id];if(!s)continue;s.pulse=sc.press?6:0;}}
+   if(lvA&&lvA.verify==='arrcycle'){const sc=arrScene(sim.t);for(const id in interactiveState){const s=interactiveState[id];if(!s)continue;s.pulse=sc.press?6:0;}}
    for(const id in interactiveState){const s=interactiveState[id];if(s.pulse>0)s.pulse--;}const snap=sim.tick();recordTraces(snap);acceptanceTick(snap);const _f=vecFail.filter(x=>x).length;if((labCheck.error&&!_prevErr)||_f>_prevFail){playCue('retry');document.querySelector('.node.goal,.node.tgt-dot')?.classList.add('sl-retry');}_prevErr=labCheck.error;_prevFail=_f;}updateLive();}
  lastTs=ts;drawWireWaves();drawGoalScope();drawInputScope();updateDevice();tickDrill();updateDrillValues();}
 $('#goalBtn').addEventListener('click',()=>showGoalModal(curLv()));
